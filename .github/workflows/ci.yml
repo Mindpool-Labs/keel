@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: Rust build, lint, test, and trust-boundary check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Run Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run workspace tests
+        run: cargo test --workspace
+      - name: Enforce keel CLI has no keel-eval or DB driver dependencies
+        run: |
+          if cargo tree -p keel | grep -E "keel-eval|duckdb|postgres|rusqlite|mysql|odbc|tiberius|sqlx"; then
+            echo "ERROR: keel binary crate must never depend on keel-eval or database drivers"
+            exit 1
+          fi
+
+  hygiene:
+    name: Repository hygiene and DCO
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Run repository hygiene checks
+        run: ./scripts/check-repo.sh
