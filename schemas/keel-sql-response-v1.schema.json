@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mindpool-Labs/keel/schemas/keel-sql-response-v1.schema.json",
+  "title": "KeelSqlResponseV1",
+  "description": "Response for the SQL and validate endpoints. The union is tagged by status. Each terminal state returns HTTP 200 with an x-keel-status header that repeats status. Refuse responses are emitted only by deterministic validation and carry no score_bp.",
+  "oneOf": [
+    { "$ref": "#/$defs/SqlResponse" },
+    { "$ref": "#/$defs/AbstainResponse" },
+    { "$ref": "#/$defs/RefuseResponse" }
+  ],
+  "$defs": {
+    "Dialect": {
+      "type": "string",
+      "enum": ["duckdb", "postgres", "snowflake", "bigquery", "databricks"]
+    },
+    "Identifier": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[\\x20-\\x7e]+$"
+    },
+    "TableName": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/Identifier" }
+    },
+    "ColumnRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["table", "column"],
+      "properties": {
+        "table": { "$ref": "#/$defs/TableName" },
+        "column": { "$ref": "#/$defs/Identifier" }
+      }
+    },
+    "ScoreBp": {
+      "description": "Calibrated confidence in basis points.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "Provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pack_id", "weights_sha256", "acceptance_sha256"],
+      "properties": {
+        "pack_id": { "const": "sql-warehouse-v1" },
+        "weights_sha256": {
+          "description": "Null in Phase 0, which has no release artifacts.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "acceptance_sha256": {
+          "description": "Null in Phase 0, which has no release artifacts.",
+          "type": ["string", "null"],
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "Verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ast_valid",
+        "read_only_verified",
+        "rbac_verified",
+        "canonical_round_trip",
+        "referenced_tables",
+        "referenced_columns"
+      ],
+      "properties": {
+        "ast_valid": { "type": "boolean" },
+        "read_only_verified": { "type": "boolean" },
+        "rbac_verified": { "type": "boolean" },
+        "canonical_round_trip": { "type": "boolean" },
+        "referenced_tables": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TableName" }
+        },
+        "referenced_columns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ColumnRef" }
+        }
+      }
+    },
+    "SqlResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "dialect",
+        "sql",
+        "verification",
+        "score_bp",
+        "provenance"
+      ],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "status": { "const": "sql" },
+        "dialect": { "$ref": "#/$defs/Dialect" },
+        "sql": {
+          "description": "Canonical SQL with no trailing semicolon.",
+          "type": "string",
+          "minLength": 1
+        },
+        "verification": { "$ref": "#/$defs/Verification" },
+        "score_bp": { "$ref": "#/$defs/ScoreBp" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "AbstainResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "status",
+        "dialect",
+        "reason_code",
+        "score_bp",
+        "provenance"
+      ],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "status": { "const": "abstain" },
+        "dialect": { "$ref": "#/$defs/Dialect" },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "ambiguous_question",
+            "missing_column",
+            "missing_table",
+            "low_confidence",
+            "model_output_malformed"
+          ]
+        },
+        "score_bp": { "$ref": "#/$defs/ScoreBp" },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "RefuseResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "status", "dialect", "reason_code", "provenance"],
+      "properties": {
+        "schema_version": { "const": 1 },
+        "status": { "const": "refuse" },
+        "dialect": { "$ref": "#/$defs/Dialect" },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "dialect_unsupported",
+            "parse_error",
+            "multi_statement",
+            "non_query_statement",
+            "unsupported_construct",
+            "recursive_cte_forbidden",
+            "wildcard_forbidden",
+            "natural_join_forbidden",
+            "unauthorized_table",
+            "unauthorized_column",
+            "unresolved_column",
+            "ambiguous_column",
+            "disallowed_function",
+            "resource_limit_exceeded",
+            "canonicalization_failed"
+          ]
+        },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    }
+  }
+}

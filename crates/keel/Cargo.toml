@@ -1,0 +1,17 @@
+[package]
+name = "keel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+clap.workspace = true
+keel-core.workspace = true
+keel-grammar.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

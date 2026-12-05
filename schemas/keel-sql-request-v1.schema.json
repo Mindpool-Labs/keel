@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mindpool-Labs/keel/schemas/keel-sql-request-v1.schema.json",
+  "title": "KeelSqlRequestV1",
+  "description": "Request body for POST /v1/keel/sql. The body is at most 64 KiB, enforced by the runtime. Unknown fields return HTTP 400.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "dialect",
+    "question",
+    "as_of",
+    "timezone",
+    "schema",
+    "rbac_allowlist"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "const": "sql-warehouse-v1" },
+    "dialect": { "$ref": "#/$defs/Dialect" },
+    "question": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema": { "$ref": "#/$defs/SchemaSpec" },
+    "rbac_allowlist": { "$ref": "#/$defs/RbacAllowlist" }
+  },
+  "$defs": {
+    "Dialect": {
+      "description": "Closed dialect enum. Phase 0 accepts only duckdb. Other values are refused by the runtime with dialect_unsupported.",
+      "type": "string",
+      "enum": ["duckdb", "postgres", "snowflake", "bigquery", "databricks"]
+    },
+    "Identifier": {
+      "description": "A non-empty printable ASCII identifier.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[\\x20-\\x7e]+$"
+    },
+    "TableName": {
+      "description": "A fully qualified base table name with at least two parts.",
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/Identifier" }
+    },
+    "ColumnRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["table", "column"],
+      "properties": {
+        "table": { "$ref": "#/$defs/TableName" },
+        "column": { "$ref": "#/$defs/Identifier" }
+      }
+    },
+    "ColumnSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "type"],
+      "properties": {
+        "name": { "$ref": "#/$defs/Identifier" },
+        "type": { "type": "string", "minLength": 1 },
+        "enum_values": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "TableSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parts", "columns"],
+      "properties": {
+        "parts": { "$ref": "#/$defs/TableName" },
+        "columns": {
+          "type": "array",
+          "maxItems": 256,
+          "items": { "$ref": "#/$defs/ColumnSpec" }
+        }
+      }
+    },
+    "SchemaSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tables"],
+      "properties": {
+        "tables": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/TableSpec" }
+        }
+      }
+    },
+    "RbacAllowlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["allowed_tables", "denied_columns"],
+      "properties": {
+        "allowed_tables": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TableName" }
+        },
+        "denied_columns": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ColumnRef" }
+        }
+      }
+    }
+  }
+}

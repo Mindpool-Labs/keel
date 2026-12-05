@@ -1,0 +1,37 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/keel-core",
+    "crates/keel-grammar",
+    "crates/keel-eval",
+    "crates/keel",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/Mindpool-Labs/keel"
+rust-version = "1.85"
+
+[workspace.dependencies]
+keel-core = { path = "crates/keel-core" }
+keel-grammar = { path = "crates/keel-grammar" }
+clap = { version = "4.6.10", features = ["derive"] }
+duckdb = { version = "1.20001.0", features = ["bundled", "json"] }
+serde = { version = "1", features = ["derive", "std"] }
+serde_json = { version = "1", features = ["std"] }
+sha2 = "0.11"
+sqlparser = "=0.64.0"
+thiserror = "2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

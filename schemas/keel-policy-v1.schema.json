@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mindpool-Labs/keel/schemas/keel-policy-v1.schema.json",
+  "title": "KeelPolicyV1",
+  "description": "Deployment-trusted policy. Each entry grants one explicit (table, column) pair. An absent pair means deny. Callers cannot widen this policy.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "allowed_columns"],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "allowed_columns": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ColumnRef" }
+    }
+  },
+  "$defs": {
+    "Identifier": {
+      "description": "A non-empty printable ASCII identifier. Runtime folds it with ASCII lowercasing and rejects duplicates after folding.",
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[\\x20-\\x7e]+$"
+    },
+    "TableName": {
+      "description": "A fully qualified base table name with at least two parts.",
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/Identifier" }
+    },
+    "ColumnRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["table", "column"],
+      "properties": {
+        "table": { "$ref": "#/$defs/TableName" },
+        "column": { "$ref": "#/$defs/Identifier" }
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+//! Wire bounds and fixed Phase 0 identifiers.
+
+/// Maximum request body size in bytes (`64 KiB`).
+pub const MAX_REQUEST_BYTES: usize = 64 * 1024;
+/// Maximum number of tables in `request.schema`.
+pub const MAX_TABLES: usize = 64;
+/// Maximum number of columns per table in `request.schema`.
+pub const MAX_COLUMNS_PER_TABLE: usize = 256;
+/// Maximum candidate SQL length in bytes (`16 KiB`).
+pub const MAX_SQL_BYTES: usize = 16 * 1024;
+/// The only wire `schema_version` accepted in Phase 0.
+pub const SCHEMA_VERSION: u32 = 1;
+/// The only `pack_id` served in Phase 0.
+pub const PACK_ID: &str = "sql-warehouse-v1";
+/// Upper bound for `score_bp` (basis points).
+pub const MAX_SCORE_BP: u16 = 10_000;
+
+/// Checks the candidate SQL length against [`MAX_SQL_BYTES`].
+///
+/// # Errors
+///
+/// Returns an error when `sql` is longer than the bound.
+pub fn check_sql_bytes(sql: &str) -> Result<(), crate::error::CoreError> {
+    if sql.len() > MAX_SQL_BYTES {
+        return Err(crate::error::CoreError::new("sql_too_large"));
+    }
+    Ok(())
+}
