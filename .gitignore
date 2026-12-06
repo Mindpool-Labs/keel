@@ -5,3 +5,5 @@ Cargo.lock
 .DS_Store
 .env
 *.gguf
+__pycache__/
+*.pyc

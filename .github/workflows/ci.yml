@@ -33,6 +33,8 @@ jobs:
             echo "ERROR: keel binary crate must never depend on keel-eval or database drivers"
             exit 1
           fi
+      - name: Run synthetic SQL pool generator tests
+        run: KEEL_BIN=target/debug/keel python3 -m unittest tools/test_build_sql_pool.py -v
 
   hygiene:
     name: Repository hygiene and DCO

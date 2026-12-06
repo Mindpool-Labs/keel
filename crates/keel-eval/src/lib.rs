@@ -7,11 +7,16 @@
 //! 1. the planner gate ([`Sandbox::explain`]),
 //! 2. the `json_serialize_sql` oracle ([`oracle::check_oracle`]), and
 //! 3. execution equivalence ([`equiv::check_equivalence`]).
+//!
+//! [`gate3`] runs these gates over a seeded evaluation pool, and [`pool`]
+//! verifies a whole JSONL pool for the `keel-eval verify-pool` command.
 
 pub mod cell;
 pub mod equiv;
 pub mod error;
+pub mod gate3;
 pub mod oracle;
+pub mod pool;
 pub mod sandbox;
 
 mod column_type;

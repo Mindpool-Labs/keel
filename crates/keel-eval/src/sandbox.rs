@@ -123,6 +123,22 @@ impl Sandbox {
         Ok(())
     }
 
+    /// Runs trusted setup SQL under the wall-clock watchdog.
+    ///
+    /// Fixture loads use this method, so a slow load obeys the same deadline
+    /// as a query.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`EvalError::Timeout`] when `timeout` expires first, and a
+    /// `DuckDB` error when the statements are rejected.
+    pub fn execute_trusted_within(&self, sql: &str, timeout: Duration) -> Result<(), EvalError> {
+        self.guarded(timeout, |conn| {
+            conn.execute_batch(sql)?;
+            Ok(())
+        })
+    }
+
     /// Plans a validated query with `EXPLAIN`. The planner must accept it.
     ///
     /// # Errors

@@ -7,12 +7,18 @@ repository.workspace = true
 rust-version.workspace = true
 publish = false
 
+[[bin]]
+name = "keel-eval"
+path = "src/bin/keel-eval.rs"
+
 [dependencies]
+clap.workspace = true
 duckdb.workspace = true
 keel-core.workspace = true
 keel-grammar.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 thiserror.workspace = true
 
 [lints]
