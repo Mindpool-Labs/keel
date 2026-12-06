@@ -19,6 +19,7 @@ use std::process::ExitCode;
 
 use clap::error::ErrorKind;
 use clap::{Args, Parser, Subcommand};
+use keel::service::read_policy;
 use keel_core::limits::MAX_REQUEST_BYTES;
 use keel_core::wire::{KeelPolicyV1, KeelSqlRequestV1, KeelSqlResponseV1, KeelValidateRequestV1};
 use keel_runtime::{
@@ -69,6 +70,25 @@ enum Command {
         #[arg(long)]
         input: PathBuf,
     },
+    /// Serve the verified release on a local Unix socket with mode `0600`.
+    Daemon {
+        #[command(flatten)]
+        bundle: BundleArgs,
+        /// Path to a `KeelPolicyV1` JSON file.
+        #[arg(long)]
+        policy: PathBuf,
+        /// Unix socket path. It must not exist. Its parent directory must be mode `0700` or stricter.
+        #[arg(long)]
+        socket: PathBuf,
+    },
+    /// Serve the verified release as an MCP tool server over stdin and stdout.
+    Mcp {
+        #[command(flatten)]
+        bundle: BundleArgs,
+        /// Path to a `KeelPolicyV1` JSON file.
+        #[arg(long)]
+        policy: PathBuf,
+    },
 }
 
 /// The release bundle and its pins. Every subcommand that loads a model takes these.
@@ -101,6 +121,12 @@ fn main() -> ExitCode {
             policy,
             input,
         } => sql(&bundle, &policy, &input),
+        Command::Daemon {
+            bundle,
+            policy,
+            socket,
+        } => daemon(&bundle, &policy, &socket),
+        Command::Mcp { bundle, policy } => mcp(&bundle, &policy),
     }
 }
 
@@ -188,6 +214,84 @@ fn sql(bundle: &BundleArgs, policy_path: &Path, input_path: &Path) -> ExitCode {
         Err(error) => return runtime_fault(&error),
     };
     generate_sql(&bundle.release_dir, &verified, prepared)
+}
+
+/// Verifies the bundle and reads the policy. Both pass before any backend loads.
+fn service_inputs(
+    bundle: &BundleArgs,
+    policy_path: &Path,
+) -> Result<(VerifiedRelease, KeelPolicyV1), ExitCode> {
+    let verified = verify_bundle(bundle)?;
+    let policy = read_policy(policy_path).map_err(fault)?;
+    Ok((verified, policy))
+}
+
+#[cfg(feature = "checkpoint")]
+fn daemon(bundle: &BundleArgs, policy_path: &Path, socket: &Path) -> ExitCode {
+    let (verified, policy) = match service_inputs(bundle, policy_path) {
+        Ok(inputs) => inputs,
+        Err(code) => return code,
+    };
+    let mut service = match load_service(bundle, verified, policy) {
+        Ok(service) => service,
+        Err(code) => return code,
+    };
+    match keel::daemon::run(&mut service, socket) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(code) => fault(code),
+    }
+}
+
+#[cfg(not(feature = "checkpoint"))]
+fn daemon(bundle: &BundleArgs, policy_path: &Path, _socket: &Path) -> ExitCode {
+    match service_inputs(bundle, policy_path) {
+        Ok(_) => fault("checkpoint_feature_disabled"),
+        Err(code) => code,
+    }
+}
+
+#[cfg(feature = "checkpoint")]
+fn mcp(bundle: &BundleArgs, policy_path: &Path) -> ExitCode {
+    let (verified, policy) = match service_inputs(bundle, policy_path) {
+        Ok(inputs) => inputs,
+        Err(code) => return code,
+    };
+    let mut service = match load_service(bundle, verified, policy) {
+        Ok(service) => service,
+        Err(code) => return code,
+    };
+    let stdin = io::stdin();
+    match keel::mcp::serve(&mut service, stdin.lock(), io::stdout().lock()) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(_) => fault("stdio_failed"),
+    }
+}
+
+#[cfg(not(feature = "checkpoint"))]
+fn mcp(bundle: &BundleArgs, policy_path: &Path) -> ExitCode {
+    match service_inputs(bundle, policy_path) {
+        Ok(_) => fault("checkpoint_feature_disabled"),
+        Err(code) => code,
+    }
+}
+
+/// Loads the model for a verified release and wraps it in the shared service.
+#[cfg(feature = "checkpoint")]
+fn load_service(
+    bundle: &BundleArgs,
+    verified: VerifiedRelease,
+    policy: KeelPolicyV1,
+) -> Result<keel::service::Service<keel_runtime::gemma4::Gemma4Backend>, ExitCode> {
+    use keel_runtime::gemma4::Gemma4Backend;
+    use keel_runtime::PublicPrefixCacheLimits;
+
+    let backend = Gemma4Backend::load_verified(
+        &bundle.release_dir,
+        &verified,
+        PublicPrefixCacheLimits::default(),
+    )
+    .map_err(|error| runtime_fault(&error))?;
+    Ok(keel::service::Service::new(backend, verified, policy))
 }
 
 /// Runs the verifier. A failure prints its fixed code and returns exit `2`.

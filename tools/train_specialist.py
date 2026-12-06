@@ -320,8 +320,13 @@ def lora_linear_class():
                 super().__init__()
                 self.base = base
                 self.scaling = alpha / rank
-                self.lora_A = nn.Parameter(torch.empty(rank, base.in_features, dtype=torch.float32))
-                self.lora_B = nn.Parameter(torch.zeros(base.out_features, rank, dtype=torch.float32))
+                dev = base.weight.device
+                self.lora_A = nn.Parameter(
+                    torch.empty(rank, base.in_features, dtype=torch.float32, device=dev)
+                )
+                self.lora_B = nn.Parameter(
+                    torch.zeros(base.out_features, rank, dtype=torch.float32, device=dev)
+                )
                 nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
 
             def forward(self, x):
