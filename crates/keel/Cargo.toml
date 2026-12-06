@@ -17,8 +17,8 @@ serde_json.workspace = true
 [features]
 default = []
 checkpoint = ["keel-runtime/checkpoint"]
-metal = ["keel-runtime/metal"]
-cuda = ["keel-runtime/cuda"]
+metal = ["checkpoint", "keel-runtime/metal"]
+cuda = ["checkpoint", "keel-runtime/cuda"]
 accelerate = ["keel-runtime/accelerate"]
 
 [lints]
