@@ -27,13 +27,15 @@ jobs:
         run: |
           cargo clippy --workspace --all-targets -- -D warnings
           cargo clippy -p keel-runtime --features checkpoint --all-targets -- -D warnings
+          cargo clippy -p keel --features checkpoint --all-targets -- -D warnings
       - name: Run workspace tests
         run: |
           cargo test --workspace
           cargo test -p keel-runtime --features checkpoint
+          cargo test -p keel --features checkpoint
       - name: Enforce keel CLI has no keel-eval or DB driver dependencies
         run: |
-          if cargo tree -p keel | grep -E "keel-eval|duckdb|postgres|rusqlite|mysql|odbc|tiberius|sqlx"; then
+          if cargo tree -p keel --features checkpoint | grep -E "keel-eval|duckdb|postgres|rusqlite|mysql|odbc|tiberius|sqlx"; then
             echo "ERROR: keel binary crate must never depend on keel-eval or database drivers"
             exit 1
           fi

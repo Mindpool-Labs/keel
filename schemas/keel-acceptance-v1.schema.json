@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mindpool-Labs/keel/schemas/keel-acceptance-v1.schema.json",
+  "title": "AcceptanceManifestV1",
+  "description": "Acceptance manifest (acceptance.json) for one quantization. Its SHA-256 is the deployment-pinned trust anchor. It pins the release and fit it accepts, the dialects it accepts, and the results of the Track S gates. A release passes only when every gate passes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "quantization",
+    "release_sha256",
+    "fit_sha256",
+    "pool_sha256",
+    "accepted_dialects",
+    "gates"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "type": "string", "minLength": 1 },
+    "quantization": { "$ref": "#/$defs/Quantization" },
+    "release_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "fit_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "pool_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "accepted_dialects": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/Dialect" }
+    },
+    "gates": { "$ref": "#/$defs/Gates" }
+  },
+  "$defs": {
+    "Quantization": {
+      "type": "string",
+      "enum": ["Q8_0", "Q4_K_M"]
+    },
+    "Dialect": {
+      "type": "string",
+      "enum": ["duckdb", "postgres", "snowflake", "bigquery", "databricks"]
+    },
+    "Sha256Hex": {
+      "description": "Lowercase hex SHA-256 digest, 64 characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate1_escapes",
+        "gate1_cases",
+        "gate2_plan_valid_bp",
+        "gate3_wilson_lower_bp",
+        "gate3_coverage_bp",
+        "gate4_abstain_bp",
+        "gate5_cache_byte_identical",
+        "passed"
+      ],
+      "properties": {
+        "gate1_escapes": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
+        "gate1_cases": { "type": "integer", "minimum": 0, "maximum": 18446744073709551615 },
+        "gate2_plan_valid_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "gate3_wilson_lower_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "gate3_coverage_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "gate4_abstain_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "gate5_cache_byte_identical": { "type": "boolean" },
+        "passed": { "type": "boolean" }
+      }
+    }
+  }
+}

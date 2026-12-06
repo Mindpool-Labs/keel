@@ -45,4 +45,19 @@ pub enum RuntimeError {
     /// The model backend failed. The message names the step, not the content.
     #[error("model backend failed: {0}")]
     Backend(String),
+    /// The release bundle failed verification. The code names the first rule
+    /// that failed. It never names a path, a digest, or a value.
+    #[error("release verification failed: {0}")]
+    Verify(&'static str),
+}
+
+impl RuntimeError {
+    /// A fixed, content-free code for the error. The CLI prints this code.
+    #[must_use]
+    pub const fn code(&self) -> &'static str {
+        match self {
+            Self::Verify(code) => code,
+            _ => "runtime_error",
+        }
+    }
 }

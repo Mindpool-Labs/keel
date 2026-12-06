@@ -24,7 +24,7 @@
 use std::{
     collections::{BTreeMap, BTreeSet},
     fmt,
-    io::{Cursor, Read, Seek},
+    io::{Cursor, Read, Seek, SeekFrom},
     path::Path,
     sync::Arc,
 };
@@ -40,7 +40,7 @@ use keel_core::hash::sha256_hex;
 use serde_json::Value;
 use tokenizers::Tokenizer;
 
-use crate::artifact::read_artifact;
+use crate::artifact::{read_artifact, OpenArtifact};
 use crate::error::RuntimeError;
 use crate::output::ModelRawOutput;
 use crate::pipeline::{GenerationBounds, GeneratorBackend};
@@ -48,6 +48,7 @@ use crate::prefix_cache::{
     PrefixCacheStats, PublicPrefixCache, PublicPrefixCacheLimits, PublicPrefixKey,
 };
 use crate::prompt::{RenderedPrompt, BOS_TOKEN, EOS_TOKEN, TURN_CLOSE, TURN_OPEN};
+use crate::verify::{VerifiedRelease, MAX_CONFIG_BYTES, MAX_TOKENIZER_BYTES, MAX_WEIGHTS_BYTES};
 
 const MODEL_TYPE: &str = "gemma4";
 const TEXT_MODEL_TYPE: &str = "gemma4_text";
@@ -58,16 +59,12 @@ const UNROTATED_FREQ_FACTOR: f32 = 1e30;
 const ROPE_FREQS: &str = "rope_freqs.weight";
 /// llama-quantize stores a matrix as a K-quant only when its row is whole blocks.
 const K_QUANT_BLOCK: usize = 256;
-/// Largest `config.json` the loader reads (1 MiB).
-const MAX_CONFIG_BYTES: u64 = 1024 * 1024;
-/// Largest `tokenizer.json` the loader reads (64 MiB).
-const MAX_TOKENIZER_BYTES: u64 = 64 * 1024 * 1024;
-/// Largest `model.gguf` the loader reads (16 GiB).
-const MAX_GGUF_BYTES: u64 = 16 * 1024 * 1024 * 1024;
 /// Largest tensor count or metadata count the GGUF header may declare.
 const MAX_GGUF_HEADER_ENTRIES: u64 = 4096;
 const GGUF_MAGIC: &[u8; 4] = b"GGUF";
 const GGUF_VERSION: u32 = 3;
+/// Magic, version, tensor count, and metadata count: the bytes the preamble check reads.
+const GGUF_PREAMBLE_BYTES: u64 = 24;
 /// The GGUF default tensor data alignment, used when `general.alignment` is absent.
 const DEFAULT_GGUF_ALIGNMENT: u64 = 32;
 
@@ -77,6 +74,12 @@ fn checkpoint(reason: impl Into<String>) -> RuntimeError {
 
 fn backend(step: &str, error: &impl fmt::Display) -> RuntimeError {
     RuntimeError::Backend(format!("{step}: {error}"))
+}
+
+/// The exact bytes of the small checkpoint files. The weights stay in a file handle.
+struct CheckpointFiles {
+    config: Vec<u8>,
+    tokenizer: Vec<u8>,
 }
 
 /// The GGUF quantization of a release. Each variant pins its llama.cpp file type.
@@ -803,6 +806,21 @@ fn check_gguf_preamble(bytes: &[u8]) -> Result<GgufPreamble, RuntimeError> {
     })
 }
 
+/// Reads the preamble from a seekable handle and checks it. The handle is left at
+/// an unspecified position, so the caller rewinds it before it parses.
+fn read_preamble<R: Read + Seek>(reader: &mut R) -> Result<GgufPreamble, RuntimeError> {
+    reader
+        .seek(SeekFrom::Start(0))
+        .map_err(|error| backend("model.gguf rewind", &error))?;
+    let mut head = Vec::new();
+    reader
+        .by_ref()
+        .take(GGUF_PREAMBLE_BYTES)
+        .read_to_end(&mut head)
+        .map_err(|error| backend("model.gguf read", &error))?;
+    check_gguf_preamble(&head)
+}
+
 /// Checks one tensor's geometry and returns its encoded byte length.
 ///
 /// The element count uses checked multiplication. Each row must hold whole
@@ -1275,6 +1293,24 @@ fn read_checkpoint(dir: &Path, name: &str, max_bytes: u64) -> Result<Vec<u8>, Ru
         .map_err(|e| checkpoint(format!("{name} could not be read: {e}")))
 }
 
+/// Reads one checkpoint file and checks its bytes against the pinned digest.
+/// The returned bytes are the bytes that the caller parses.
+fn read_pinned(
+    dir: &Path,
+    name: &str,
+    max_bytes: u64,
+    expected_sha256: &str,
+    label: &str,
+) -> Result<Vec<u8>, RuntimeError> {
+    let bytes = read_checkpoint(dir, name, max_bytes)?;
+    if sha256_hex(&bytes) != expected_sha256 {
+        return Err(checkpoint(format!(
+            "{label} does not match its pinned sha256"
+        )));
+    }
+    Ok(bytes)
+}
+
 /// Checks that the tokenizer applies no truncation, padding, or stochastic BPE.
 /// Returns the unknown-token text, which the release names in `model.unk_token`.
 fn check_tokenizer_json(bytes: &[u8]) -> Result<Option<String>, RuntimeError> {
@@ -1556,6 +1592,9 @@ impl Gemma4Backend {
     /// `tokenizer.json`. The directory must be canonical. Each file is read through
     /// one handle and capped at its byte limit.
     ///
+    /// Use [`Gemma4Backend::load_verified`] for a release bundle. It checks each
+    /// file against the verified digests.
+    ///
     /// # Errors
     ///
     /// Returns [`RuntimeError::Checkpoint`] when a file or rule fails, and
@@ -1567,20 +1606,130 @@ impl Gemma4Backend {
         cache_limits: PublicPrefixCacheLimits,
     ) -> Result<Self, RuntimeError> {
         let cache = PublicPrefixCache::new(cache_limits)?;
-        let shape = Gemma4Shape::from_config(&read_checkpoint(
-            model_dir,
-            "config.json",
-            MAX_CONFIG_BYTES,
-        )?)?;
-        let tokens = PromptTokenizer::from_bytes(
-            &read_checkpoint(model_dir, "tokenizer.json", MAX_TOKENIZER_BYTES)?,
-            shape.vocab,
-        )?;
-        let weights = read_checkpoint(model_dir, "model.gguf", MAX_GGUF_BYTES)?;
-        let preamble = check_gguf_preamble(&weights)?;
+        let config = read_checkpoint(model_dir, "config.json", MAX_CONFIG_BYTES)?;
+        let tokenizer = read_checkpoint(model_dir, "tokenizer.json", MAX_TOKENIZER_BYTES)?;
+        let weights = read_checkpoint(model_dir, "model.gguf", MAX_WEIGHTS_BYTES)?;
         let weights_sha256 = sha256_hex(&weights);
-        let mut reader = Cursor::new(weights.as_slice());
-        let content = gguf_file::Content::read(&mut reader)
+        let weights_len =
+            u64::try_from(weights.len()).map_err(|_| checkpoint("model.gguf is too large"))?;
+        let files = CheckpointFiles { config, tokenizer };
+        Self::from_parts(
+            &files,
+            &mut Cursor::new(weights),
+            weights_len,
+            weights_sha256,
+            quantization,
+            device,
+            cache,
+        )
+    }
+
+    /// Loads a verified release on the CPU. See
+    /// [`Gemma4Backend::load_verified_on_device`].
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RuntimeError::Checkpoint`] when a file fails its pinned digest or a
+    /// model rule fails, and [`RuntimeError::InvalidCacheLimits`] for invalid cache
+    /// bounds.
+    pub fn load_verified(
+        release_dir: &Path,
+        verified: &VerifiedRelease,
+        cache_limits: PublicPrefixCacheLimits,
+    ) -> Result<Self, RuntimeError> {
+        Self::load_verified_on_device(release_dir, verified, DeviceChoice::Cpu, cache_limits)
+    }
+
+    /// Loads the files of a verified release onto `device`.
+    ///
+    /// `config.json` and `tokenizer.json` are read into memory, and each is checked
+    /// against its pinned digest before the parser sees it. `model.gguf` is never
+    /// held in memory whole. The loader opens it once, streams it through SHA-256
+    /// with the same handle, rewinds that handle, and parses from it. The device
+    /// identity and length must match before and after the parse. A file that
+    /// changes after verification fails one of these checks.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`RuntimeError::Checkpoint`] when a file fails its pinned digest, a
+    /// file changes while it is loaded, or a model rule fails.
+    /// Returns [`RuntimeError::InvalidCacheLimits`] for invalid cache bounds, and
+    /// [`RuntimeError::Backend`] when the device cannot open.
+    pub fn load_verified_on_device(
+        release_dir: &Path,
+        verified: &VerifiedRelease,
+        device: DeviceChoice,
+        cache_limits: PublicPrefixCacheLimits,
+    ) -> Result<Self, RuntimeError> {
+        let cache = PublicPrefixCache::new(cache_limits)?;
+        let release = verified.release();
+        let files = CheckpointFiles {
+            config: read_pinned(
+                release_dir,
+                &release.config_file,
+                MAX_CONFIG_BYTES,
+                &release.config_sha256,
+                "config.json",
+            )?,
+            tokenizer: read_pinned(
+                release_dir,
+                &release.tokenizer_file,
+                MAX_TOKENIZER_BYTES,
+                &release.tokenizer_sha256,
+                "tokenizer.json",
+            )?,
+        };
+        let weights_error =
+            |error: &std::io::Error| checkpoint(format!("model.gguf could not be read: {error}"));
+        let mut weights = OpenArtifact::open(release_dir, &release.weights_file, MAX_WEIGHTS_BYTES)
+            .map_err(|error| weights_error(&error))?;
+        let (weights_sha256, weights_len) = weights
+            .sha256(MAX_WEIGHTS_BYTES)
+            .map_err(|error| weights_error(&error))?;
+        if weights_sha256 != release.weights_sha256 {
+            return Err(checkpoint("model.gguf does not match its pinned sha256"));
+        }
+        weights
+            .confirm(release_dir, &release.weights_file)
+            .map_err(|error| weights_error(&error))?;
+        let quantization = match release.quantization {
+            crate::verify::Quantization::Q8Zero => Quantization::Q8Zero,
+            crate::verify::Quantization::Q4KM => Quantization::Q4KM,
+        };
+        let backend = Self::from_parts(
+            &files,
+            weights.file_mut(),
+            weights_len,
+            weights_sha256,
+            quantization,
+            device,
+            cache,
+        )?;
+        weights
+            .confirm(release_dir, &release.weights_file)
+            .map_err(|error| weights_error(&error))?;
+        Ok(backend)
+    }
+
+    /// Parses the checkpoint into a backend. `weights` is a seekable handle over the
+    /// `model.gguf` bytes. It is `weights_len` bytes long, and its digest is
+    /// `weights_sha256`. The handle is rewound before the header is parsed.
+    fn from_parts<R: Read + Seek>(
+        files: &CheckpointFiles,
+        weights: &mut R,
+        weights_len: u64,
+        weights_sha256: String,
+        quantization: Quantization,
+        device: DeviceChoice,
+        cache: PublicPrefixCache<Gemma4PrefixSnapshot>,
+    ) -> Result<Self, RuntimeError> {
+        let shape = Gemma4Shape::from_config(&files.config)?;
+        let tokens = PromptTokenizer::from_bytes(&files.tokenizer, shape.vocab)?;
+        let preamble = read_preamble(weights)?;
+        weights
+            .seek(SeekFrom::Start(0))
+            .map_err(|error| backend("model.gguf rewind", &error))?;
+        let content = gguf_file::Content::read(weights)
             .map_err(|_| checkpoint("model.gguf header could not be parsed"))?;
         if content.magic != VersionedMagic::GgufV3 {
             return Err(checkpoint("model.gguf is not GGUF v3"));
@@ -1592,11 +1741,9 @@ impl Gemma4Backend {
                 "model.gguf header repeats a tensor or metadata key",
             ));
         }
-        let file_len =
-            u64::try_from(weights.len()).map_err(|_| checkpoint("model.gguf is too large"))?;
-        validate_gguf(&content, file_len, &shape, quantization)?;
+        validate_gguf(&content, weights_len, &shape, quantization)?;
         let device = device.device()?;
-        let base = Gemma4Model::from_gguf(&shape, &content, &mut reader, &device)?;
+        let base = Gemma4Model::from_gguf(&shape, &content, weights, &device)?;
         Ok(Self {
             base,
             tokens,

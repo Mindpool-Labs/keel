@@ -5,18 +5,28 @@
 //! `1` for `refuse`, and `2` for input or policy faults. The binary links no
 //! database engine.
 //!
-//! Every file read stops at a byte cap. Every fault prints a fixed code on
+//! `keel verify` checks one release bundle against a pinned `acceptance.json`
+//! digest. `keel sql` verifies the bundle first, then generates one response
+//! with the local model. The `checkpoint` feature enables the model backend.
+//!
+//! Every file read stops at a byte cap. Every fault prints one fixed code on
 //! stderr. The code never includes a file path or a value from the input.
 
 use std::fs::File;
 use std::io::{self, Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use clap::{Parser, Subcommand};
+use clap::error::ErrorKind;
+use clap::{Args, Parser, Subcommand};
 use keel_core::limits::MAX_REQUEST_BYTES;
-use keel_core::wire::{KeelPolicyV1, KeelSqlResponseV1, KeelValidateRequestV1};
+use keel_core::wire::{KeelPolicyV1, KeelSqlRequestV1, KeelSqlResponseV1, KeelValidateRequestV1};
+use keel_runtime::{
+    prepare_request, read_checked_file, verify_release, PreparedOrRefused, PreparedRequest,
+    RuntimeError, VerifiedRelease,
+};
 use serde::de::DeserializeOwned;
+use serde_json::json;
 
 /// Largest policy file that the CLI reads (`1 MiB`).
 const MAX_POLICY_BYTES: usize = 1024 * 1024;
@@ -38,16 +48,74 @@ enum Command {
     Validate {
         /// Path to a `KeelPolicyV1` JSON file.
         #[arg(long)]
-        policy: std::path::PathBuf,
+        policy: PathBuf,
         /// Path to a `KeelValidateRequestV1` JSON file.
         #[arg(long)]
-        input: std::path::PathBuf,
+        input: PathBuf,
+    },
+    /// Verify a release bundle against a pinned `acceptance.json` digest.
+    Verify {
+        #[command(flatten)]
+        bundle: BundleArgs,
+    },
+    /// Verify a release bundle, then generate one SQL response with the local model.
+    Sql {
+        #[command(flatten)]
+        bundle: BundleArgs,
+        /// Path to a `KeelPolicyV1` JSON file.
+        #[arg(long)]
+        policy: PathBuf,
+        /// Path to a `KeelSqlRequestV1` JSON file.
+        #[arg(long)]
+        input: PathBuf,
     },
 }
 
+/// The release bundle and its pins. Every subcommand that loads a model takes these.
+#[derive(Debug, Args)]
+struct BundleArgs {
+    /// Directory holding `release.json`, the weights, the pack, and the tokenizer.
+    #[arg(long)]
+    release_dir: PathBuf,
+    /// Path to `acceptance.json`.
+    #[arg(long)]
+    acceptance: PathBuf,
+    /// Path to `fit.json`.
+    #[arg(long)]
+    fit: PathBuf,
+    /// The deployment-pinned SHA-256 of `acceptance.json`, as 64 lowercase hex characters.
+    #[arg(long)]
+    pinned_acceptance_sha256: String,
+}
+
 fn main() -> ExitCode {
-    match Cli::parse().command {
+    let cli = match Cli::try_parse() {
+        Ok(cli) => cli,
+        Err(error) => return parse_fault(&error),
+    };
+    match cli.command {
         Command::Validate { policy, input } => validate(&policy, &input),
+        Command::Verify { bundle } => verify(&bundle),
+        Command::Sql {
+            bundle,
+            policy,
+            input,
+        } => sql(&bundle, &policy, &input),
+    }
+}
+
+/// Prints help or version to stdout and returns success. Every other parse error
+/// is the fixed `invalid_arguments` fault. The fault never echoes a caller argument.
+fn parse_fault(error: &clap::Error) -> ExitCode {
+    match error.kind() {
+        ErrorKind::DisplayHelp | ErrorKind::DisplayVersion => {
+            if error.print().is_ok() {
+                ExitCode::SUCCESS
+            } else {
+                fault("stdout_write_failed")
+            }
+        }
+        _ => fault("invalid_arguments"),
     }
 }
 
@@ -67,12 +135,122 @@ fn validate(policy_path: &Path, input_path: &Path) -> ExitCode {
     }
 }
 
+/// Verifies the bundle and prints a JSON summary. Exit `0` on success.
+fn verify(bundle: &BundleArgs) -> ExitCode {
+    let verified = match verify_bundle(bundle) {
+        Ok(verified) => verified,
+        Err(code) => return code,
+    };
+    let summary = json!({
+        "verified": true,
+        "pack_id": verified.release().pack_id,
+        "quantization": verified.release().quantization.as_str(),
+        "release_sha256": verified.release_sha256(),
+        "fit_sha256": verified.fit_sha256(),
+        "acceptance_sha256": verified.acceptance_sha256(),
+        "weights_sha256": verified.weights_sha256(),
+        "min_score_bp": verified.fit().min_score_bp,
+    });
+    let Ok(text) = serde_json::to_string_pretty(&summary) else {
+        return fault("response_encode_failed");
+    };
+    let mut out = io::stdout().lock();
+    if writeln!(out, "{text}").and_then(|()| out.flush()).is_err() {
+        return fault("stdout_write_failed");
+    }
+    ExitCode::SUCCESS
+}
+
+/// Verifies the bundle, then runs one request through the local model.
+///
+/// The request checks and the schema reduction run before any model weights load.
+/// A refused request exits `1` without loading the model.
+fn sql(bundle: &BundleArgs, policy_path: &Path, input_path: &Path) -> ExitCode {
+    let verified = match verify_bundle(bundle) {
+        Ok(verified) => verified,
+        Err(code) => return code,
+    };
+    let policy: KeelPolicyV1 = match read_checked_json(policy_path, MAX_POLICY_BYTES, "policy") {
+        Ok(policy) => policy,
+        Err(code) => return code,
+    };
+    let request: KeelSqlRequestV1 = match read_checked_json(input_path, MAX_REQUEST_BYTES, "input")
+    {
+        Ok(request) => request,
+        Err(code) => return code,
+    };
+    let config = verified.to_generate_config();
+    let prepared = match prepare_request(verified.pack(), &policy, &request, &config) {
+        Ok(PreparedOrRefused::Prepared(prepared)) => *prepared,
+        Ok(PreparedOrRefused::Refused(response)) => {
+            return emit(&mut io::stdout().lock(), &response);
+        }
+        Err(error) => return runtime_fault(&error),
+    };
+    generate_sql(&bundle.release_dir, &verified, prepared)
+}
+
+/// Runs the verifier. A failure prints its fixed code and returns exit `2`.
+fn verify_bundle(bundle: &BundleArgs) -> Result<VerifiedRelease, ExitCode> {
+    verify_release(
+        &bundle.release_dir,
+        &bundle.acceptance,
+        &bundle.fit,
+        &bundle.pinned_acceptance_sha256,
+    )
+    .map_err(|error| runtime_fault(&error))
+}
+
+#[cfg(feature = "checkpoint")]
+fn generate_sql(
+    release_dir: &Path,
+    verified: &VerifiedRelease,
+    prepared: PreparedRequest,
+) -> ExitCode {
+    use keel_runtime::gemma4::Gemma4Backend;
+    use keel_runtime::{generate_prepared, PublicPrefixCacheLimits};
+
+    let mut backend = match Gemma4Backend::load_verified(
+        release_dir,
+        verified,
+        PublicPrefixCacheLimits::default(),
+    ) {
+        Ok(backend) => backend,
+        Err(error) => return runtime_fault(&error),
+    };
+    match generate_prepared(&mut backend, prepared) {
+        Ok(response) => emit(&mut io::stdout().lock(), &response),
+        Err(error) => runtime_fault(&error),
+    }
+}
+
+#[cfg(not(feature = "checkpoint"))]
+fn generate_sql(
+    _release_dir: &Path,
+    _verified: &VerifiedRelease,
+    _prepared: PreparedRequest,
+) -> ExitCode {
+    fault("checkpoint_feature_disabled")
+}
+
 /// Reads at most `limit + 1` bytes, then parses. Larger input is a fault.
 fn read_json<T: DeserializeOwned>(path: &Path, limit: usize, label: &str) -> Result<T, ExitCode> {
     let bytes = read_bounded(path, limit).map_err(|error| match error {
         ReadError::Unreadable => fault(&format!("{label}_unreadable")),
         ReadError::TooLarge => fault(&format!("{label}_too_large")),
     })?;
+    serde_json::from_slice(&bytes).map_err(|_| fault(&format!("{label}_invalid_json")))
+}
+
+/// Reads one JSON file through the symlink-safe reader. Any unsafe or oversize
+/// path is a fault. The parse runs on the bytes that the reader checked.
+fn read_checked_json<T: DeserializeOwned>(
+    path: &Path,
+    limit: usize,
+    label: &str,
+) -> Result<T, ExitCode> {
+    let cap = u64::try_from(limit).unwrap_or(u64::MAX);
+    let bytes = read_checked_file(path, cap).map_err(|_| fault(&format!("{label}_unreadable")))?;
     serde_json::from_slice(&bytes).map_err(|_| fault(&format!("{label}_invalid_json")))
 }
 
@@ -109,9 +287,15 @@ fn emit<W: Write>(out: &mut W, response: &KeelSqlResponseV1) -> ExitCode {
     }
 }
 
-/// Prints one fixed diagnostic code and returns the fault exit code.
+/// Prints the fixed code of a runtime error and returns the fault exit code.
+fn runtime_fault(error: &RuntimeError) -> ExitCode {
+    fault(error.code())
+}
+
+/// Prints one fixed diagnostic code and returns the fault exit code. A closed
+/// stderr does not panic. The exit code is still `2`.
 fn fault(code: &str) -> ExitCode {
-    eprintln!("keel: error: {code}");
+    let _ = writeln!(io::stderr().lock(), "keel: error: {code}");
     ExitCode::from(2)
 }
 

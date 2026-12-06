@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mindpool-Labs/keel/schemas/keel-fit-v1.schema.json",
+  "title": "FitManifestV1",
+  "description": "Calibration fit manifest (fit.json) for one quantization. It pins the release it fits and the calibration pool it was fit on, and records the confidence threshold the fit produced.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "quantization",
+    "release_sha256",
+    "calibration_pool_sha256",
+    "score_bp_method",
+    "min_score_bp",
+    "calibration_items",
+    "wilson_lower_bound_bp"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "type": "string", "minLength": 1 },
+    "quantization": { "$ref": "#/$defs/Quantization" },
+    "release_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "calibration_pool_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "score_bp_method": { "const": "mean_token_logprob_exp_v1" },
+    "min_score_bp": { "$ref": "#/$defs/BasisPoints" },
+    "calibration_items": { "type": "integer", "minimum": 1, "maximum": 18446744073709551615 },
+    "wilson_lower_bound_bp": { "$ref": "#/$defs/BasisPoints" }
+  },
+  "$defs": {
+    "Quantization": {
+      "type": "string",
+      "enum": ["Q8_0", "Q4_K_M"]
+    },
+    "Sha256Hex": {
+      "description": "Lowercase hex SHA-256 digest, 64 characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "BasisPoints": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    }
+  }
+}

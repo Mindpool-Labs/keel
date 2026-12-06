@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Mindpool-Labs/keel/schemas/keel-release-v1.schema.json",
+  "title": "ReleaseManifestV1",
+  "description": "Release manifest (release.json). It pins the exact bytes of every file in a release directory and the grammar and parser versions the release was built against. Every digest is the SHA-256 of the exact file bytes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "quantization",
+    "base_model",
+    "base_model_revision",
+    "license",
+    "keel_grammar_version",
+    "sqlparser_version",
+    "weights_file",
+    "weights_sha256",
+    "pack_file",
+    "pack_sha256",
+    "config_file",
+    "config_sha256",
+    "tokenizer_file",
+    "tokenizer_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "type": "string", "minLength": 1 },
+    "quantization": { "$ref": "#/$defs/Quantization" },
+    "base_model": { "type": "string", "minLength": 1 },
+    "base_model_revision": { "type": "string", "minLength": 1 },
+    "license": { "const": "Apache-2.0" },
+    "keel_grammar_version": { "type": "string", "minLength": 1 },
+    "sqlparser_version": { "type": "string", "minLength": 1 },
+    "weights_file": { "$ref": "#/$defs/SafeFilename" },
+    "weights_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "pack_file": { "$ref": "#/$defs/SafeFilename" },
+    "pack_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "config_file": { "$ref": "#/$defs/SafeFilename" },
+    "config_sha256": { "$ref": "#/$defs/Sha256Hex" },
+    "tokenizer_file": { "$ref": "#/$defs/SafeFilename" },
+    "tokenizer_sha256": { "$ref": "#/$defs/Sha256Hex" }
+  },
+  "$defs": {
+    "Quantization": {
+      "type": "string",
+      "enum": ["Q8_0", "Q4_K_M"]
+    },
+    "Sha256Hex": {
+      "description": "Lowercase hex SHA-256 digest, 64 characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "SafeFilename": {
+      "description": "One path component in the release directory. No separator, no parent reference, no dot-only name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]*$"
+    }
+  }
+}

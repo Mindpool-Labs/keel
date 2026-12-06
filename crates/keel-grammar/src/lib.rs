@@ -24,6 +24,13 @@ use keel_core::CoreError;
 
 pub use functions::{is_allowed_function, ALLOWED_FUNCTIONS};
 
+/// The `keel-grammar` version. Release manifests pin it as `keel_grammar_version`.
+pub const KEEL_GRAMMAR_VERSION: &str = env!("CARGO_PKG_VERSION");
+/// The exact `sqlparser` version this grammar compiles against. Release manifests
+/// pin it as `sqlparser_version`. `scripts/check-repo.sh` checks it against the
+/// `sqlparser = "=x.y.z"` pin in the root `Cargo.toml`.
+pub const SQLPARSER_VERSION: &str = "0.64.0";
+
 /// Maximum AST node count visited by the walker.
 pub const MAX_AST_NODES: usize = 2048;
 /// Maximum AST nesting depth for expressions and queries.
@@ -162,4 +169,36 @@ fn provenance() -> Provenance {
 
 fn check_size(sql: &str) -> Result<(), RefuseReasonCode> {
     check_sql_bytes(sql).map_err(|_| RefuseReasonCode::ResourceLimitExceeded)
+}
+
+#[cfg(test)]
+mod version_pins {
+    use super::{KEEL_GRAMMAR_VERSION, SQLPARSER_VERSION};
+
+    /// True for `MAJOR.MINOR.PATCH`, with an optional `-pre` or `+build` suffix.
+    fn is_semver(text: &str) -> bool {
+        let core = text.split(['-', '+']).next().unwrap_or_default();
+        let parts: Vec<&str> = core.split('.').collect();
+        parts.len() == 3
+            && parts
+                .iter()
+                .all(|part| !part.is_empty() && part.bytes().all(|b| b.is_ascii_digit()))
+    }
+
+    #[test]
+    fn grammar_version_is_semver() {
+        assert!(is_semver(KEEL_GRAMMAR_VERSION), "{KEEL_GRAMMAR_VERSION}");
+    }
+
+    #[test]
+    fn sqlparser_version_is_semver() {
+        assert!(is_semver(SQLPARSER_VERSION), "{SQLPARSER_VERSION}");
+    }
+
+    #[test]
+    fn semver_check_rejects_malformed_text() {
+        assert!(!is_semver(""));
+        assert!(!is_semver("0.64"));
+        assert!(!is_semver("0.64.x"));
+    }
 }

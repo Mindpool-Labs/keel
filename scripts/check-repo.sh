@@ -19,6 +19,14 @@ if ! grep -Eq 'sqlparser\s*=\s*"=[0-9]+\.[0-9]+\.[0-9]+"' Cargo.toml; then
   exit 1
 fi
 
+# 3b. SQLPARSER_VERSION in keel-grammar must match the exact Cargo.toml pin
+cargo_pin=$(sed -nE 's/^sqlparser[[:space:]]*=[[:space:]]*"=([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' Cargo.toml)
+const_pin=$(sed -nE 's/^pub const SQLPARSER_VERSION: &str = "([^"]+)";.*/\1/p' crates/keel-grammar/src/lib.rs)
+if [ -z "$cargo_pin" ] || [ "$cargo_pin" != "$const_pin" ]; then
+  echo "ERROR: keel_grammar::SQLPARSER_VERSION ('$const_pin') must equal the Cargo.toml sqlparser pin ('$cargo_pin')"
+  exit 1
+fi
+
 # 4. Validate all JSON schemas parse cleanly
 python3 -c '
 import glob, json, sys

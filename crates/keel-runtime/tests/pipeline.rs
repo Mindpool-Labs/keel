@@ -5,8 +5,8 @@ mod common;
 use common::{config, pack_dir, policy, request, sql_output, FailingBackend, FixedBackend};
 use keel_core::wire::{AbstainReasonCode, Dialect, KeelSqlResponseV1, RefuseReasonCode};
 use keel_runtime::{
-    generate, load_pack, GenerateConfig, GenerationBounds, ModelRawOutput, PackManifestV1,
-    RuntimeError,
+    generate, generate_prepared, load_pack, prepare_request, GenerateConfig, GenerationBounds,
+    ModelRawOutput, PackManifestV1, PreparedOrRefused, RuntimeError,
 };
 
 type TestResult = Result<(), Box<dyn std::error::Error>>;
@@ -203,5 +203,51 @@ fn empty_policy_refuses_valid_looking_sql() -> TestResult {
     let mut backend = FixedBackend::new(sql_output(good_sql(), vec![-0.01]));
     let response = generate(&mut backend, &pack, &empty, &request(), &config(9000))?;
     assert!(matches!(response, KeelSqlResponseV1::Refuse { .. }));
+    Ok(())
+}
+
+#[test]
+fn prepare_refuses_an_unsupported_dialect_before_any_backend_call() -> TestResult {
+    let pack = pack()?;
+    let mut req = request();
+    req.dialect = Dialect::Postgres;
+    let prepared = prepare_request(&pack, &policy(), &req, &config(9000))?;
+    assert!(matches!(
+        prepared,
+        PreparedOrRefused::Refused(KeelSqlResponseV1::Refuse {
+            reason_code: RefuseReasonCode::DialectUnsupported,
+            ..
+        })
+    ));
+    Ok(())
+}
+
+#[test]
+fn prepare_rejects_a_foreign_pack_before_any_backend_call() -> TestResult {
+    let pack = pack()?;
+    let mut req = request();
+    req.pack_id = "other-pack".to_owned();
+    let result = prepare_request(&pack, &policy(), &req, &config(9000));
+    assert!(matches!(result, Err(RuntimeError::PackMismatch)));
+    Ok(())
+}
+
+#[test]
+fn prepared_then_generate_prepared_matches_generate() -> TestResult {
+    let pack = pack()?;
+    let req = request();
+    let cfg = config(9000);
+    let mut direct = FixedBackend::new(sql_output(good_sql(), vec![-0.01]));
+    let expected = generate(&mut direct, &pack, &policy(), &req, &cfg)?;
+
+    let mut backend = FixedBackend::new(sql_output(good_sql(), vec![-0.01]));
+    let PreparedOrRefused::Prepared(prepared) = prepare_request(&pack, &policy(), &req, &cfg)?
+    else {
+        return Err("a valid request must prepare".into());
+    };
+    assert_eq!(backend.calls, 0);
+    let actual = generate_prepared(&mut backend, *prepared)?;
+    assert_eq!(actual, expected);
+    assert_eq!(backend.calls, 1);
     Ok(())
 }
