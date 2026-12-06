@@ -14,6 +14,7 @@ use std::process::ExitCode;
 use clap::{Parser, Subcommand};
 use keel_eval::equiv::Limits;
 use keel_eval::pool::{verify_pool_reader, PoolError, PoolLimits, PoolReport};
+use keel_eval::track_s::{self, TrackSError};
 
 #[derive(Debug, Parser)]
 #[command(
@@ -38,6 +39,41 @@ enum Command {
         #[arg(long)]
         manifest_out: PathBuf,
     },
+    /// Fit the confidence threshold on a calibration pool.
+    ///
+    /// Needs the `checkpoint` feature. The output path must not exist.
+    FitCalibration {
+        /// Release directory with `release.json`, `model.gguf`, and its files.
+        #[arg(long)]
+        release_dir: PathBuf,
+        /// Calibration pool, JSON Lines, one `PoolItemV1` per line.
+        #[arg(long)]
+        pool: PathBuf,
+        /// Path for the new `fit.json`.
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Run the Track S gates once on the sealed pool.
+    ///
+    /// Needs the `checkpoint` feature. Both output paths must not exist. The
+    /// exit code is `0` when every gate passes and `1` when a gate fails.
+    RunAcceptance {
+        /// Release directory with `release.json`, `model.gguf`, and its files.
+        #[arg(long)]
+        release_dir: PathBuf,
+        /// The `fit.json` that the release was fit with.
+        #[arg(long)]
+        fit: PathBuf,
+        /// Sealed test pool, JSON Lines, one `PoolItemV1` per line.
+        #[arg(long)]
+        pool: PathBuf,
+        /// Path for the new `acceptance.json`.
+        #[arg(long)]
+        out: PathBuf,
+        /// Path for the new content-free run log.
+        #[arg(long)]
+        run_log: PathBuf,
+    },
 }
 
 fn main() -> ExitCode {
@@ -46,7 +82,62 @@ fn main() -> ExitCode {
             input,
             manifest_out,
         } => verify(&input, &manifest_out),
+        Command::FitCalibration {
+            release_dir,
+            pool,
+            out,
+        } => fit_calibration(&release_dir, &pool, &out),
+        Command::RunAcceptance {
+            release_dir,
+            fit,
+            pool,
+            out,
+            run_log,
+        } => run_acceptance(&release_dir, &fit, &pool, &out, &run_log),
     }
+}
+
+fn fit_calibration(release_dir: &Path, pool: &Path, out: &Path) -> ExitCode {
+    match track_s::fit_calibration(release_dir, pool, out) {
+        Ok(fit) => {
+            eprintln!(
+                "keel-eval: fit-calibration wrote min_score_bp {} from {} items (wilson_lower_bound_bp {})",
+                fit.min_score_bp, fit.calibration_items, fit.wilson_lower_bound_bp
+            );
+            ExitCode::SUCCESS
+        }
+        Err(error) => track_s_fault(&error),
+    }
+}
+
+fn run_acceptance(
+    release_dir: &Path,
+    fit: &Path,
+    pool: &Path,
+    out: &Path,
+    run_log: &Path,
+) -> ExitCode {
+    match track_s::run_acceptance(release_dir, fit, pool, out, run_log) {
+        Ok(summary) if summary.passed => {
+            eprintln!("keel-eval: run-acceptance passed every gate");
+            ExitCode::SUCCESS
+        }
+        Ok(_) => {
+            eprintln!("keel-eval: run-acceptance FAILED: at least one gate did not pass");
+            ExitCode::FAILURE
+        }
+        Err(error) => track_s_fault(&error),
+    }
+}
+
+/// Prints the fixed code of a Track S error. A pool that fails verification
+/// exits `1`, as `verify-pool` does. Every other error exits `2`.
+fn track_s_fault(error: &TrackSError) -> ExitCode {
+    if *error == TrackSError::PoolFailed {
+        eprintln!("keel-eval: error: {}", error.code());
+        return ExitCode::FAILURE;
+    }
+    fault(error.code())
 }
 
 fn verify(input: &Path, manifest_out: &Path) -> ExitCode {

@@ -856,7 +856,74 @@ fn optional_alias(alias: Option<&TableAlias>) -> Res<Option<String>> {
     }
 }
 
-/// Returns the folded name of a table alias. Column lists are refused.
+/// `DuckDB` reserved keywords that `sqlparser` may accept as an unquoted table
+/// alias even though `DuckDB` rejects them without quotes.
+const RESERVED_UNQUOTED_TABLE_ALIASES: &[&str] = &[
+    "all",
+    "alter",
+    "and",
+    "as",
+    "asc",
+    "attach",
+    "between",
+    "by",
+    "call",
+    "case",
+    "cast",
+    "copy",
+    "create",
+    "delete",
+    "desc",
+    "distinct",
+    "drop",
+    "else",
+    "end",
+    "except",
+    "exists",
+    "explain",
+    "false",
+    "from",
+    "grant",
+    "group",
+    "having",
+    "ilike",
+    "in",
+    "insert",
+    "intersect",
+    "into",
+    "is",
+    "join",
+    "lateral",
+    "like",
+    "limit",
+    "not",
+    "null",
+    "offset",
+    "on",
+    "or",
+    "order",
+    "over",
+    "partition",
+    "pragma",
+    "qualify",
+    "returning",
+    "select",
+    "set",
+    "table",
+    "then",
+    "true",
+    "union",
+    "update",
+    "using",
+    "values",
+    "when",
+    "where",
+    "window",
+    "with",
+];
+
+/// Returns the folded name of a table alias. Column lists and unquoted
+/// reserved keywords are refused.
 fn table_alias_name(alias: &TableAlias) -> Res<String> {
     let TableAlias {
         explicit: _,
@@ -867,7 +934,15 @@ fn table_alias_name(alias: &TableAlias) -> Res<String> {
     if !columns.is_empty() || at.is_some() {
         return Err(RefuseReasonCode::UnsupportedConstruct);
     }
-    fold_name(name, RefuseReasonCode::UnsupportedConstruct)
+    let folded = fold_name(name, RefuseReasonCode::UnsupportedConstruct)?;
+    if name.quote_style.is_none()
+        && RESERVED_UNQUOTED_TABLE_ALIASES
+            .binary_search(&folded.as_str())
+            .is_ok()
+    {
+        return Err(RefuseReasonCode::UnsupportedConstruct);
+    }
+    Ok(folded)
 }
 
 /// Folds every part of a table name. Functions and string literals fail.
