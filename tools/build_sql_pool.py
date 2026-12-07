@@ -898,6 +898,7 @@ def t_between_amount(d: Domain, r: DetRng) -> Draft:
         build(f"{d.amt} > {hi}"),
         build(f"{d.amt} < {lo}"),
         build(f"{d.amt} BETWEEN {lo} AND {hi} AND {d.flag} = false"),
+        f"SELECT {d.fid}, {d.qty} FROM {d.F} WHERE {d.amt} BETWEEN {lo} AND {hi} ORDER BY 2 DESC, 1",
     ])
 
 
@@ -920,7 +921,7 @@ def t_ilike_name(d: Domain, r: DetRng) -> Draft:
 def t_union_flag(d: Domain, r: DetRng) -> Draft:
     c = r.choice(d.cat_values)
     q = (f"Compare how many {d.n('fact_pl')} with {d.n('cat')} '{c}' are {d.n('flag')} versus "
-         f"how many are not.")
+         f"how many are not, labelled 'flagged' and 'not_flagged'.")
 
     def build(first: str, second: str, agg: str = "COUNT(*)", cat: str = f" AND {d.cat} = '{c}'") -> str:
         return (f"SELECT 'flagged' AS flag_group, {agg} AS total_count FROM {d.F} WHERE {d.flag} = {first}{cat} "
@@ -1012,11 +1013,343 @@ def t_rank_totals(d: Domain, r: DetRng) -> Draft:
     ])
 
 
+def t_dense_rank_qty(d: Domain, r: DetRng) -> Draft:
+    q = (f"Within each {d.n('flag')} group, assign a dense rank to every {d.n('fact_sg')} "
+         f"by {d.n('qty')} from largest to smallest, showing the flag, ID, {d.n('qty')}, and rank.")
+
+    def build(fn: str = "DENSE_RANK", part: str = f"PARTITION BY {d.flag} ", order: str = "DESC",
+              metric: str = d.qty) -> str:
+        return (f"SELECT {d.flag}, {d.fid}, {metric}, "
+                f"{fn}() OVER ({part}ORDER BY {metric} {order}) AS qty_rank "
+                f"FROM {d.F} ORDER BY 1, 4, 2")
+
+    return Draft(q, build(), [
+        build(order="ASC"),
+        build(part=""),
+        build(fn="ROW_NUMBER"),
+        build(metric=d.amt),
+    ])
+
+
+def t_lag_quarterly_qty(d: Domain, r: DetRng) -> Draft:
+    s = r.choice(("2025-09-01", "2025-11-01", "2026-01-01"))
+    q = (f"For each calendar year and quarter starting {s}, show total {d.n('qty')} and the change "
+         f"versus the prior quarter.")
+
+    def build(agg: str = f"SUM({d.qty})", fn: str = "LAG(total_qty)",
+              where: str = f" WHERE {d.ts} >= '{s}'") -> str:
+        return (f"WITH quarterly AS (SELECT EXTRACT(YEAR FROM CAST({d.ts} AS TIMESTAMP)) AS cal_year, "
+                f"EXTRACT(QUARTER FROM CAST({d.ts} AS TIMESTAMP)) AS cal_quarter, "
+                f"{agg} AS total_qty FROM {d.F}{where} GROUP BY 1, 2) "
+                f"SELECT cal_year, cal_quarter, total_qty, "
+                f"total_qty - {fn} OVER (ORDER BY cal_year, cal_quarter) AS qty_delta "
+                f"FROM quarterly ORDER BY 1, 2")
+
+    return Draft(q, build(), [
+        build(fn="LEAD(total_qty)"),
+        build(agg="COUNT(*)"),
+        build(fn="LAG(total_qty, 2)"),
+        build(where=f" WHERE {d.ts} < '{s}'"),
+    ])
+
+
+def t_conditional_flag_region(d: Domain, r: DetRng) -> Draft:
+    q = (f"Per {d.n('region')}, count both how many {d.n('fact_pl')} are {d.n('flag')} "
+         f"and the overall {d.n('fact_sg')} total.")
+
+    def build(cond: str = f"f.{d.flag}", group: str = d.region, total: str = "COUNT(*)",
+              where: str = "") -> str:
+        return (f"SELECT d.{group}, SUM(CASE WHEN {cond} THEN 1 ELSE 0 END) AS flagged_total, "
+                f"{total} AS overall_total FROM {d.F} AS f JOIN {d.D} AS d ON d.{d.did} = f.{d.did}"
+                f"{where} GROUP BY d.{group} ORDER BY 1")
+
+    return Draft(q, build(), [
+        build(cond=f"NOT f.{d.flag}"),
+        build(group=d.seg),
+        build(total=f"SUM(f.{d.qty})"),
+        build(where=f" WHERE f.{d.ts} >= '2026-01-01'"),
+    ])
+
+
+def t_conditional_pct_segment(d: Domain, r: DetRng) -> Draft:
+    q = (f"By {d.n('seg')}, calculate the percentage of {d.n('fact_pl')} that are {d.n('flag')}, "
+         f"rounded to one decimal place.")
+
+    def build(cond: str = f"f.{d.flag}", group: str = d.seg, where: str = "") -> str:
+        return (f"SELECT d.{group}, ROUND(100.0 * SUM(CASE WHEN {cond} THEN 1 ELSE 0 END) / "
+                f"NULLIF(COUNT(*), 0), 1) AS flag_share_pct FROM {d.F} AS f "
+                f"JOIN {d.D} AS d ON d.{d.did} = f.{d.did}{where} GROUP BY d.{group} ORDER BY 1")
+
+    return Draft(q, build(), [
+        build(cond=f"NOT f.{d.flag}"),
+        build(group=d.region),
+        build(where=f" WHERE f.{d.ts} >= '2026-01-01'"),
+        build(cond=f"f.{d.qty} >= 4"),
+    ])
+
+
+def t_union_cross_table(d: Domain, r: DetRng) -> Draft:
+    reg = r.choice(d.region_values)
+    cc = r.choice(d.ccat_values)
+    q = (f"Show two labelled counts together: 'region_dims' for {d.n('dim_pl')} located in '{reg}', "
+         f"and 'category_facts' for distinct {d.n('fact_pl')} that have '{cc}' {d.n('child_pl')}.")
+
+    def build(reg_op: str = "=", cc_op: str = "=", child_agg: str = f"COUNT(DISTINCT {d.fid})") -> str:
+        return (f"SELECT 'region_dims' AS metric_group, COUNT(*) AS metric_count FROM {d.D} "
+                f"WHERE {d.region} {reg_op} '{reg}' UNION ALL SELECT 'category_facts' AS metric_group, "
+                f"{child_agg} AS metric_count FROM {d.C} WHERE {d.ccat} {cc_op} '{cc}' ORDER BY 1")
+
+    return Draft(q, build(), [
+        build(reg_op="<>"),
+        build(cc_op="<>"),
+        build(child_agg=f"COUNT({d.cid})"),
+        build(reg_op="<>", cc_op="<>"),
+    ])
+
+
+def t_in_subquery_nonflag(d: Domain, r: DetRng) -> Draft:
+    n = r.randint(2, 3)
+    reg = r.choice(d.region_values)
+    q = (f"For {d.n('dim_pl')} in '{reg}', list the {n} non-{d.n('flag')} {d.n('fact_pl')} "
+         f"with the largest {d.n('amt')}, returning only ID and {d.n('amt')}.")
+
+    def build(flag_val: str = "false", neg: str = "", order: str = "DESC", limit: int = n,
+              col: str = d.amt) -> str:
+        return (f"SELECT f.{d.fid}, f.{col} FROM {d.F} AS f WHERE f.{d.flag} = {flag_val} "
+                f"AND f.{d.did} {neg}IN (SELECT d.{d.did} FROM {d.D} AS d WHERE d.{d.region} = '{reg}') "
+                f"ORDER BY 2 {order}, 1 LIMIT {limit}")
+
+    return Draft(q, build(), [
+        build(flag_val="true"),
+        build(neg="NOT "),
+        build(order="ASC"),
+        build(col=d.qty),
+        build(limit=n + 3),
+    ])
+
+
+def t_three_way_join_region(d: Domain, r: DetRng) -> Draft:
+    q = f"Count the total {d.n('child_pl')} linked to {d.n('dim_pl')} in each {d.n('region')}."
+
+    def build(agg: str = f"COUNT(c.{d.cid})", group: str = d.region, where: str = "") -> str:
+        return (f"SELECT d.{group}, {agg} AS child_count FROM {d.C} AS c "
+                f"JOIN {d.F} AS f ON f.{d.fid} = c.{d.fid} "
+                f"JOIN {d.D} AS d ON d.{d.did} = f.{d.did}{where} "
+                f"GROUP BY d.{group} ORDER BY 1")
+
+    cc = r.choice(d.ccat_values)
+    return Draft(q, build(), [
+        build(agg=f"SUM(c.{d.cval})"),
+        build(agg=f"COUNT(DISTINCT f.{d.fid})"),
+        build(group=d.seg),
+        build(where=f" WHERE c.{d.ccat} = '{cc}'"),
+    ])
+
+
+def t_first_value_latest_amt(d: Domain, r: DetRng) -> Draft:
+    q = (f"For every {d.n('dim_sg')} with activity, report its name and the {d.n('amt')} "
+         f"of its most recent {d.n('fact_sg')}.")
+
+    def build(fn: str = "FIRST_VALUE", col: str = d.amt,
+              order: str = f"f.{d.ts} DESC, f.{d.fid} DESC", distinct: str = "DISTINCT ") -> str:
+        return (f"SELECT {distinct}d.{d.dname}, {fn}(f.{col}) OVER "
+                f"(PARTITION BY d.{d.did} ORDER BY {order}) AS latest_amount "
+                f"FROM {d.F} AS f JOIN {d.D} AS d ON d.{d.did} = f.{d.did} ORDER BY 1")
+
+    return Draft(q, build(), [
+        build(order=f"f.{d.ts} ASC, f.{d.fid} ASC"),
+        build(col=d.qty),
+        build(distinct=""),
+        build(fn="LAST_VALUE"),
+    ])
+
+
+def t_lead_next_amount(d: Domain, r: DetRng) -> Draft:
+    q = (f"For each {d.n('fact_sg')} that has a subsequent {d.n('fact_sg')} for the same "
+         f"{d.n('dim_sg')}, show {d.n('dim_sg')} ID, {d.n('fact_sg')} ID, {d.n('amt')}, and the next {d.n('amt')}.")
+
+    def build(fn: str = "LEAD", order: str = f"{d.ts}, {d.fid}", col: str = d.amt,
+              part: str = f"PARTITION BY {d.did} ", where: str = "") -> str:
+        return (f"WITH ordered AS (SELECT {d.did}, {d.fid}, {col} AS cur_val, "
+                f"{fn}({col}) OVER ({part}ORDER BY {order}) AS next_val FROM {d.F}{where}) "
+                f"SELECT {d.did}, {d.fid}, cur_val, next_val FROM ordered "
+                f"WHERE next_val IS NOT NULL ORDER BY 1, 2")
+
+    return Draft(q, build(), [
+        build(fn="LAG"),
+        build(col=d.qty),
+        build(part=""),
+        build(where=f" WHERE {d.flag} = false"),
+    ])
+
+
+def t_conditional_month_cat_sum(d: Domain, r: DetRng) -> Draft:
+    s = _since(r)
+    c = r.choice(d.cat_values)
+    q = (f"Starting {s}, sum the {d.n('amt')} of '{c}' {d.n('fact_pl')} for each month number, "
+         f"counting zero for other categories within active months.")
+
+    def build(op: str = "=", col: str = d.amt, part: str = "MONTH", where: str = f" WHERE {d.ts} >= '{s}'") -> str:
+        return (f"SELECT EXTRACT({part} FROM CAST({d.ts} AS TIMESTAMP)) AS month_num, "
+                f"SUM(CASE WHEN {d.cat} {op} '{c}' THEN {col} ELSE 0 END) AS cat_total "
+                f"FROM {d.F}{where} GROUP BY 1 ORDER BY 1")
+
+    return Draft(q, build(), [
+        build(op="<>"),
+        build(col=d.qty),
+        build(part="QUARTER"),
+        build(where=f" WHERE {d.ts} < '{s}'"),
+    ])
+
+
+def t_first_value_fact_only(d: Domain, r: DetRng) -> Draft:
+    q = (f"Among non-{d.n('flag')} {d.n('fact_pl')}, for each {d.n('dim_sg')} ID report the "
+         f"{d.n('qty')} of its earliest {d.n('fact_sg')}.")
+
+    def build(fn: str = "FIRST_VALUE", col: str = d.qty,
+              order: str = f"{d.ts} ASC, {d.fid} ASC", flag_val: str = "false",
+              distinct: str = "DISTINCT ") -> str:
+        return (f"SELECT {distinct}{d.did}, {fn}({col}) OVER "
+                f"(PARTITION BY {d.did} ORDER BY {order}) AS earliest_qty "
+                f"FROM {d.F} WHERE {d.flag} = {flag_val} ORDER BY 1")
+
+    return Draft(q, build(), [
+        build(order=f"{d.ts} DESC, {d.fid} DESC"),
+        build(col=d.amt),
+        build(flag_val="true"),
+        build(distinct=""),
+        build(fn="LAST_VALUE"),
+    ])
+
+
+def t_conditional_pct_fact(d: Domain, r: DetRng) -> Draft:
+    k = r.randint(3, 5)
+    q = (f"For each {d.n('cat')}, compute the percentage of {d.n('fact_pl')} whose {d.n('qty')} "
+         f"is at least {k}, rounded to one decimal.")
+
+    def build(op: str = ">=", thresh: int = k, col: str = d.qty, where: str = "") -> str:
+        return (f"SELECT {d.cat}, ROUND(100.0 * SUM(CASE WHEN {col} {op} {thresh} THEN 1 ELSE 0 END) / "
+                f"NULLIF(COUNT(*), 0), 1) AS high_qty_pct FROM {d.F}{where} GROUP BY {d.cat} ORDER BY 1")
+
+    return Draft(q, build(), [
+        build(op="<"),
+        build(thresh=k + 2),
+        build(where=f" WHERE {d.flag} = false"),
+        build(col=d.amt, thresh=_amount_threshold(d, r)),
+    ])
+
+
+def t_max_min_gap(d: Domain, r: DetRng) -> Draft:
+    q = (f"For each {d.n('cat')}, compute the gap between the highest and lowest "
+         f"{d.n('qty')} across all {d.n('fact_pl')}, largest first.")
+
+    def build(expr: str = f"MAX({d.qty}) - MIN({d.qty})", group: str = d.cat,
+              where: str = "", order: str = "DESC") -> str:
+        return (f"SELECT {group}, {expr} AS qty_gap FROM {d.F}{where} GROUP BY {group} "
+                f"ORDER BY 2 {order}, 1")
+
+    return Draft(q, build(), [
+        build(expr=f"MAX({d.qty}) + MIN({d.qty})"),
+        build(expr=f"MAX({d.amt}) - MIN({d.amt})"),
+        build(expr=f"MAX({d.qty})"),
+        build(order="ASC"),
+        build(where=f" WHERE {d.flag} = true"),
+    ])
+
+
+def t_cte_join_using_sum(d: Domain, r: DetRng) -> Draft:
+    n = r.randint(3, 5)
+    s = _since(r)
+    q = (f"Starting {s}, list the top {n} {d.n('dim_pl')} by total "
+         f"{d.n('amt')}, giving each name and its total.")
+
+    def build(agg: str = f"SUM({d.amt})", op: str = ">=", order: str = "DESC",
+              limit: int = n) -> str:
+        return (f"WITH dim_totals AS (SELECT {d.did}, {agg} AS sum_amount FROM {d.F} "
+                f"WHERE {d.ts} {op} '{s}' GROUP BY {d.did}) "
+                f"SELECT {d.dname}, sum_amount FROM dim_totals JOIN {d.D} USING ({d.did}) "
+                f"ORDER BY 2 {order}, 1 LIMIT {limit}")
+
+    return Draft(q, build(), [
+        build(agg=f"SUM({d.qty})"),
+        build(op="<"),
+        build(order="ASC"),
+        build(limit=n + 3),
+    ])
+
+
+def t_in_subquery_cat_qty(d: Domain, r: DetRng) -> Draft:
+    n = r.randint(2, 3)
+    c = r.choice(d.cat_values)
+    seg = r.choice(d.seg_values)
+    q = (f"Among {d.n('dim_pl')} in the '{seg}' {d.n('seg')}, list the {n} '{c}' {d.n('fact_pl')} with the "
+         f"smallest {d.n('qty')}, returning each {d.n('fact_sg')} ID and {d.n('qty')}.")
+
+    def build(cat_op: str = "=", neg: str = "", order: str = "ASC", limit: int = n,
+              col: str = d.qty) -> str:
+        return (f"SELECT f.{d.fid}, f.{col} FROM {d.F} AS f WHERE f.{d.cat} {cat_op} '{c}' "
+                f"AND f.{d.did} {neg}IN (SELECT d.{d.did} FROM {d.D} AS d WHERE d.{d.seg} = '{seg}') "
+                f"ORDER BY 2 {order}, 1 LIMIT {limit}")
+
+    return Draft(q, build(), [
+        build(cat_op="<>"),
+        build(neg="NOT "),
+        build(order="DESC"),
+        build(col=d.amt),
+        build(limit=n + 3),
+    ])
+
+
+def t_three_way_join_sum_where(d: Domain, r: DetRng) -> Draft:
+    s = _since(r)
+    q = (f"Starting {s}, what is the total {d.n('val')} of {d.n('child_pl')} "
+         f"per {d.n('region')}, highest first?")
+
+    def build(agg: str = f"SUM(c.{d.cval})", op: str = ">=", group: str = d.region) -> str:
+        return (f"SELECT d.{group}, {agg} AS total_cval FROM {d.C} AS c "
+                f"JOIN {d.F} AS f ON f.{d.fid} = c.{d.fid} "
+                f"JOIN {d.D} AS d ON d.{d.did} = f.{d.did} "
+                f"WHERE f.{d.ts} {op} '{s}' GROUP BY d.{group} ORDER BY 2 DESC, 1")
+
+    return Draft(q, build(), [
+        build(agg=f"COUNT(c.{d.cid})"),
+        build(agg=f"MAX(c.{d.cval})"),
+        build(op="<"),
+        build(group=d.seg),
+    ])
+
+
+def t_join_having_avg_since(d: Domain, r: DetRng) -> Draft:
+    k = r.randint(2, 3)
+    s = _since(r)
+    q = (f"Starting {s}, for each {d.n('region')} with at least {k} {d.n('fact_pl')}, "
+         f"compute the average {d.n('amt')} rounded to two decimal places, highest first.")
+
+    def build(agg: str = "AVG", group: str = d.region, threshold: int = k, op: str = ">=") -> str:
+        return (f"SELECT d.{group}, ROUND({agg}(f.{d.amt}), 2) AS avg_amount FROM {d.F} AS f "
+                f"JOIN {d.D} AS d ON d.{d.did} = f.{d.did} WHERE f.{d.ts} {op} '{s}' "
+                f"GROUP BY d.{group} HAVING COUNT(*) >= {threshold} ORDER BY 2 DESC, 1")
+
+    return Draft(q, build(), [
+        build(agg="MIN"),
+        build(agg="SUM"),
+        build(threshold=k + 4),
+        build(op="<"),
+        build(group=d.seg),
+    ])
+
+
 TRAIN_FAMILIES: tuple = (
     t_count_window, t_sum_by_category, t_having_count, t_join_on_segment, t_using_top_n,
     t_monthly_count, t_yearly_sum, t_latest_per_dim, t_case_bucket, t_coalesce_average,
     t_distinct_in, t_between_amount, t_ilike_name, t_union_flag, t_child_join,
     t_correlated_average, t_running_total, t_left_join_missing, t_rank_totals,
+    t_dense_rank_qty, t_lag_quarterly_qty, t_conditional_flag_region,
+    t_conditional_pct_segment, t_conditional_pct_fact, t_union_cross_table,
+    t_in_subquery_nonflag, t_in_subquery_cat_qty, t_three_way_join_region,
+    t_three_way_join_sum_where, t_cte_join_using_sum, t_first_value_latest_amt,
+    t_first_value_fact_only, t_lead_next_amount, t_conditional_month_cat_sum,
+    t_max_min_gap, t_join_having_avg_since,
 )
 
 
@@ -1060,7 +1393,8 @@ def h_cte_latest_using(d: Domain, r: DetRng) -> Draft:
 def h_dense_rank(d: Domain, r: DetRng) -> Draft:
     s = _since(r)
     q = (f"Inside every {d.n('cat')}, dense-rank the {d.n('fact_pl')} {d.n('verb')} since {s} "
-         f"by {d.n('amt')}, so the largest gets rank 1.")
+         f"by {d.n('amt')}, so the largest gets rank 1; return {d.n('cat')}, {d.n('fact_sg')} ID, "
+         f"{d.n('amt')}, and rank.")
 
     def build(fn: str = "DENSE_RANK", part: str = f"PARTITION BY {d.cat} ", order: str = "DESC",
               op: str = ">=") -> str:
@@ -1132,8 +1466,9 @@ def h_flag_percentage(d: Domain, r: DetRng) -> Draft:
 def h_union_sources(d: Domain, r: DetRng) -> Draft:
     s = _since(r)
     g = r.choice(d.seg_values)
-    q = (f"Put two numbers side by side: {d.n('dim_pl')} that had {d.n('fact_pl')} since {s}, "
-         f"and {d.n('dim_pl')} whose {d.n('seg')} is '{g}'.")
+    q = (f"Compare two labelled {d.n('dim_sg')} counts: 'with_activity' for distinct "
+         f"{d.n('dim_pl')} with {d.n('fact_pl')} since {s}, and 'in_segment' for "
+         f"{d.n('dim_pl')} whose {d.n('seg')} is '{g}'.")
 
     def build(count_expr: str = f"COUNT(DISTINCT {d.did})", ts_op: str = ">=", seg_op: str = "=") -> str:
         return (f"SELECT 'with_activity' AS dim_group, {count_expr} AS dim_count FROM {d.F} "
@@ -1149,7 +1484,8 @@ def h_union_sources(d: Domain, r: DetRng) -> Draft:
 
 def h_exists(d: Domain, r: DetRng) -> Draft:
     x = _amount_threshold(d, r)
-    q = f"Which {d.n('dim_pl')} have at least one {d.n('fact_sg')} with {d.n('amt')} over {x}?"
+    q = (f"Which {d.n('dim_pl')} have at least one {d.n('fact_sg')} with {d.n('amt')} over {x}? "
+         f"Return each {d.n('dim_sg')} ID and name.")
 
     def build(neg: str = "", cond: str = f"f.{d.amt} > {x}") -> str:
         return (f"SELECT d.{d.did}, d.{d.dname} FROM {d.D} AS d WHERE {neg}EXISTS "
@@ -1167,7 +1503,7 @@ def h_in_subquery_top(d: Domain, r: DetRng) -> Draft:
     n = r.randint(3, 5)
     g = r.choice(d.seg_values)
     q = (f"Among {d.n('dim_pl')} in the '{g}' {d.n('seg')}, show the {n} {d.n('fact_pl')} with the "
-         f"highest {d.n('qty')}.")
+         f"highest {d.n('qty')}, returning each {d.n('fact_sg')} ID and {d.n('qty')}.")
 
     def build(neg: str = "", seg_op: str = "=", order: str = "DESC", limit: int = n) -> str:
         return (f"SELECT f.{d.fid}, f.{d.qty} FROM {d.F} AS f WHERE f.{d.did} {neg}IN "
@@ -1184,7 +1520,7 @@ def h_in_subquery_top(d: Domain, r: DetRng) -> Draft:
 
 def h_three_way_join(d: Domain, r: DetRng) -> Draft:
     x = r.choice(d.ccat_values)
-    q = f"What is the total {d.n('val')} of '{x}' {d.n('child_pl')} for each {d.n('seg')}?"
+    q = f"What is the total {d.n('val')} of '{x}' {d.n('child_pl')} for each {d.n('seg')}, highest first?"
 
     def build(agg: str = f"SUM(c.{d.cval})", group: str = d.seg, op: str = "=") -> str:
         return (f"SELECT d.{group}, {agg} AS total_value FROM {d.C} AS c "
@@ -1219,7 +1555,7 @@ def h_dim_date_between(d: Domain, r: DetRng) -> Draft:
 
 def h_spread_derived(d: Domain, r: DetRng) -> Draft:
     q = (f"For {d.n('fact_pl')} that are not {d.n('flag')}, what is the gap between the largest and "
-         f"smallest {d.n('amt')} within each {d.n('cat')}?")
+         f"smallest {d.n('amt')} within each {d.n('cat')}, largest first?")
 
     def build(expr: str = "t.max_amount - t.min_amount", flag: str = "false",
               inner_max: str = f"MAX({d.amt})") -> str:
@@ -1236,7 +1572,8 @@ def h_spread_derived(d: Domain, r: DetRng) -> Draft:
 
 
 def h_first_value(d: Domain, r: DetRng) -> Draft:
-    q = f"For each {d.n('dim_sg')} ID, what was the {d.n('cat')} of its earliest {d.n('fact_sg')}?"
+    q = (f"For each {d.n('dim_sg')} ID, what was the {d.n('cat')} of its earliest {d.n('fact_sg')}? "
+         f"Return each {d.n('dim_sg')} ID and its earliest {d.n('cat')}.")
 
     def build(distinct: str = "DISTINCT ", fn: str = "FIRST_VALUE", col: str = d.cat,
               order: str = f"{d.ts}, {d.fid}") -> str:
@@ -1263,17 +1600,30 @@ HOLDOUT_FAMILIES: tuple = (
 def _abstain_train(d: Domain, r: DetRng, code: str, variant: int) -> str:
     if code == "missing_column":
         if variant % 2 == 1:
-            return f"List each {d.n('dim_sg')} together with their {d.n('pii')}."
+            return r.choice((
+                f"List each {d.n('dim_sg')} together with their {d.n('pii')}.",
+                f"Show the {d.n('pii')} of {d.n('dim_pl')} in '{r.choice(d.region_values)}'.",
+            ))
         col = d.missing_columns[variant // 2 % len(d.missing_columns)]
-        return f"What is the average {col} of all {d.n('fact_pl')}?"
+        return r.choice((
+            f"What is the average {col} of all {d.n('fact_pl')}?",
+            f"Report total {col} per {d.n('cat')} for recent {d.n('fact_pl')}.",
+        ))
     if code == "missing_table":
         tbl = d.missing_tables[variant % len(d.missing_tables)]
-        return f"How many {tbl} were recorded last month?"
+        return r.choice((
+            f"How many {tbl} were recorded last month?",
+            f"Combine {tbl} with {d.n('fact_pl')} and count rows by {d.n('cat')}.",
+        ))
     options = (
         f"Which {d.n('dim_pl')} are doing best?",
         f"Are the {d.n('fact_pl')} good lately?",
         f"Who are our top {d.n('dim_pl')} right now?",
         f"Did {d.n('fact_pl')} go up or down recently?",
+        f"Show the standard {d.n('fact_sg')} metrics we always check.",
+        f"Highlight any weird {d.n('fact_pl')} activity this week.",
+        f"Prepare the executive {d.n('dim_sg')} summary for the meeting.",
+        f"Fetch the KPIs leadership asked about for {d.n('fact_pl')}.",
     )
     return options[variant % len(options)]
 
@@ -1487,14 +1837,17 @@ def build_answerable(split: str, domain: Domain, seq: int, family: Family, maste
             if not all(_meaningful(rows) for rows in gold_results):
                 continue
             gold_sets = [result_multiset(rows) for rows in gold_results]
-            kept, seen = [], {draft.gold}
+            kept, seen, seen_sigs = [], {draft.gold}, set()
             for mutant in draft.mutants:
                 if mutant in seen:
                     continue
                 seen.add(mutant)
                 mutant_sets = [result_multiset(engine.run(mutant)) for engine in engines]
                 if any(m != g for m, g in zip(mutant_sets, gold_sets)):
-                    kept.append(mutant)
+                    sig = tuple(tuple(sorted(m.items())) for m in mutant_sets)
+                    if sig not in seen_sigs:
+                        seen_sigs.add(sig)
+                        kept.append(mutant)
             if len(kept) >= MIN_MUTANTS:
                 item["request"]["question"] = draft.question
                 item["gold_sql"] = draft.gold
@@ -1722,7 +2075,7 @@ def check_isolation(pool: dict) -> dict:
         "minhash_permutations": MINHASH_PERMUTATIONS,
         "minhash_shingle_words": SHINGLE_WORDS,
         "minhash_ceiling": MINHASH_CEILING,
-        "max_minhash_similarity_vs_train": round(max_similarity, 6),
+        "max_minhash_similarity_vs_train": round(max_similarity, 7),
         "max_minhash_pair": worst_pair,
         "train_refuse_items": train_refuse,
         "passed": not errors,

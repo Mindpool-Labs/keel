@@ -421,7 +421,17 @@ def train(args):
     trainable = [p for n, p in model.named_parameters() if n.endswith(("lora_A", "lora_B"))]
     for parameter in trainable:
         parameter.requires_grad_(True)
-    optimizer = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.0)
+    optimizer = torch.optim.AdamW(trainable, lr=args.lr, weight_decay=0.01)
+
+    total_steps = max(1, args.epochs * math.ceil(len(examples) / args.grad_accum))
+    warmup_steps = max(1, total_steps // 20)
+
+    def lr_for_step(step_index):
+        if step_index < warmup_steps:
+            return args.lr * float(step_index + 1) / float(warmup_steps)
+        progress = float(step_index - warmup_steps) / float(max(1, total_steps - warmup_steps))
+        cosine = 0.5 * (1.0 + math.cos(math.pi * min(1.0, progress)))
+        return args.lr * (0.1 + 0.9 * cosine)
 
     rng = random.Random(args.seed)
     losses = []
@@ -441,6 +451,10 @@ def train(args):
                 loss = model(input_ids=ids, labels=lab).loss / len(window)
                 loss.backward()
                 total += float(loss.item())
+            step_lr = lr_for_step(step)
+            for group in optimizer.param_groups:
+                group["lr"] = step_lr
+            torch.nn.utils.clip_grad_norm_(trainable, 1.0)
             optimizer.step()
             optimizer.zero_grad(set_to_none=True)
             losses.append(total)

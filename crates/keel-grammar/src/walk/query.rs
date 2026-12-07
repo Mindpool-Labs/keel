@@ -911,6 +911,8 @@ const RESERVED_UNQUOTED_TABLE_ALIASES: &[&str] = &[
     "set",
     "table",
     "then",
+    "to",
+    "trailing",
     "true",
     "union",
     "update",

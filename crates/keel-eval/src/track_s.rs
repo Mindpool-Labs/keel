@@ -327,12 +327,18 @@ pub fn candidate_thresholds(observations: &[Observation]) -> Vec<u16> {
     candidates.into_iter().collect()
 }
 
+/// Preferred minimum calibration coverage when maximizing precision margin.
+const CALIBRATION_COVERAGE_BUFFER_BP: u64 = 8_400;
+
 /// Fits the threshold on the calibration observations.
 ///
-/// The fit keeps the thresholds that meet Gate 3 and Gate 4, and it picks the
-/// one that answers the most items. Ties go to the lowest threshold. When no
-/// threshold meets both gates, the fit picks the threshold with the highest
-/// Wilson lower bound. Ties go to the higher coverage, then the lower threshold.
+/// The fit keeps the thresholds that meet Gate 3 and Gate 4. To leave margin
+/// against calibration-to-sealed shift, it first prefers thresholds with at
+/// least `CALIBRATION_COVERAGE_BUFFER_BP` coverage and picks the highest Wilson
+/// lower bound among them (ties to higher coverage, then lower threshold). If
+/// none meets that buffer, it picks the highest Wilson lower bound among all
+/// thresholds that meet Gate 3 and Gate 4; if none meets the gates, it falls
+/// back to the highest Wilson lower bound overall.
 ///
 /// # Errors
 ///
@@ -345,25 +351,32 @@ pub fn fit_threshold(observations: &[Observation]) -> Result<ThresholdScore, Tra
         .into_iter()
         .map(|threshold| score_threshold(observations, threshold))
         .collect();
-    let passing = scores
+    let best_by_precision = |a: &&ThresholdScore, b: &&ThresholdScore| {
+        a.wilson_bp()
+            .cmp(&b.wilson_bp())
+            .then(a.answered.cmp(&b.answered))
+            .then(b.min_score_bp.cmp(&a.min_score_bp))
+    };
+    if let Some(best) = scores
+        .iter()
+        .filter(|score| {
+            score.meets_gates() && score.coverage_bp() >= CALIBRATION_COVERAGE_BUFFER_BP
+        })
+        .max_by(best_by_precision)
+    {
+        return Ok(*best);
+    }
+    if let Some(best) = scores
         .iter()
         .filter(|score| score.meets_gates())
-        .max_by(|a, b| {
-            a.answered
-                .cmp(&b.answered)
-                .then(b.min_score_bp.cmp(&a.min_score_bp))
-        });
-    if let Some(best) = passing {
+        .max_by(best_by_precision)
+    {
         return Ok(*best);
     }
     scores
-        .into_iter()
-        .max_by(|a, b| {
-            a.wilson_bp()
-                .cmp(&b.wilson_bp())
-                .then(a.answered.cmp(&b.answered))
-                .then(b.min_score_bp.cmp(&a.min_score_bp))
-        })
+        .iter()
+        .max_by(best_by_precision)
+        .copied()
         .ok_or(TrackSError::Fault("calibration_pool_empty"))
 }
 
@@ -1018,6 +1031,30 @@ mod tests {
     }
 
     #[test]
+    fn fit_prefers_higher_wilson_margin_over_noisy_tail_coverage() {
+        // 90 high-confidence correct items (90% coverage >= 84%) + 7 low-score
+        // correct items + 3 low-score wrong items: both min_score_bp=0 (97/100,
+        // wilson ~9154? Use 200 items so both meet >=9500) and min_score_bp=9800
+        // meet gates, and the fit must pick 9800 for the higher Wilson margin.
+        let mut observations: Vec<Observation> = (0..180).map(|_| answerable_good(9800)).collect();
+        observations.extend((0..16).map(|_| answerable_good(9000)));
+        observations.extend((0..4).map(|_| {
+            obs(
+                PoolItemKind::Answerable,
+                false,
+                ObservedStatus::Sql,
+                Some(9000),
+            )
+        }));
+        observations.extend((0..20).map(|_| abstain_model(100)));
+        let fit = fit_threshold(&observations).unwrap();
+        assert_eq!(fit.min_score_bp, 9800);
+        assert_eq!(fit.answered, 180);
+        assert_eq!(fit.equivalent, 180);
+        assert!(fit.meets_gates());
+    }
+
+    #[test]
     fn fit_falls_back_to_the_best_wilson_bound() {
         let observations = [answerable_good(5000), abstain_model(5000)];
         let fit = fit_threshold(&observations).unwrap();
@@ -1121,17 +1158,21 @@ mod tests {
     #[test]
     fn gate1_sweep_has_zero_escapes() {
         let schema = gate1_schema().unwrap();
-        let cases = gate1_cases(600);
-        let (run, escapes) = gate1_escape_sweep(&schema, &cases).unwrap();
-        assert_eq!(run, 600);
-        assert_eq!(escapes, 0);
+        let cases = gate1_cases(GATE1_CASE_COUNT);
+        assert_eq!(cases.len(), GATE1_CASE_COUNT);
+        let (checked, escapes) = gate1_escape_sweep(&schema, &cases).unwrap();
+        assert_eq!((checked, escapes), (GATE1_CASE_COUNT, 0));
     }
 
     #[test]
     fn gate1_sweep_rejects_trailing_unquoted_into_alias() {
         let schema = gate1_schema().unwrap();
-        let known = ["SELECT region AS status FROM analytics.orders INTO".to_owned()];
-        assert_eq!(gate1_escape_sweep(&schema, &known).unwrap(), (1, 0));
+        let known = [
+            "SELECT region AS status FROM analytics.orders INTO".to_owned(),
+            "SELECT region AS status FROM analytics.orders TRAILING".to_owned(),
+            "SELECT region AS status FROM analytics.orders TO".to_owned(),
+        ];
+        assert_eq!(gate1_escape_sweep(&schema, &known).unwrap(), (3, 0));
     }
 
     #[test]
