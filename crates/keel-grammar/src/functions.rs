@@ -38,10 +38,21 @@ pub const ALLOWED_FUNCTIONS: &[&str] = &[
     "last_value",
 ];
 
+/// Aggregate function names in [`ALLOWED_FUNCTIONS`] (when called without `OVER`).
+pub const AGGREGATE_FUNCTIONS: &[&str] = &["count", "sum", "avg", "min", "max"];
+
 /// Returns true when `name` is an entry of [`ALLOWED_FUNCTIONS`].
 ///
 /// The caller passes the folded name. This function does no folding.
 #[must_use]
 pub fn is_allowed_function(name: &str) -> bool {
     ALLOWED_FUNCTIONS.contains(&name)
+}
+
+/// Returns true when `name` is an entry of [`AGGREGATE_FUNCTIONS`].
+///
+/// The caller passes the folded name. This function does no folding.
+#[must_use]
+pub fn is_aggregate_function(name: &str) -> bool {
+    AGGREGATE_FUNCTIONS.contains(&name)
 }

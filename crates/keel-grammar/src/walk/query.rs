@@ -217,7 +217,7 @@ impl Walker<'_> {
         if let Some(having) = having {
             self.walk_expr(having, depth + 1)?;
         }
-        match group_by {
+        let group_by_exprs = match group_by {
             GroupByExpr::All(_) => return Err(RefuseReasonCode::UnsupportedConstruct),
             GroupByExpr::Expressions(exprs, modifiers) => {
                 if !modifiers.is_empty() {
@@ -226,8 +226,10 @@ impl Walker<'_> {
                 for expr in exprs {
                     self.walk_ordinal_or_expr(expr, width, depth)?;
                 }
+                exprs.as_slice()
             }
-        }
+        };
+        super::grouping::validate_grouping(projection, group_by_exprs, having.as_ref(), order_by)?;
         if let Some(order_by) = order_by {
             self.walk_order_by_items(order_by, width, depth)?;
         }

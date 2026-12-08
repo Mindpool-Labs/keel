@@ -1011,6 +1011,65 @@ fn named_window_reference_is_unsupported() {
     );
 }
 
+#[test]
+fn unaggregated_column_with_aggregate_and_no_group_by_is_unsupported() {
+    assert_eq!(
+        refused("SELECT region, MAX(created_at) FROM analytics.orders ORDER BY 2 DESC LIMIT 4"),
+        R::UnsupportedConstruct
+    );
+}
+
+#[test]
+fn ungrouped_column_with_partial_group_by_is_unsupported() {
+    assert_eq!(
+        refused("SELECT region, status, COUNT(*) FROM analytics.orders GROUP BY region"),
+        R::UnsupportedConstruct
+    );
+}
+
+#[test]
+fn ungrouped_column_in_having_is_unsupported() {
+    assert_eq!(
+        refused("SELECT COUNT(*) FROM analytics.orders HAVING region = 'west'"),
+        R::UnsupportedConstruct
+    );
+}
+
+#[test]
+fn ungrouped_column_in_order_by_is_unsupported() {
+    assert_eq!(
+        refused("SELECT region, COUNT(*) FROM analytics.orders GROUP BY region ORDER BY status"),
+        R::UnsupportedConstruct
+    );
+}
+
+#[test]
+fn group_by_ordinal_referencing_aggregate_is_unsupported() {
+    assert_eq!(
+        refused("SELECT COUNT(*) FROM analytics.orders GROUP BY 1"),
+        R::UnsupportedConstruct
+    );
+}
+
+#[test]
+fn group_by_ordinal_covers_repeated_projection_column() {
+    accepted_ok("SELECT region, region, COUNT(*) FROM analytics.orders GROUP BY 1");
+}
+
+#[test]
+fn grouped_column_with_aggregate_and_window_is_accepted() {
+    accepted_ok(
+        "SELECT region, COUNT(*), SUM(COUNT(*)) OVER () FROM analytics.orders GROUP BY region",
+    );
+}
+
+#[test]
+fn window_function_without_aggregate_needs_no_group_by() {
+    accepted_ok(
+        "SELECT DISTINCT customer_id, FIRST_VALUE(region) OVER (PARTITION BY customer_id ORDER BY created_at) FROM analytics.orders",
+    );
+}
+
 fn accepted_ok(sql: &str) {
     assert!(run(sql).is_ok(), "expected accept for {sql}");
 }

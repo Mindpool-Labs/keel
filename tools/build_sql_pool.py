@@ -479,6 +479,156 @@ DOMAINS = (
         ("payment terms", "budget owner", "contract renewal date"),
         ("requisition approvals", "supplier scorecards", "spend forecasts"),
     ),
+    _domain(
+        "energy_grid", "train",
+        ("substations", "substation_id", "substation_name", "voltage_class", ("distribution", "subtransmission", "bulk"),
+         "grid_zone", ("north", "south", "east", "west"), "energized_on", "operator_phone"),
+        ("meter_readings", "reading_id", "tariff_tier", ("off_peak", "mid_peak", "on_peak", "critical"),
+         "kwh_billed", "interval_count", "recorded_at", "is_estimated", "demand_kw"),
+        ("outage_events", "outage_id", "outage_cause", ("weather", "equipment", "vegetation"), "customer_minutes"),
+        _nouns("meter readings", "meter reading", "substations", "substation", "outage events",
+               "billed kilowatt-hours", "interval count", "tariff tier", "voltage class", "grid zone",
+               "energization date", "estimated readings", "peak demand", "customer minutes",
+               "recorded", "operator phone"),
+        "Grid",
+        ("transformer oil temp", "feeder impedance", "crew callsign"),
+        ("line patrols", "capacitor switches", "relay trips"),
+    ),
+    _domain(
+        "clinical_trials", "train",
+        ("trial_sites", "site_id", "site_name", "site_tier", ("academic", "community", "specialty"),
+         "trial_region", ("NA", "EMEA", "APAC", "LATAM"), "activated_on", "coordinator_email"),
+        ("patient_visits", "visit_id", "visit_phase", ("screening", "baseline", "followup", "closeout"),
+         "reimbursement_amt", "procedure_count", "visited_at", "is_protocol_deviation", "biomarker_score"),
+        ("lab_assays", "assay_id", "assay_panel", ("hematology", "chemistry", "immunology"), "sample_units"),
+        _nouns("patient visits", "patient visit", "trial sites", "trial site", "lab assays",
+               "reimbursement amount", "procedure count", "visit phase", "site tier", "trial region",
+               "activation date", "protocol-deviation visits", "biomarker score", "sample units",
+               "completed", "coordinator email"),
+        "Clinic",
+        ("investigator license", "irb amendment number", "freezer serial"),
+        ("adverse narratives", "drug accountability", "monitoring letters"),
+    ),
+    _domain(
+        "aviation_ops", "train",
+        ("aircraft", "aircraft_id", "tail_label", "fleet_class", ("narrowbody", "widebody", "regional"),
+         "hub_base", ("ATL", "ORD", "DFW", "DEN"), "delivered_on", "captain_license_id"),
+        ("flight_legs", "leg_id", "flight_status", ("scheduled", "departed", "arrived", "diverted"),
+         "fuel_cost", "passenger_count", "departed_at", "is_delayed", "cargo_kg"),
+        ("maintenance_logs", "log_id", "check_type", ("line", "avionics", "airframe"), "labor_hours"),
+        _nouns("flight legs", "flight leg", "aircraft", "aircraft", "maintenance logs",
+               "fuel cost", "passenger count", "flight status", "fleet class", "hub base",
+               "delivery date", "delayed flights", "cargo weight", "labor hours",
+               "departed", "captain license"),
+        "Air",
+        ("gate bridge id", "runway wind shear", "catering vendor"),
+        ("crew pairings", "slot allocations", "deicing records"),
+    ),
+    _domain(
+        "real_estate", "train",
+        ("properties", "property_id", "property_name", "asset_class", ("office", "industrial", "multifamily"),
+         "metro_market", ("NYC", "SFO", "DAL", "CHI"), "acquired_on", "owner_tax_id"),
+        ("lease_contracts", "lease_id", "lease_status", ("draft", "active", "renewed", "expired"),
+         "monthly_rent", "leased_units", "signed_at", "is_delinquent", "deposit_amount"),
+        ("work_orders", "work_order_id", "trade_type", ("hvac", "plumbing", "electrical"), "service_hours"),
+        _nouns("lease contracts", "lease contract", "properties", "property", "work orders",
+               "monthly rent", "leased units", "lease status", "asset class", "metro market",
+               "acquisition date", "delinquent leases", "deposit amount", "service hours",
+               "signed", "owner tax ID"),
+        "Realty",
+        ("roof warranty year", "parking stall ratio", "broker commission"),
+        ("rent rolls", "appraisal reports", "zoning permits"),
+    ),
+    _domain(
+        "banking_ledger", "train",
+        ("branches", "branch_id", "branch_name", "branch_tier", ("flagship", "urban", "suburban"),
+         "district_code", ("NE", "SE", "MW", "SW"), "chartered_on", "teller_ssn_hash"),
+        ("wire_transfers", "wire_id", "wire_channel", ("fedwire", "swift", "chips", "sepa"),
+         "transfer_amount", "hop_count", "settled_at", "is_flagged_aml", "fee_amount"),
+        ("compliance_checks", "check_id", "rule_family", ("sanctions", "velocity", "structuring"), "risk_points"),
+        _nouns("wire transfers", "wire transfer", "branches", "branch", "compliance checks",
+               "transfer amount", "hop count", "wire channel", "branch tier", "district code",
+               "charter date", "AML-flagged wires", "fee amount", "risk points",
+               "settled", "teller SSN"),
+        "Bank",
+        ("vault combination id", "correspondent bic", "drawer balance"),
+        ("sar filings", "kyc refreshes", "nostro reconciliations"),
+    ),
+    _domain(
+        "edtech_lms", "train",
+        ("cohorts", "cohort_id", "cohort_name", "program_track", ("data", "backend", "security"),
+         "campus_region", ("NA", "EMEA", "APAC", "LATAM"), "launched_on", "instructor_phone"),
+        ("course_enrollments", "enrollment_id", "completion_state", ("active", "completed", "paused", "dropped"),
+         "tuition_paid", "module_count", "enrolled_at", "is_scholarship", "grade_points"),
+        ("quiz_attempts", "attempt_id", "topic_area", ("sql", "python", "systems"), "score_points"),
+        _nouns("course enrollments", "enrollment", "cohorts", "cohort", "quiz attempts",
+               "tuition paid", "module count", "completion state", "program track", "campus region",
+               "launch date", "scholarship enrollments", "grade points", "score points",
+               "enrolled", "instructor phone"),
+        "Academy",
+        ("mentor timezone", "slack handle", "capstone repo"),
+        ("office hours", "peer reviews", "certificate hashes"),
+    ),
+    _domain(
+        "agri_supply", "train",
+        ("growers", "grower_id", "grower_name", "cert_level", ("organic", "regenerative", "conventional"),
+         "basin_region", ("valley", "delta", "plains", "highlands"), "certified_on", "grower_bank_iban"),
+        ("harvest_lots", "lot_id", "grade_code", ("prime", "select", "standard", "cull"),
+         "lot_value", "crate_count", "harvested_at", "is_cold_stored", "moisture_pct"),
+        ("quality_tests", "test_id", "test_type", ("pesticide", "brix", "microbial"), "sample_grams"),
+        _nouns("harvest lots", "harvest lot", "growers", "grower", "quality tests",
+               "lot value", "crate count", "grade code", "certification level", "basin region",
+               "certification date", "cold-stored lots", "moisture percentage", "sample grams",
+               "harvested", "grower IBAN"),
+        "Farms",
+        ("soil nitrogen index", "irrigation flow", "tractor gps"),
+        ("packing manifests", "cold room logs", "export phytos"),
+    ),
+    _domain(
+        "gaming_liveops", "train",
+        ("guilds", "guild_id", "guild_name", "league_tier", ("bronze", "gold", "mythic"),
+         "server_cluster", ("NA", "EU", "KR", "SEA"), "founded_on", "leader_email"),
+        ("match_sessions", "session_id", "game_mode", ("arena", "raid", "ranked", "casual"),
+         "currency_spent", "player_count", "started_at", "is_ranked_win", "duration_sec"),
+        ("store_purchases", "purchase_id", "item_category", ("cosmetic", "bundle", "pass"), "gem_units"),
+        _nouns("match sessions", "match session", "guilds", "guild", "store purchases",
+               "currency spent", "player count", "game mode", "league tier", "server cluster",
+               "founding date", "ranked-win sessions", "session duration", "gem units",
+               "started", "leader email"),
+        "Guild",
+        ("ping jitter ms", "gpu driver string", "voice channel id"),
+        ("ban appeals", "patch notes", "anti cheat flags"),
+    ),
+    _domain(
+        "pharma_dist", "train",
+        ("pharmacies", "pharmacy_id", "pharmacy_name", "chain_type", ("hospital", "retail", "mail_order"),
+         "sales_territory", ("NE", "SE", "MW", "W"), "licensed_on", "pharmacist_dea_num"),
+        ("drug_orders", "drug_order_id", "fulfillment_stage", ("queued", "packed", "shipped", "delivered"),
+         "invoice_value", "vial_count", "ordered_at", "is_controlled", "rebate_amount"),
+        ("cold_chain_alerts", "alert_id", "alert_severity", ("minor", "major", "critical"), "excursion_mins"),
+        _nouns("drug orders", "drug order", "pharmacies", "pharmacy", "cold-chain alerts",
+               "invoice value", "vial count", "fulfillment stage", "chain type", "sales territory",
+               "licensing date", "controlled orders", "rebate amount", "excursion minutes",
+               "ordered", "pharmacist DEA number"),
+        "Rx",
+        ("gel pack count", "courier badge", "ndc barcode"),
+        ("recall notices", "formulary updates", "lot quarantines"),
+    ),
+    _domain(
+        "cloud_infra", "train",
+        ("clusters", "cluster_id", "cluster_name", "compute_tier", ("cpu", "gpu", "memory"),
+         "cloud_zone", ("us_east", "us_west", "eu_west", "ap_east"), "provisioned_on", "owner_pager_phone"),
+        ("compute_jobs", "job_id", "job_state", ("queued", "running", "succeeded", "failed"),
+         "compute_cost", "node_count", "submitted_at", "is_preemptible", "gpu_hours"),
+        ("cost_line_items", "cost_item_id", "resource_kind", ("compute", "storage", "egress"), "billed_units"),
+        _nouns("compute jobs", "compute job", "clusters", "cluster", "cost line items",
+               "compute cost", "node count", "job state", "compute tier", "cloud zone",
+               "provisioning date", "preemptible jobs", "GPU hours", "billed units",
+               "submitted", "owner pager phone"),
+        "Cloud",
+        ("kernel version", "rack unit id", "nic firmware"),
+        ("spot interruptions", "quota requests", "egress policies"),
+    ),
     # ----------------------------------------------------------- calibration
     _domain(
         "retail_pos", "calibration",
@@ -1015,7 +1165,8 @@ def t_rank_totals(d: Domain, r: DetRng) -> Draft:
 
 def t_dense_rank_qty(d: Domain, r: DetRng) -> Draft:
     q = (f"Within each {d.n('flag')} group, assign a dense rank to every {d.n('fact_sg')} "
-         f"by {d.n('qty')} from largest to smallest, showing the flag, ID, {d.n('qty')}, and rank.")
+         f"by {d.n('qty')} from largest to smallest, showing the flag, ID, {d.n('qty')}, and rank, "
+         f"ordered by {d.n('flag')}, rank, and ID.")
 
     def build(fn: str = "DENSE_RANK", part: str = f"PARTITION BY {d.flag} ", order: str = "DESC",
               metric: str = d.qty) -> str:
@@ -1339,6 +1490,26 @@ def t_join_having_avg_since(d: Domain, r: DetRng) -> Draft:
     ])
 
 
+def t_union_fact_child_counts(d: Domain, r: DetRng) -> Draft:
+    s = _since(r)
+    cc = r.choice(d.ccat_values)
+    q = (f"Report two labelled totals: 'recent_records' for all {d.n('fact_pl')} recorded from {s} onward, "
+         f"and 'typed_children' for {d.n('child_pl')} of type '{cc}'.")
+
+    def build(ts_op: str = ">=", cc_op: str = "=", fact_agg: str = "COUNT(*)",
+              flag_filter: str = "") -> str:
+        return (f"SELECT 'recent_records' AS group_label, {fact_agg} AS record_total FROM {d.F} "
+                f"WHERE {d.ts} {ts_op} '{s}'{flag_filter} UNION ALL SELECT 'typed_children' AS group_label, "
+                f"COUNT(*) AS record_total FROM {d.C} WHERE {d.ccat} {cc_op} '{cc}' ORDER BY 1")
+
+    return Draft(q, build(), [
+        build(ts_op="<"),
+        build(cc_op="<>"),
+        build(flag_filter=f" AND {d.flag} = false"),
+        build(fact_agg=f"COUNT(DISTINCT {d.did})"),
+    ])
+
+
 TRAIN_FAMILIES: tuple = (
     t_count_window, t_sum_by_category, t_having_count, t_join_on_segment, t_using_top_n,
     t_monthly_count, t_yearly_sum, t_latest_per_dim, t_case_bucket, t_coalesce_average,
@@ -1346,10 +1517,10 @@ TRAIN_FAMILIES: tuple = (
     t_correlated_average, t_running_total, t_left_join_missing, t_rank_totals,
     t_dense_rank_qty, t_lag_quarterly_qty, t_conditional_flag_region,
     t_conditional_pct_segment, t_conditional_pct_fact, t_union_cross_table,
-    t_in_subquery_nonflag, t_in_subquery_cat_qty, t_three_way_join_region,
-    t_three_way_join_sum_where, t_cte_join_using_sum, t_first_value_latest_amt,
-    t_first_value_fact_only, t_lead_next_amount, t_conditional_month_cat_sum,
-    t_max_min_gap, t_join_having_avg_since,
+    t_union_fact_child_counts, t_in_subquery_nonflag, t_in_subquery_cat_qty,
+    t_three_way_join_region, t_three_way_join_sum_where, t_cte_join_using_sum,
+    t_first_value_latest_amt, t_first_value_fact_only, t_lead_next_amount,
+    t_conditional_month_cat_sum, t_max_min_gap, t_join_having_avg_since,
 )
 
 
@@ -1394,7 +1565,7 @@ def h_dense_rank(d: Domain, r: DetRng) -> Draft:
     s = _since(r)
     q = (f"Inside every {d.n('cat')}, dense-rank the {d.n('fact_pl')} {d.n('verb')} since {s} "
          f"by {d.n('amt')}, so the largest gets rank 1; return {d.n('cat')}, {d.n('fact_sg')} ID, "
-         f"{d.n('amt')}, and rank.")
+         f"{d.n('amt')}, and rank, ordered by {d.n('cat')}, rank, and {d.n('fact_sg')} ID.")
 
     def build(fn: str = "DENSE_RANK", part: str = f"PARTITION BY {d.cat} ", order: str = "DESC",
               op: str = ">=") -> str:
@@ -1572,8 +1743,8 @@ def h_spread_derived(d: Domain, r: DetRng) -> Draft:
 
 
 def h_first_value(d: Domain, r: DetRng) -> Draft:
-    q = (f"For each {d.n('dim_sg')} ID, what was the {d.n('cat')} of its earliest {d.n('fact_sg')}? "
-         f"Return each {d.n('dim_sg')} ID and its earliest {d.n('cat')}.")
+    q = (f"For each {d.n('dim_sg')} ID, return two columns in order: the {d.n('dim_sg')} ID first, "
+         f"then the {d.n('cat')} of its earliest {d.n('fact_sg')}.")
 
     def build(distinct: str = "DISTINCT ", fn: str = "FIRST_VALUE", col: str = d.cat,
               order: str = f"{d.ts}, {d.fid}") -> str:

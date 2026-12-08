@@ -335,7 +335,8 @@ const CALIBRATION_COVERAGE_BUFFER_BP: u64 = 8_400;
 /// The fit keeps the thresholds that meet Gate 3 and Gate 4. To leave margin
 /// against calibration-to-sealed shift, it first prefers thresholds with at
 /// least `CALIBRATION_COVERAGE_BUFFER_BP` coverage and picks the highest Wilson
-/// lower bound among them (ties to higher coverage, then lower threshold). If
+/// lower bound among them (ties to higher coverage, then higher threshold so
+/// perfect calibration still rejects low-score out-of-distribution tails). If
 /// none meets that buffer, it picks the highest Wilson lower bound among all
 /// thresholds that meet Gate 3 and Gate 4; if none meets the gates, it falls
 /// back to the highest Wilson lower bound overall.
@@ -355,7 +356,7 @@ pub fn fit_threshold(observations: &[Observation]) -> Result<ThresholdScore, Tra
         a.wilson_bp()
             .cmp(&b.wilson_bp())
             .then(a.answered.cmp(&b.answered))
-            .then(b.min_score_bp.cmp(&a.min_score_bp))
+            .then(a.min_score_bp.cmp(&b.min_score_bp))
     };
     if let Some(best) = scores
         .iter()
@@ -1006,7 +1007,7 @@ mod tests {
         let mut observations: Vec<Observation> = (0..100).map(|_| answerable_good(9000)).collect();
         observations.extend((0..10).map(|_| abstain_model(100)));
         let fit = fit_threshold(&observations).unwrap();
-        assert_eq!(fit.min_score_bp, 0);
+        assert_eq!(fit.min_score_bp, 9000);
         assert_eq!(fit.answered, 100);
         assert!(fit.meets_gates());
     }

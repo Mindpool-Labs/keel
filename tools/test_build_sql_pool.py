@@ -125,11 +125,13 @@ class CountTests(PoolFixture):
             self.assertEqual(got, expected, split)
             self.assertEqual(len(self.pool[split]), sum(expected.values()))
 
-    def test_sixteen_domains_with_expected_split_assignment(self) -> None:
-        self.assertEqual(len(pool_mod.DOMAINS), 16)
+    def test_twenty_six_domains_with_expected_split_assignment(self) -> None:
+        self.assertEqual(len(pool_mod.DOMAINS), 26)
         self.assertEqual(pool_mod.SPLIT_DOMAINS["train"], (
             "ecommerce", "saas_billing", "supply_chain", "hr_workforce", "support_desk",
-            "ad_marketing", "fleet_logistics", "iot_telemetry", "subscription_media", "procurement"))
+            "ad_marketing", "fleet_logistics", "iot_telemetry", "subscription_media", "procurement",
+            "energy_grid", "clinical_trials", "aviation_ops", "real_estate", "banking_ledger",
+            "edtech_lms", "agri_supply", "gaming_liveops", "pharma_dist", "cloud_infra"))
         self.assertEqual(pool_mod.SPLIT_DOMAINS["calibration"], ("retail_pos", "manufacturing_qa"))
         self.assertEqual(pool_mod.SPLIT_DOMAINS["dev"], ("hospitality_booking", "insurance_claims"))
         self.assertEqual(pool_mod.SPLIT_DOMAINS["sealed_test"], ("freight_customs", "telecom_usage"))

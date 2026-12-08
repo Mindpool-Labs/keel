@@ -5,6 +5,7 @@
 //! walker does not handle, so a new upstream variant fails to compile.
 
 mod expr;
+mod grouping;
 mod query;
 mod types;
 
