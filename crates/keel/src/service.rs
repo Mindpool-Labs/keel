@@ -10,14 +10,19 @@ use keel_core::finance::{
     KeelFinanceExtractRequestV1, KeelFinancePolicyV1, KeelFinanceResponseV1,
     KeelFinanceValidateRequestV1,
 };
+use keel_core::json_guard::check_no_duplicate_keys;
+use keel_core::oscal::{
+    KeelOscalExtractRequestV1, KeelOscalPolicyV1, KeelOscalResponseV1, KeelOscalValidateRequestV1,
+};
 use keel_core::reduce::normalize_policy;
 use keel_core::wire::{
     KeelPolicy, KeelPolicyV1, KeelSqlRequestV1, KeelSqlResponseV1, KeelValidateRequestV1, PackKind,
     Provenance,
 };
 use keel_runtime::{
-    effective_finance_policy, generate, generate_finance, read_checked_file, verify_release,
-    AnyPackManifest, GenerateConfig, GeneratorBackend, RuntimeError, VerifiedRelease,
+    effective_finance_policy, effective_oscal_policy, generate, generate_finance, generate_oscal,
+    read_checked_file, verify_release, AnyPackManifest, GenerateConfig, GeneratorBackend,
+    RuntimeError, VerifiedRelease,
 };
 use serde_json::{json, Value};
 
@@ -85,6 +90,15 @@ impl<B: GeneratorBackend> Service<B> {
                 let effective =
                     effective_finance_policy(fin_pack, &fin_pol).map_err(|_| "policy_invalid")?;
                 KeelPolicy::Finance(effective)
+            }
+            (KeelPolicy::Oscal(oscal_pol), AnyPackManifest::Oscal(oscal_pack)) => {
+                let effective = effective_oscal_policy(
+                    oscal_pack,
+                    verified.acceptance().as_oscal(),
+                    &oscal_pol,
+                )
+                .map_err(|_| "policy_invalid")?;
+                KeelPolicy::Oscal(effective)
             }
             _ => return Err("policy_pack_kind_mismatch"),
         };
@@ -188,6 +202,48 @@ impl<B: GeneratorBackend> Service<B> {
         Ok(response)
     }
 
+    /// Runs `generate_oscal()` for one `KeelOscalExtractRequestV1`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ServiceError::Invalid`] for a request fault or [`ServiceError::Backend`].
+    pub fn extract_oscal(
+        &mut self,
+        request: &KeelOscalExtractRequestV1,
+    ) -> Result<KeelOscalResponseV1, ServiceError> {
+        let (Some(oscal_pack), KeelPolicy::Oscal(oscal_policy)) =
+            (self.verified.oscal_pack(), &self.policy)
+        else {
+            return Err(ServiceError::Invalid("pack_kind_mismatch"));
+        };
+        generate_oscal(
+            &mut self.backend,
+            oscal_pack,
+            oscal_policy,
+            request,
+            &self.config,
+        )
+        .map_err(|error| map_runtime_error(&error))
+    }
+
+    /// Runs deterministic OSCAL 1.1.2 validation for one `KeelOscalValidateRequestV1`. No model runs.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ServiceError::Invalid`] when the request or policy breaks a rule.
+    pub fn validate_oscal(
+        &self,
+        request: &KeelOscalValidateRequestV1,
+    ) -> Result<KeelOscalResponseV1, ServiceError> {
+        let KeelPolicy::Oscal(oscal_policy) = &self.policy else {
+            return Err(ServiceError::Invalid("pack_kind_mismatch"));
+        };
+        let mut response = keel_oscal::validate_oscal_request(oscal_policy, request)
+            .map_err(|error| ServiceError::Invalid(error.reason()))?;
+        stamp_oscal(&mut response, &self.config.provenance);
+        Ok(response)
+    }
+
     /// The content-free OIPS supply metadata for this release.
     #[must_use]
     pub fn metadata(&self) -> Value {
@@ -213,19 +269,39 @@ impl<B: GeneratorBackend> Service<B> {
                 "accepted_doc_types": fin_pack.accepted_doc_types(),
                 "allowed_currencies": fin_pack.allowed_currencies(),
             }),
-            AnyPackManifest::Oscal(oscal_pack) => json!({
-                "tier": "owned",
-                "origin": release.base_model(),
-                "license": release.license(),
-                "pack_id": release.pack_id(),
-                "pack_kind": oscal_pack.pack_kind(),
-                "oscal_version": oscal_pack.oscal_version(),
-                "catalog_id": oscal_pack.catalog_id(),
-                "weights_sha256": release.weights_sha256(),
-                "acceptance_sha256": self.verified.acceptance_sha256(),
-                "accepted_doc_types": oscal_pack.accepted_doc_types(),
-                "allowed_control_families": oscal_pack.allowed_control_families(),
-            }),
+            AnyPackManifest::Oscal(oscal_pack) => {
+                let (allowed_doc_types, allowed_families, max_doc_bytes, max_items) =
+                    if let KeelPolicy::Oscal(pol) = &self.policy {
+                        (
+                            pol.allowed_doc_types.as_slice(),
+                            pol.allowed_control_families.as_slice(),
+                            pol.max_document_bytes,
+                            pol.max_items_per_section,
+                        )
+                    } else {
+                        (
+                            oscal_pack.accepted_doc_types(),
+                            oscal_pack.allowed_control_families(),
+                            oscal_pack.max_document_bytes(),
+                            oscal_pack.max_items_per_section(),
+                        )
+                    };
+                json!({
+                    "tier": "owned",
+                    "origin": release.base_model(),
+                    "license": release.license(),
+                    "pack_id": release.pack_id(),
+                    "pack_kind": oscal_pack.pack_kind(),
+                    "oscal_version": oscal_pack.oscal_version(),
+                    "catalog_id": oscal_pack.catalog_id(),
+                    "weights_sha256": release.weights_sha256(),
+                    "acceptance_sha256": self.verified.acceptance_sha256(),
+                    "accepted_doc_types": allowed_doc_types,
+                    "allowed_control_families": allowed_families,
+                    "max_document_bytes": max_doc_bytes,
+                    "max_items_per_section": max_items,
+                })
+            }
         }
     }
 }
@@ -274,6 +350,21 @@ fn stamp_finance(response: &mut KeelFinanceResponseV1, provenance: &Provenance) 
             provenance: slot, ..
         }
         | KeelFinanceResponseV1::Refuse {
+            provenance: slot, ..
+        } => slot.clone_from(provenance),
+    }
+}
+
+/// Copies the release provenance into every OSCAL response variant.
+fn stamp_oscal(response: &mut KeelOscalResponseV1, provenance: &Provenance) {
+    match response {
+        KeelOscalResponseV1::Extract {
+            provenance: slot, ..
+        }
+        | KeelOscalResponseV1::Abstain {
+            provenance: slot, ..
+        }
+        | KeelOscalResponseV1::Refuse {
             provenance: slot, ..
         } => slot.clone_from(provenance),
     }
@@ -331,6 +422,18 @@ pub fn read_policy_for_release(
                 effective_finance_policy(fin_pack, &policy).map_err(|_| "policy_invalid")?;
             Ok(KeelPolicy::Finance(effective))
         }
-        AnyPackManifest::Oscal(_) => Err("oscal_policy_not_wired"),
+        AnyPackManifest::Oscal(oscal_pack) => {
+            check_no_duplicate_keys(&bytes).map_err(|_| "policy_invalid_json")?;
+            let val: Value = serde_json::from_slice(&bytes).map_err(|_| "policy_invalid_json")?;
+            if !val.is_object() {
+                return Err("policy_invalid_json");
+            }
+            let policy: KeelOscalPolicyV1 =
+                serde_json::from_value(val).map_err(|_| "policy_invalid_json")?;
+            let effective =
+                effective_oscal_policy(oscal_pack, verified.acceptance().as_oscal(), &policy)
+                    .map_err(|_| "policy_invalid")?;
+            Ok(KeelPolicy::Oscal(effective))
+        }
     }
 }

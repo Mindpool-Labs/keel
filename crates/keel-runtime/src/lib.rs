@@ -8,6 +8,7 @@
 mod artifact;
 pub mod error;
 pub mod finance_pipeline;
+pub mod oscal_pipeline;
 pub mod output;
 pub mod pack;
 pub mod pipeline;
@@ -24,6 +25,7 @@ pub use finance_pipeline::{
     build_non_quote_byte_mask, effective_finance_policy, generate_finance, render_finance_prompt,
     score_bp_non_quote,
 };
+pub use oscal_pipeline::{effective_oscal_policy, generate_oscal, render_oscal_prompt};
 pub use output::{parse_model_output, score_bp_from_logprobs, ModelRawOutput, ParsedModelOutput};
 pub use pack::{
     load_any_pack, load_any_pack_json, load_pack, load_pack_json, AnyPackManifest,

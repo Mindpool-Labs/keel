@@ -8,8 +8,11 @@
 use std::io::{self, BufRead, Write};
 
 use keel_core::finance::{KeelFinanceExtractRequestV1, KeelFinanceValidateRequestV1};
+use keel_core::json_guard::{check_no_duplicate_keys, JsonGuardError};
 use keel_core::limits::MAX_REQUEST_BYTES;
+use keel_core::oscal::KeelOscalExtractRequestV1;
 use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1, PackKind};
+use keel_oscal::parse_oscal_validate_request;
 use keel_runtime::GeneratorBackend;
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Deserializer};
@@ -35,6 +38,10 @@ const FINANCE_EXTRACT_SCHEMA: &str =
     include_str!("../../../schemas/keel-finance-extract-request-v1.schema.json");
 const FINANCE_VALIDATE_SCHEMA: &str =
     include_str!("../../../schemas/keel-finance-validate-request-v1.schema.json");
+const OSCAL_EXTRACT_SCHEMA: &str =
+    include_str!("../../../schemas/keel-oscal-extract-request-v1.schema.json");
+const OSCAL_VALIDATE_SCHEMA: &str =
+    include_str!("../../../schemas/keel-oscal-validate-request-v1.schema.json");
 
 /// A JSON-RPC error. The message is always a fixed code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -110,6 +117,19 @@ fn present<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Value>, 
 
 /// Handles one message. Returns `None` for a notification.
 pub fn dispatch<B: GeneratorBackend>(service: &mut Service<B>, message: &[u8]) -> Option<Value> {
+    match check_no_duplicate_keys(message) {
+        Ok(()) => {}
+        Err(JsonGuardError::DuplicateKey) => {
+            return Some(error_reply(
+                &Value::Null,
+                INVALID_REQUEST,
+                "duplicate_json_key",
+            ));
+        }
+        Err(JsonGuardError::MalformedJson) => {
+            return Some(error_reply(&Value::Null, PARSE_ERROR, "parse error"));
+        }
+    }
     if serde_json::from_slice::<IgnoredAny>(message).is_err() {
         return Some(error_reply(&Value::Null, PARSE_ERROR, "parse error"));
     }
@@ -212,7 +232,20 @@ fn tools_list(kind: PackKind) -> Value {
                 },
             ]
         }),
-        PackKind::GovOscal => json!({ "tools": [] }),
+        PackKind::GovOscal => json!({
+            "tools": [
+                {
+                    "name": "keel_extract_oscal",
+                    "description": "Extract and synthesize a deterministic NIST OSCAL 1.1.2 fragment from a single-artifact structured compliance record (ssp_control_implementation, poam_item, assessment_finding) under the deployment policy.",
+                    "inputSchema": schema_or_object(OSCAL_EXTRACT_SCHEMA),
+                },
+                {
+                    "name": "keel_validate_oscal",
+                    "description": "Deterministically validate a candidate compliance extraction against NIST SP 800-53 Rev. 5.1.1+u4 and synthesize its OSCAL 1.1.2 fragment without running any model.",
+                    "inputSchema": schema_or_object(OSCAL_VALIDATE_SCHEMA),
+                },
+            ]
+        }),
     }
 }
 
@@ -271,6 +304,31 @@ fn call_tool<B: GeneratorBackend>(
                 .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
             let response = service
                 .validate_finance(&request)
+                .map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| RpcError {
+                code: INTERNAL_ERROR,
+                message: "backend_fault",
+            })?
+        }
+        (PackKind::GovOscal, "keel_extract_oscal") => {
+            if !arguments.is_object() {
+                return Err(RpcError::invalid_params("invalid arguments"));
+            }
+            let request: KeelOscalExtractRequestV1 = serde_json::from_value(arguments)
+                .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
+            let response = service.extract_oscal(&request).map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| RpcError {
+                code: INTERNAL_ERROR,
+                message: "backend_fault",
+            })?
+        }
+        (PackKind::GovOscal, "keel_validate_oscal") => {
+            let arg_bytes = serde_json::to_vec(&arguments)
+                .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
+            let request = parse_oscal_validate_request(&arg_bytes)
+                .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
+            let response = service
+                .validate_oscal(&request)
                 .map_err(service_rpc_error)?;
             serde_json::to_string(&response).map_err(|_| RpcError {
                 code: INTERNAL_ERROR,

@@ -16,6 +16,11 @@ name = "keel-track-s-finance"
 path = "src/bin/keel-track-s-finance.rs"
 required-features = ["checkpoint"]
 
+[[bin]]
+name = "keel-track-s-oscal"
+path = "src/bin/keel-track-s-oscal.rs"
+required-features = ["checkpoint"]
+
 [features]
 default = []
 checkpoint = ["dep:keel-runtime", "keel-runtime/checkpoint"]
@@ -29,6 +34,7 @@ duckdb.workspace = true
 keel-core.workspace = true
 keel-finance.workspace = true
 keel-grammar.workspace = true
+keel-oscal.workspace = true
 keel-runtime = { workspace = true, optional = true }
 serde.workspace = true
 serde_json.workspace = true

@@ -17,8 +17,11 @@ use std::time::{Duration, Instant};
 use keel_core::finance::{
     KeelFinanceExtractRequestV1, KeelFinanceResponseV1, KeelFinanceValidateRequestV1,
 };
+use keel_core::json_guard::{check_no_duplicate_keys, JsonGuardError};
 use keel_core::limits::MAX_REQUEST_BYTES;
+use keel_core::oscal::{KeelOscalExtractRequestV1, KeelOscalResponseV1, OscalRefuseReasonCode};
 use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1, PackKind};
+use keel_oscal::parse_oscal_validate_request;
 use keel_runtime::GeneratorBackend;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -149,6 +152,18 @@ impl Response {
             body: body.to_string(),
         }
     }
+
+    fn keel_oscal(status: u16, response: &KeelOscalResponseV1) -> Self {
+        let Ok(body) = serde_json::to_string(response) else {
+            return Self::error(500, "backend_fault");
+        };
+        Self {
+            status,
+            keel_status: Some(response.status_str()),
+            allow: None,
+            body,
+        }
+    }
 }
 
 /// The expected method of a known path for `sql-warehouse-v1`. `None` for an unknown path.
@@ -163,7 +178,8 @@ pub fn route_method_for_kind(kind: PackKind, path: &str) -> Option<&'static str>
     match (kind, path) {
         (_, "/healthz" | "/v1/keel/metadata") => Some("GET"),
         (PackKind::SqlWarehouse, "/v1/keel/validate" | "/v1/keel/sql" | "/v1/chat/completions")
-        | (PackKind::FinanceExtract, "/v1/keel/finance/extract" | "/v1/keel/finance/validate") => {
+        | (PackKind::FinanceExtract, "/v1/keel/finance/extract" | "/v1/keel/finance/validate")
+        | (PackKind::GovOscal, "/v1/keel/oscal/extract" | "/v1/keel/oscal/validate") => {
             Some("POST")
         }
         _ => None,
@@ -190,6 +206,12 @@ pub fn route<B: GeneratorBackend>(
         (PackKind::FinanceExtract, "POST", "/v1/keel/finance/validate") => {
             finance_validate_route(service, body)
         }
+        (PackKind::GovOscal, "POST", "/v1/keel/oscal/extract") => {
+            oscal_extract_route(service, body)
+        }
+        (PackKind::GovOscal, "POST", "/v1/keel/oscal/validate") => {
+            oscal_validate_route(service, body)
+        }
         _ => match route_method_for_kind(kind, path) {
             Some(allowed) => Response {
                 allow: Some(allowed),
@@ -207,6 +229,42 @@ fn finance_extract_route<B: GeneratorBackend>(service: &mut Service<B>, body: &[
     };
     match service.extract_finance(&request) {
         Ok(response) => Response::keel_finance(200, &response),
+        Err(error) => service_error(error),
+    }
+}
+
+fn oscal_extract_route<B: GeneratorBackend>(service: &mut Service<B>, body: &[u8]) -> Response {
+    match check_no_duplicate_keys(body) {
+        Ok(()) => {}
+        Err(JsonGuardError::DuplicateKey) => return Response::error(400, "duplicate_json_key"),
+        Err(JsonGuardError::MalformedJson) => return Response::error(400, "invalid_json"),
+    }
+    let Ok(val) = serde_json::from_slice::<Value>(body) else {
+        return Response::error(400, "invalid_json");
+    };
+    if !val.is_object() {
+        return Response::error(400, "schema_violation");
+    }
+    let Ok(request) = serde_json::from_value::<KeelOscalExtractRequestV1>(val) else {
+        return Response::error(400, "schema_violation");
+    };
+    match service.extract_oscal(&request) {
+        Ok(response) => Response::keel_oscal(200, &response),
+        Err(error) => service_error(error),
+    }
+}
+
+fn oscal_validate_route<B: GeneratorBackend>(service: &Service<B>, body: &[u8]) -> Response {
+    let request = match parse_oscal_validate_request(body) {
+        Ok(request) => request,
+        Err(OscalRefuseReasonCode::DuplicateJsonKey) => {
+            return Response::error(400, "duplicate_json_key");
+        }
+        Err(OscalRefuseReasonCode::ParseError) => return Response::error(400, "invalid_json"),
+        Err(_) => return Response::error(400, "schema_violation"),
+    };
+    match service.validate_oscal(&request) {
+        Ok(response) => Response::keel_oscal(200, &response),
         Err(error) => service_error(error),
     }
 }
