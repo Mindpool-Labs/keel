@@ -14,6 +14,12 @@ pub const SCHEMA_VERSION: u32 = 1;
 pub const PACK_ID: &str = "sql-warehouse-v1";
 /// The `finance-extract-v1` pack identifier.
 pub const FINANCE_PACK_ID: &str = "finance-extract-v1";
+/// The `gov-oscal-v1` pack identifier.
+pub const GOV_OSCAL_PACK_ID: &str = "gov-oscal-v1";
+/// Pinned NIST OSCAL specification version for `gov-oscal-v1`.
+pub const OSCAL_VERSION: &str = "1.1.2";
+/// Pinned NIST SP 800-53 catalog identifier for `gov-oscal-v1`.
+pub const OSCAL_CATALOG_ID: &str = "nist-800-53-rev5.1.1+u4";
 /// Upper bound for `score_bp` (basis points).
 pub const MAX_SCORE_BP: u16 = 10_000;
 

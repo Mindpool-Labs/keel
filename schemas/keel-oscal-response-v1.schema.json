@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-oscal-response-v1.schema.json",
+  "title": "KeelOscalResponseV1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "schema_version",
+        "doc_type",
+        "oscal_version",
+        "extraction",
+        "oscal_fragment",
+        "verification",
+        "provenance"
+      ],
+      "properties": {
+        "status": { "const": "extract" },
+        "schema_version": { "const": 1 },
+        "doc_type": {
+          "type": "string",
+          "enum": ["ssp_control_implementation", "poam_item", "assessment_finding"]
+        },
+        "oscal_version": { "const": "1.1.2" },
+        "extraction": { "type": "object" },
+        "oscal_fragment": { "type": "object" },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_valid",
+            "catalog_verified",
+            "enums_grounded",
+            "spans_grounded",
+            "rows_bound",
+            "dates_ordered",
+            "oscal_fragment_valid",
+            "field_count",
+            "item_count"
+          ],
+          "properties": {
+            "schema_valid": { "const": true },
+            "catalog_verified": { "const": true },
+            "enums_grounded": { "const": true },
+            "spans_grounded": { "const": true },
+            "rows_bound": { "const": true },
+            "dates_ordered": { "const": true },
+            "oscal_fragment_valid": { "const": true },
+            "field_count": { "type": "integer", "minimum": 1 },
+            "item_count": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "score_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "provenance": { "type": "object" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "schema_version",
+        "doc_type",
+        "reason_code",
+        "provenance"
+      ],
+      "properties": {
+        "status": { "const": "abstain" },
+        "schema_version": { "const": 1 },
+        "doc_type": {
+          "type": "string",
+          "enum": ["ssp_control_implementation", "poam_item", "assessment_finding"]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "incomplete_document",
+            "invalid_control_id",
+            "withdrawn_control_id",
+            "ambiguous_status",
+            "ambiguous_date",
+            "date_order_invalid",
+            "status_date_mismatch",
+            "multi_record_unsupported",
+            "unsupported_layout",
+            "unsupported_document_type",
+            "low_confidence",
+            "model_output_malformed"
+          ]
+        },
+        "score_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "provenance": { "type": "object" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "schema_version",
+        "doc_type",
+        "reason_code",
+        "provenance"
+      ],
+      "properties": {
+        "status": { "const": "refuse" },
+        "schema_version": { "const": 1 },
+        "doc_type": {
+          "type": "string",
+          "enum": ["ssp_control_implementation", "poam_item", "assessment_finding"]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "parse_error",
+            "schema_violation",
+            "duplicate_json_key",
+            "unsupported_document_type",
+            "control_family_not_allowed",
+            "invalid_control_id",
+            "withdrawn_control_id",
+            "invalid_statement_id",
+            "invalid_objective_id",
+            "invalid_enum",
+            "status_grounding_mismatch",
+            "ambiguous_status",
+            "invalid_date",
+            "invalid_timestamp",
+            "date_order_invalid",
+            "status_date_mismatch",
+            "invalid_artifact_ref",
+            "span_out_of_bounds",
+            "span_mismatch",
+            "span_ambiguous",
+            "span_reuse",
+            "row_binding_failed",
+            "multi_record_unsupported",
+            "resource_limit_exceeded"
+          ]
+        },
+        "provenance": { "type": "object" }
+      }
+    }
+  ]
+}

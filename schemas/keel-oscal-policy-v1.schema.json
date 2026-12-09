@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-oscal-policy-v1.schema.json",
+  "title": "KeelOscalPolicyV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "pack_kind",
+    "allowed_doc_types",
+    "allowed_control_families",
+    "max_document_bytes",
+    "max_items_per_section"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "const": "gov-oscal-v1" },
+    "pack_kind": { "const": "gov_oscal" },
+    "allowed_doc_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["ssp_control_implementation", "poam_item", "assessment_finding"]
+      }
+    },
+    "allowed_control_families": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "ac", "at", "au", "ca", "cm", "cp", "ia", "ir", "ma", "mp",
+          "pe", "pl", "pm", "ps", "pt", "ra", "sa", "sc", "si", "sr"
+        ]
+      }
+    },
+    "max_document_bytes": { "type": "integer", "minimum": 1, "maximum": 8192 },
+    "max_items_per_section": { "type": "integer", "minimum": 1, "maximum": 12 }
+  }
+}

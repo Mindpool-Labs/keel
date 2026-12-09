@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-oscal-validate-request-v1.schema.json",
+  "title": "KeelOscalValidateRequestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "doc_type",
+    "document_text",
+    "extraction"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "const": "gov-oscal-v1" },
+    "doc_type": {
+      "type": "string",
+      "enum": ["ssp_control_implementation", "poam_item", "assessment_finding"]
+    },
+    "document_text": { "type": "string", "minLength": 1, "maxLength": 8192 },
+    "extraction": { "type": "object" }
+  }
+}

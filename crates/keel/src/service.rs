@@ -213,6 +213,19 @@ impl<B: GeneratorBackend> Service<B> {
                 "accepted_doc_types": fin_pack.accepted_doc_types(),
                 "allowed_currencies": fin_pack.allowed_currencies(),
             }),
+            AnyPackManifest::Oscal(oscal_pack) => json!({
+                "tier": "owned",
+                "origin": release.base_model(),
+                "license": release.license(),
+                "pack_id": release.pack_id(),
+                "pack_kind": oscal_pack.pack_kind(),
+                "oscal_version": oscal_pack.oscal_version(),
+                "catalog_id": oscal_pack.catalog_id(),
+                "weights_sha256": release.weights_sha256(),
+                "acceptance_sha256": self.verified.acceptance_sha256(),
+                "accepted_doc_types": oscal_pack.accepted_doc_types(),
+                "allowed_control_families": oscal_pack.allowed_control_families(),
+            }),
         }
     }
 }
@@ -318,5 +331,6 @@ pub fn read_policy_for_release(
                 effective_finance_policy(fin_pack, &policy).map_err(|_| "policy_invalid")?;
             Ok(KeelPolicy::Finance(effective))
         }
+        AnyPackManifest::Oscal(_) => Err("oscal_policy_not_wired"),
     }
 }

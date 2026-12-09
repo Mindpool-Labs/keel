@@ -212,6 +212,7 @@ fn tools_list(kind: PackKind) -> Value {
                 },
             ]
         }),
+        PackKind::GovOscal => json!({ "tools": [] }),
     }
 }
 

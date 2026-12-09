@@ -9,7 +9,9 @@ pub mod error;
 pub mod finance;
 pub mod hash;
 pub mod identifier;
+pub mod json_guard;
 pub mod limits;
+pub mod oscal;
 pub mod reduce;
 pub mod span;
 pub mod wire;
@@ -21,6 +23,18 @@ pub use finance::{
     IncomeStatementExtraction, InvoiceExtraction, InvoiceLineItem, KeelFinanceExtractRequestV1,
     KeelFinancePolicyV1, KeelFinanceResponseV1, KeelFinanceValidateRequestV1, RoundingMode,
     StatementLine,
+};
+pub use json_guard::{check_no_duplicate_keys, from_slice_strict, JsonGuardError};
+pub use oscal::{
+    AssessmentFindingExtraction, AssessmentMethod, AssessmentObservation, AssessmentOscalFragment,
+    ControlOrigination, FindingStatus, GroundedUtcTimestamp, ImplementationStatus,
+    KeelOscalExtractRequestV1, KeelOscalPolicyV1, KeelOscalResponseV1, KeelOscalValidateRequestV1,
+    OscalAbstainReasonCode, OscalDocType, OscalExtraction, OscalFinding, OscalFindingTarget,
+    OscalFindingTargetStatus, OscalFragment, OscalImplementedRequirement, OscalObservation,
+    OscalPoamItem, OscalProp, OscalRefuseReasonCode, OscalRelatedObservation, OscalRelatedRisk,
+    OscalRelevantEvidence, OscalRisk, OscalSspStatement, OscalVerification, PoamItemExtraction,
+    PoamMilestone, PoamOscalFragment, PoamStatus, RiskLevel, SspControlImplementationExtraction,
+    SspEvidenceRef, SspOscalFragment, SspStatement,
 };
 pub use reduce::{
     normalize_policy, reduce_schema, EffectiveColumn, EffectiveSchema, NormalizedPolicy, Reduction,

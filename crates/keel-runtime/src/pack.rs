@@ -10,10 +10,15 @@ use std::path::Path;
 
 use keel_core::finance::{FinanceDocType, RoundingMode};
 use keel_core::hash::sha256_hex;
-use keel_core::limits::{FINANCE_PACK_ID, PACK_ID, SCHEMA_VERSION};
+use keel_core::json_guard::check_no_duplicate_keys;
+use keel_core::limits::{
+    FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, OSCAL_CATALOG_ID, OSCAL_VERSION, PACK_ID, SCHEMA_VERSION,
+};
+use keel_core::oscal::OscalDocType;
 use keel_core::reduce::ACCEPTED_DIALECTS;
 use keel_core::wire::{pack_kind_for_id, Dialect, PackKind};
 use keel_grammar::is_allowed_function;
+use keel_oscal::is_active_control_family;
 use serde::{Deserialize, Serialize};
 
 use crate::artifact::read_artifact;
@@ -41,6 +46,16 @@ pub const FINANCE_MAX_DOCUMENT_BYTES_LIMIT: usize = 8192;
 pub const FINANCE_MAX_LINE_ITEMS_LIMIT: usize = 10;
 /// Upper bound for `finance-extract-v1` `max_total_statement_lines`.
 pub const FINANCE_MAX_TOTAL_STATEMENT_LINES_LIMIT: usize = 20;
+/// The prompt format used by `gov-oscal-v1`.
+pub const OSCAL_PROMPT_FORMAT_V1: &str = "keel-oscal-json-v1";
+/// The score method used by `gov-oscal-v1`.
+pub const OSCAL_SCORE_BP_METHOD_V1: &str = "non_quote_token_logprob_exp_v1";
+/// Upper bound for `gov-oscal-v1` `max_document_bytes`.
+pub const OSCAL_MAX_DOCUMENT_BYTES_LIMIT: usize = 8192;
+/// Upper bound for `gov-oscal-v1` `max_items_per_section`.
+pub const OSCAL_MAX_ITEMS_PER_SECTION_LIMIT: usize = 12;
+/// Upper bound for `gov-oscal-v1` `max_input_tokens`.
+pub const OSCAL_MAX_INPUT_TOKENS_LIMIT: usize = 4096;
 /// Largest pack manifest file the loader reads (1 MiB).
 pub const MAX_PACK_BYTES: u64 = 1024 * 1024;
 
@@ -227,6 +242,8 @@ impl PackManifestV1 {
 /// Returns [`RuntimeError::PackJson`] when the bytes do not parse, or the
 /// first failed frozen rule.
 pub fn load_pack_json(bytes: &[u8]) -> Result<PackManifestV1, RuntimeError> {
+    check_no_duplicate_keys(bytes)
+        .map_err(|_| RuntimeError::InvalidPack("duplicate_or_malformed_json"))?;
     let wire: PackManifestWire = serde_json::from_slice(bytes).map_err(RuntimeError::PackJson)?;
     PackManifestV1::try_from(wire)
 }
@@ -481,11 +498,239 @@ impl FinancePackManifestV1 {
     }
 }
 
+/// A validated `gov-oscal-v1` `pack.json` manifest. Every field is read-only.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(try_from = "OscalPackManifestWire")]
+pub struct OscalPackManifestV1 {
+    schema_version: u32,
+    pack_id: String,
+    pack_kind: PackKind,
+    oscal_version: String,
+    catalog_id: String,
+    accepted_doc_types: Vec<OscalDocType>,
+    allowed_control_families: Vec<String>,
+    prompt_format: String,
+    score_bp_method: String,
+    max_document_bytes: usize,
+    max_items_per_section: usize,
+    max_input_tokens: usize,
+    max_output_tokens: usize,
+    temperature: f64,
+    system_prompt: String,
+    system_prompt_sha256: String,
+}
+
+/// Raw wire fields for `gov-oscal-v1` `pack.json`. Unknown fields fail to parse.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OscalPackManifestWire {
+    schema_version: u32,
+    pack_id: String,
+    pack_kind: PackKind,
+    oscal_version: String,
+    catalog_id: String,
+    accepted_doc_types: Vec<OscalDocType>,
+    allowed_control_families: Vec<String>,
+    prompt_format: String,
+    score_bp_method: String,
+    max_document_bytes: usize,
+    max_items_per_section: usize,
+    max_input_tokens: usize,
+    max_output_tokens: usize,
+    temperature: f64,
+    system_prompt: String,
+    system_prompt_sha256: String,
+}
+
+impl TryFrom<OscalPackManifestWire> for OscalPackManifestV1 {
+    type Error = RuntimeError;
+
+    fn try_from(wire: OscalPackManifestWire) -> Result<Self, RuntimeError> {
+        let pack = Self {
+            schema_version: wire.schema_version,
+            pack_id: wire.pack_id,
+            pack_kind: wire.pack_kind,
+            oscal_version: wire.oscal_version,
+            catalog_id: wire.catalog_id,
+            accepted_doc_types: wire.accepted_doc_types,
+            allowed_control_families: wire.allowed_control_families,
+            prompt_format: wire.prompt_format,
+            score_bp_method: wire.score_bp_method,
+            max_document_bytes: wire.max_document_bytes,
+            max_items_per_section: wire.max_items_per_section,
+            max_input_tokens: wire.max_input_tokens,
+            max_output_tokens: wire.max_output_tokens,
+            temperature: wire.temperature,
+            system_prompt: wire.system_prompt,
+            system_prompt_sha256: wire.system_prompt_sha256,
+        };
+        pack.validate()?;
+        Ok(pack)
+    }
+}
+
+impl OscalPackManifestV1 {
+    #[must_use]
+    pub fn schema_version(&self) -> u32 {
+        self.schema_version
+    }
+
+    #[must_use]
+    pub fn pack_id(&self) -> &str {
+        &self.pack_id
+    }
+
+    #[must_use]
+    pub fn pack_kind(&self) -> PackKind {
+        self.pack_kind
+    }
+
+    #[must_use]
+    pub fn oscal_version(&self) -> &str {
+        &self.oscal_version
+    }
+
+    #[must_use]
+    pub fn catalog_id(&self) -> &str {
+        &self.catalog_id
+    }
+
+    #[must_use]
+    pub fn accepted_doc_types(&self) -> &[OscalDocType] {
+        &self.accepted_doc_types
+    }
+
+    #[must_use]
+    pub fn allowed_control_families(&self) -> &[String] {
+        &self.allowed_control_families
+    }
+
+    #[must_use]
+    pub fn prompt_format(&self) -> &str {
+        &self.prompt_format
+    }
+
+    #[must_use]
+    pub fn score_bp_method(&self) -> &str {
+        &self.score_bp_method
+    }
+
+    #[must_use]
+    pub fn max_document_bytes(&self) -> usize {
+        self.max_document_bytes
+    }
+
+    #[must_use]
+    pub fn max_items_per_section(&self) -> usize {
+        self.max_items_per_section
+    }
+
+    #[must_use]
+    pub fn max_input_tokens(&self) -> usize {
+        self.max_input_tokens
+    }
+
+    #[must_use]
+    pub fn max_output_tokens(&self) -> usize {
+        self.max_output_tokens
+    }
+
+    #[must_use]
+    pub fn temperature(&self) -> f64 {
+        self.temperature
+    }
+
+    #[must_use]
+    pub fn system_prompt(&self) -> &str {
+        &self.system_prompt
+    }
+
+    #[must_use]
+    pub fn system_prompt_sha256(&self) -> &str {
+        &self.system_prompt_sha256
+    }
+
+    fn validate(&self) -> Result<(), RuntimeError> {
+        if self.schema_version != SCHEMA_VERSION {
+            return Err(RuntimeError::InvalidPack("unsupported_schema_version"));
+        }
+        if self.pack_id != GOV_OSCAL_PACK_ID {
+            return Err(RuntimeError::InvalidPack("unsupported_pack_id"));
+        }
+        if self.pack_kind != PackKind::GovOscal {
+            return Err(RuntimeError::InvalidPack("pack_kind_mismatch"));
+        }
+        if self.oscal_version != OSCAL_VERSION {
+            return Err(RuntimeError::InvalidPack("unsupported_oscal_version"));
+        }
+        if self.catalog_id != OSCAL_CATALOG_ID {
+            return Err(RuntimeError::InvalidPack("unsupported_catalog_id"));
+        }
+        if self.prompt_format != OSCAL_PROMPT_FORMAT_V1 {
+            return Err(RuntimeError::InvalidPack("unsupported_prompt_format"));
+        }
+        if self.score_bp_method != OSCAL_SCORE_BP_METHOD_V1 {
+            return Err(RuntimeError::InvalidPack("unsupported_score_bp_method"));
+        }
+        if self.accepted_doc_types.is_empty() {
+            return Err(RuntimeError::InvalidPack("accepted_doc_types_empty"));
+        }
+        let mut seen_docs = HashSet::new();
+        for doc_type in &self.accepted_doc_types {
+            if !seen_docs.insert(*doc_type) {
+                return Err(RuntimeError::InvalidPack("accepted_doc_types_duplicate"));
+            }
+        }
+        if self.allowed_control_families.is_empty() {
+            return Err(RuntimeError::InvalidPack("allowed_control_families_empty"));
+        }
+        let mut seen_families = HashSet::new();
+        for family in &self.allowed_control_families {
+            if !is_active_control_family(family) {
+                return Err(RuntimeError::InvalidPack("allowed_control_family_invalid"));
+            }
+            if !seen_families.insert(family.as_str()) {
+                return Err(RuntimeError::InvalidPack(
+                    "allowed_control_families_duplicate",
+                ));
+            }
+        }
+        if self.max_document_bytes == 0 || self.max_document_bytes > OSCAL_MAX_DOCUMENT_BYTES_LIMIT
+        {
+            return Err(RuntimeError::InvalidPack("max_document_bytes_out_of_range"));
+        }
+        if self.max_items_per_section == 0
+            || self.max_items_per_section > OSCAL_MAX_ITEMS_PER_SECTION_LIMIT
+        {
+            return Err(RuntimeError::InvalidPack(
+                "max_items_per_section_out_of_range",
+            ));
+        }
+        if self.max_input_tokens == 0 || self.max_input_tokens > OSCAL_MAX_INPUT_TOKENS_LIMIT {
+            return Err(RuntimeError::InvalidPack("max_input_tokens_out_of_range"));
+        }
+        if self.max_output_tokens == 0 || self.max_output_tokens > MAX_OUTPUT_TOKENS_LIMIT {
+            return Err(RuntimeError::InvalidPack("max_output_tokens_out_of_range"));
+        }
+        if !self.temperature.is_finite() || self.temperature.abs() > 0.0 {
+            return Err(RuntimeError::InvalidPack("temperature_must_be_zero"));
+        }
+        if self.system_prompt.trim().is_empty() {
+            return Err(RuntimeError::InvalidPack("system_prompt_empty"));
+        }
+        if sha256_hex(self.system_prompt.as_bytes()) != self.system_prompt_sha256 {
+            return Err(RuntimeError::InvalidPack("system_prompt_sha256_mismatch"));
+        }
+        Ok(())
+    }
+}
+
 /// Kind-dispatched pack manifest enum.
 #[derive(Debug, Clone, PartialEq)]
 pub enum AnyPackManifest {
     Sql(PackManifestV1),
     Finance(FinancePackManifestV1),
+    Oscal(OscalPackManifestV1),
 }
 
 impl AnyPackManifest {
@@ -494,6 +739,7 @@ impl AnyPackManifest {
         match self {
             Self::Sql(_) => PackKind::SqlWarehouse,
             Self::Finance(_) => PackKind::FinanceExtract,
+            Self::Oscal(_) => PackKind::GovOscal,
         }
     }
 
@@ -502,6 +748,7 @@ impl AnyPackManifest {
         match self {
             Self::Sql(pack) => pack.pack_id(),
             Self::Finance(pack) => pack.pack_id(),
+            Self::Oscal(pack) => pack.pack_id(),
         }
     }
 
@@ -510,6 +757,7 @@ impl AnyPackManifest {
         match self {
             Self::Sql(pack) => pack.prompt_format(),
             Self::Finance(pack) => pack.prompt_format(),
+            Self::Oscal(pack) => pack.prompt_format(),
         }
     }
 
@@ -518,6 +766,7 @@ impl AnyPackManifest {
         match self {
             Self::Sql(pack) => pack.score_bp_method(),
             Self::Finance(pack) => pack.score_bp_method(),
+            Self::Oscal(pack) => pack.score_bp_method(),
         }
     }
 
@@ -526,6 +775,7 @@ impl AnyPackManifest {
         match self {
             Self::Sql(pack) => pack.max_input_tokens(),
             Self::Finance(pack) => pack.max_input_tokens(),
+            Self::Oscal(pack) => pack.max_input_tokens(),
         }
     }
 
@@ -534,6 +784,7 @@ impl AnyPackManifest {
         match self {
             Self::Sql(pack) => pack.max_output_tokens(),
             Self::Finance(pack) => pack.max_output_tokens(),
+            Self::Oscal(pack) => pack.max_output_tokens(),
         }
     }
 
@@ -542,6 +793,7 @@ impl AnyPackManifest {
         match self {
             Self::Sql(pack) => pack.system_prompt(),
             Self::Finance(pack) => pack.system_prompt(),
+            Self::Oscal(pack) => pack.system_prompt(),
         }
     }
 
@@ -550,6 +802,7 @@ impl AnyPackManifest {
         match self {
             Self::Sql(pack) => pack.system_prompt_sha256(),
             Self::Finance(pack) => pack.system_prompt_sha256(),
+            Self::Oscal(pack) => pack.system_prompt_sha256(),
         }
     }
 
@@ -557,21 +810,31 @@ impl AnyPackManifest {
     pub fn as_sql(&self) -> Option<&PackManifestV1> {
         match self {
             Self::Sql(pack) => Some(pack),
-            Self::Finance(_) => None,
+            Self::Finance(_) | Self::Oscal(_) => None,
         }
     }
 
     #[must_use]
     pub fn as_finance(&self) -> Option<&FinancePackManifestV1> {
         match self {
-            Self::Sql(_) => None,
             Self::Finance(pack) => Some(pack),
+            Self::Sql(_) | Self::Oscal(_) => None,
+        }
+    }
+
+    #[must_use]
+    pub fn as_oscal(&self) -> Option<&OscalPackManifestV1> {
+        match self {
+            Self::Oscal(pack) => Some(pack),
+            Self::Sql(_) | Self::Finance(_) => None,
         }
     }
 }
 
-/// Peeks `pack_id` from raw JSON bytes without accepting unknown pack kinds.
+/// Peeks `pack_id` from raw JSON bytes without accepting duplicate keys or unknown pack kinds.
 pub(crate) fn peek_pack_kind(bytes: &[u8]) -> Result<PackKind, RuntimeError> {
+    check_no_duplicate_keys(bytes)
+        .map_err(|_| RuntimeError::InvalidPack("duplicate_or_malformed_json"))?;
     let raw: serde_json::Value = serde_json::from_slice(bytes).map_err(RuntimeError::PackJson)?;
     let Some(pack_id) = raw
         .as_object()
@@ -588,7 +851,7 @@ pub(crate) fn peek_pack_kind(bytes: &[u8]) -> Result<PackKind, RuntimeError> {
 /// # Errors
 ///
 /// Returns [`RuntimeError::PackJson`] on invalid JSON or [`RuntimeError::InvalidPack`]
-/// when `pack_id` is unknown or any frozen rule fails.
+/// when `pack_id` is unknown, JSON has duplicate keys, or any frozen rule fails.
 pub fn load_any_pack_json(bytes: &[u8]) -> Result<AnyPackManifest, RuntimeError> {
     match peek_pack_kind(bytes)? {
         PackKind::SqlWarehouse => load_pack_json(bytes).map(AnyPackManifest::Sql),
@@ -596,6 +859,11 @@ pub fn load_any_pack_json(bytes: &[u8]) -> Result<AnyPackManifest, RuntimeError>
             let wire: FinancePackManifestWire =
                 serde_json::from_slice(bytes).map_err(RuntimeError::PackJson)?;
             FinancePackManifestV1::try_from(wire).map(AnyPackManifest::Finance)
+        }
+        PackKind::GovOscal => {
+            let wire: OscalPackManifestWire =
+                serde_json::from_slice(bytes).map_err(RuntimeError::PackJson)?;
+            OscalPackManifestV1::try_from(wire).map(AnyPackManifest::Oscal)
         }
     }
 }
