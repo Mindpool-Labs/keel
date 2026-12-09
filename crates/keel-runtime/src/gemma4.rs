@@ -1666,33 +1666,34 @@ impl Gemma4Backend {
         let files = CheckpointFiles {
             config: read_pinned(
                 release_dir,
-                &release.config_file,
+                release.config_file(),
                 MAX_CONFIG_BYTES,
-                &release.config_sha256,
+                release.config_sha256(),
                 "config.json",
             )?,
             tokenizer: read_pinned(
                 release_dir,
-                &release.tokenizer_file,
+                release.tokenizer_file(),
                 MAX_TOKENIZER_BYTES,
-                &release.tokenizer_sha256,
+                release.tokenizer_sha256(),
                 "tokenizer.json",
             )?,
         };
         let weights_error =
             |error: &std::io::Error| checkpoint(format!("model.gguf could not be read: {error}"));
-        let mut weights = OpenArtifact::open(release_dir, &release.weights_file, MAX_WEIGHTS_BYTES)
-            .map_err(|error| weights_error(&error))?;
+        let mut weights =
+            OpenArtifact::open(release_dir, release.weights_file(), MAX_WEIGHTS_BYTES)
+                .map_err(|error| weights_error(&error))?;
         let (weights_sha256, weights_len) = weights
             .sha256(MAX_WEIGHTS_BYTES)
             .map_err(|error| weights_error(&error))?;
-        if weights_sha256 != release.weights_sha256 {
+        if weights_sha256 != release.weights_sha256() {
             return Err(checkpoint("model.gguf does not match its pinned sha256"));
         }
         weights
-            .confirm(release_dir, &release.weights_file)
+            .confirm(release_dir, release.weights_file())
             .map_err(|error| weights_error(&error))?;
-        let quantization = match release.quantization {
+        let quantization = match release.quantization() {
             crate::verify::Quantization::Q8Zero => Quantization::Q8Zero,
             crate::verify::Quantization::Q4KM => Quantization::Q4KM,
         };

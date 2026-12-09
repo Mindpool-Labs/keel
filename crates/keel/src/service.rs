@@ -1,18 +1,23 @@
 //! The request service shared by `keel daemon` and `keel mcp`.
 //!
-//! A [`Service`] owns one verified release, one deployment policy, and one
-//! backend. Both transports call it, so every request takes the same path.
-//! The service never logs, and every error it returns carries a fixed code.
+//! A [`Service`] owns one verified release, one kind-matched deployment policy,
+//! and one backend. Both transports call it, so every request takes the same
+//! path. The service never logs, and every error it returns carries a fixed code.
 
 use std::path::Path;
 
+use keel_core::finance::{
+    KeelFinanceExtractRequestV1, KeelFinancePolicyV1, KeelFinanceResponseV1,
+    KeelFinanceValidateRequestV1,
+};
 use keel_core::reduce::normalize_policy;
 use keel_core::wire::{
-    KeelPolicyV1, KeelSqlRequestV1, KeelSqlResponseV1, KeelValidateRequestV1, Provenance,
+    KeelPolicy, KeelPolicyV1, KeelSqlRequestV1, KeelSqlResponseV1, KeelValidateRequestV1, PackKind,
+    Provenance,
 };
 use keel_runtime::{
-    generate, read_checked_file, verify_release, GenerateConfig, GeneratorBackend, RuntimeError,
-    VerifiedRelease,
+    effective_finance_policy, generate, generate_finance, read_checked_file, verify_release,
+    AnyPackManifest, GenerateConfig, GeneratorBackend, RuntimeError, VerifiedRelease,
 };
 use serde_json::{json, Value};
 
@@ -32,7 +37,7 @@ pub enum ServiceError {
 pub struct Service<B> {
     backend: B,
     verified: VerifiedRelease,
-    policy: KeelPolicyV1,
+    policy: KeelPolicy,
     config: GenerateConfig,
 }
 
@@ -43,16 +48,59 @@ impl<B> std::fmt::Debug for Service<B> {
 }
 
 impl<B: GeneratorBackend> Service<B> {
-    /// Builds the service. The config and the provenance pins come from `verified`.
+    /// Builds a SQL service. Preserved for backward compatibility with `v0.1.0` callers.
     #[must_use]
     pub fn new(backend: B, verified: VerifiedRelease, policy: KeelPolicyV1) -> Self {
         let config = verified.to_generate_config();
         Self {
             backend,
             verified,
-            policy,
+            policy: KeelPolicy::Sql(policy),
             config,
         }
+    }
+
+    /// Builds a kind-verified service for any supported vertical pack.
+    ///
+    /// Fails closed if the policy kind does not match `verified.pack_kind()` or
+    /// if a finance policy exceeds the verified pack's bounds/allowlists.
+    ///
+    /// # Errors
+    ///
+    /// Returns a fixed error code on kind or policy mismatch.
+    pub fn new_with_policy(
+        backend: B,
+        verified: VerifiedRelease,
+        policy: KeelPolicy,
+    ) -> Result<Self, &'static str> {
+        if policy.pack_kind() != verified.pack_kind() {
+            return Err("policy_pack_kind_mismatch");
+        }
+        let policy = match (policy, verified.pack()) {
+            (KeelPolicy::Sql(sql_pol), AnyPackManifest::Sql(_)) => {
+                let _ = normalize_policy(&sql_pol).map_err(|_| "policy_invalid")?;
+                KeelPolicy::Sql(sql_pol)
+            }
+            (KeelPolicy::Finance(fin_pol), AnyPackManifest::Finance(fin_pack)) => {
+                let effective =
+                    effective_finance_policy(fin_pack, &fin_pol).map_err(|_| "policy_invalid")?;
+                KeelPolicy::Finance(effective)
+            }
+            _ => return Err("policy_pack_kind_mismatch"),
+        };
+        let config = verified.to_generate_config();
+        Ok(Self {
+            backend,
+            verified,
+            policy,
+            config,
+        })
+    }
+
+    /// Returns the verified vertical pack kind served by this instance.
+    #[must_use]
+    pub const fn pack_kind(&self) -> PackKind {
+        self.verified.pack_kind()
     }
 
     /// Runs `generate()` for one `KeelSqlRequestV1`.
@@ -65,10 +113,15 @@ impl<B: GeneratorBackend> Service<B> {
         &mut self,
         request: &KeelSqlRequestV1,
     ) -> Result<KeelSqlResponseV1, ServiceError> {
+        let (Some(sql_pack), KeelPolicy::Sql(sql_policy)) =
+            (self.verified.sql_pack(), &self.policy)
+        else {
+            return Err(ServiceError::Invalid("pack_kind_mismatch"));
+        };
         generate(
             &mut self.backend,
-            self.verified.pack(),
-            &self.policy,
+            sql_pack,
+            sql_policy,
             request,
             &self.config,
         )
@@ -84,9 +137,54 @@ impl<B: GeneratorBackend> Service<B> {
         &self,
         request: &KeelValidateRequestV1,
     ) -> Result<KeelSqlResponseV1, ServiceError> {
-        let mut response = keel_grammar::validate_request(&self.policy, request)
+        let KeelPolicy::Sql(sql_policy) = &self.policy else {
+            return Err(ServiceError::Invalid("pack_kind_mismatch"));
+        };
+        let mut response = keel_grammar::validate_request(sql_policy, request)
             .map_err(|error| ServiceError::Invalid(error.reason))?;
-        stamp(&mut response, &self.config.provenance);
+        stamp_sql(&mut response, &self.config.provenance);
+        Ok(response)
+    }
+
+    /// Runs `generate_finance()` for one `KeelFinanceExtractRequestV1`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ServiceError::Invalid`] for a request fault or [`ServiceError::Backend`].
+    pub fn extract_finance(
+        &mut self,
+        request: &KeelFinanceExtractRequestV1,
+    ) -> Result<KeelFinanceResponseV1, ServiceError> {
+        let (Some(fin_pack), KeelPolicy::Finance(fin_policy)) =
+            (self.verified.finance_pack(), &self.policy)
+        else {
+            return Err(ServiceError::Invalid("pack_kind_mismatch"));
+        };
+        generate_finance(
+            &mut self.backend,
+            fin_pack,
+            fin_policy,
+            request,
+            &self.config,
+        )
+        .map_err(|error| map_runtime_error(&error))
+    }
+
+    /// Runs deterministic finance validation for one `KeelFinanceValidateRequestV1`. No model runs.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ServiceError::Invalid`] when the request or policy breaks a rule.
+    pub fn validate_finance(
+        &self,
+        request: &KeelFinanceValidateRequestV1,
+    ) -> Result<KeelFinanceResponseV1, ServiceError> {
+        let KeelPolicy::Finance(fin_policy) = &self.policy else {
+            return Err(ServiceError::Invalid("pack_kind_mismatch"));
+        };
+        let mut response = keel_finance::validate_finance_request(fin_policy, request)
+            .map_err(|error| ServiceError::Invalid(error.reason))?;
+        stamp_finance(&mut response, &self.config.provenance);
         Ok(response)
     }
 
@@ -94,15 +192,28 @@ impl<B: GeneratorBackend> Service<B> {
     #[must_use]
     pub fn metadata(&self) -> Value {
         let release = self.verified.release();
-        json!({
-            "tier": "owned",
-            "origin": release.base_model,
-            "license": release.license,
-            "pack_id": release.pack_id,
-            "weights_sha256": release.weights_sha256,
-            "acceptance_sha256": self.verified.acceptance_sha256(),
-            "accepted_dialects": self.verified.pack().accepted_dialects(),
-        })
+        match self.verified.pack() {
+            AnyPackManifest::Sql(sql_pack) => json!({
+                "tier": "owned",
+                "origin": release.base_model(),
+                "license": release.license(),
+                "pack_id": release.pack_id(),
+                "weights_sha256": release.weights_sha256(),
+                "acceptance_sha256": self.verified.acceptance_sha256(),
+                "accepted_dialects": sql_pack.accepted_dialects(),
+            }),
+            AnyPackManifest::Finance(fin_pack) => json!({
+                "tier": "owned",
+                "origin": release.base_model(),
+                "license": release.license(),
+                "pack_id": release.pack_id(),
+                "pack_kind": fin_pack.pack_kind(),
+                "weights_sha256": release.weights_sha256(),
+                "acceptance_sha256": self.verified.acceptance_sha256(),
+                "accepted_doc_types": fin_pack.accepted_doc_types(),
+                "allowed_currencies": fin_pack.allowed_currencies(),
+            }),
+        }
     }
 }
 
@@ -125,8 +236,8 @@ fn map_runtime_error(error: &RuntimeError) -> ServiceError {
     }
 }
 
-/// Copies the release provenance into every response variant.
-fn stamp(response: &mut KeelSqlResponseV1, provenance: &Provenance) {
+/// Copies the release provenance into every SQL response variant.
+fn stamp_sql(response: &mut KeelSqlResponseV1, provenance: &Provenance) {
     match response {
         KeelSqlResponseV1::Sql {
             provenance: slot, ..
@@ -135,6 +246,21 @@ fn stamp(response: &mut KeelSqlResponseV1, provenance: &Provenance) {
             provenance: slot, ..
         }
         | KeelSqlResponseV1::Refuse {
+            provenance: slot, ..
+        } => slot.clone_from(provenance),
+    }
+}
+
+/// Copies the release provenance into every finance response variant.
+fn stamp_finance(response: &mut KeelFinanceResponseV1, provenance: &Provenance) {
+    match response {
+        KeelFinanceResponseV1::Extract {
+            provenance: slot, ..
+        }
+        | KeelFinanceResponseV1::Abstain {
+            provenance: slot, ..
+        }
+        | KeelFinanceResponseV1::Refuse {
             provenance: slot, ..
         } => slot.clone_from(provenance),
     }
@@ -155,15 +281,42 @@ pub fn verify_bundle(
         .map_err(|error| error.code())
 }
 
-/// Reads and validates the deployment policy. The file is symlink-safe and bounded.
+/// Reads and validates a legacy SQL deployment policy file.
 ///
 /// # Errors
 ///
-/// Returns a fixed code when the file is unreadable, is not a valid policy, or
-/// fails normalization.
+/// Returns a fixed code when the file is unsafe, invalid JSON, or violates a policy rule.
 pub fn read_policy(path: &Path) -> Result<KeelPolicyV1, &'static str> {
     let bytes = read_checked_file(path, MAX_POLICY_BYTES).map_err(|_| "policy_unreadable")?;
     let policy: KeelPolicyV1 = serde_json::from_slice(&bytes).map_err(|_| "policy_invalid_json")?;
-    normalize_policy(&policy).map_err(|_| "policy_invalid")?;
+    let _ = normalize_policy(&policy).map_err(|_| "policy_invalid")?;
     Ok(policy)
+}
+
+/// Reads and validates the deployment policy matching `verified.pack_kind()`.
+///
+/// # Errors
+///
+/// Returns a fixed code when the file is unsafe, invalid JSON, wrong pack kind,
+/// or exceeds pack limits/allowlists.
+pub fn read_policy_for_release(
+    verified: &VerifiedRelease,
+    path: &Path,
+) -> Result<KeelPolicy, &'static str> {
+    let bytes = read_checked_file(path, MAX_POLICY_BYTES).map_err(|_| "policy_unreadable")?;
+    match verified.pack() {
+        AnyPackManifest::Sql(_) => {
+            let policy: KeelPolicyV1 =
+                serde_json::from_slice(&bytes).map_err(|_| "policy_invalid_json")?;
+            let _ = normalize_policy(&policy).map_err(|_| "policy_invalid")?;
+            Ok(KeelPolicy::Sql(policy))
+        }
+        AnyPackManifest::Finance(fin_pack) => {
+            let policy: KeelFinancePolicyV1 =
+                serde_json::from_slice(&bytes).map_err(|_| "policy_invalid_json")?;
+            let effective =
+                effective_finance_policy(fin_pack, &policy).map_err(|_| "policy_invalid")?;
+            Ok(KeelPolicy::Finance(effective))
+        }
+    }
 }

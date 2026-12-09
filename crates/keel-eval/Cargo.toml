@@ -22,6 +22,7 @@ accelerate = ["checkpoint", "keel-runtime/accelerate"]
 clap.workspace = true
 duckdb.workspace = true
 keel-core.workspace = true
+keel-finance.workspace = true
 keel-grammar.workspace = true
 keel-runtime = { workspace = true, optional = true }
 serde.workspace = true

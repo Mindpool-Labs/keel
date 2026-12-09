@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "decimal_canonical_cases": [
+    { "name": "usd_standard", "input": "1200.00", "kind": "money", "scale": 2, "valid": true, "mantissa": "120000" },
+    { "name": "usd_negative", "input": "-45.50", "kind": "money", "scale": 2, "valid": true, "mantissa": "-4550" },
+    { "name": "usd_zero", "input": "0.00", "kind": "money", "scale": 2, "valid": true, "mantissa": "0" },
+    { "name": "usd_missing_decimals_rejected", "input": "1200", "kind": "money", "scale": 2, "valid": false },
+    { "name": "usd_negative_zero_rejected", "input": "-0.00", "kind": "money", "scale": 2, "valid": false },
+    { "name": "usd_plus_sign_rejected", "input": "+10.00", "kind": "money", "scale": 2, "valid": false },
+    { "name": "usd_leading_zero_rejected", "input": "01.00", "kind": "money", "scale": 2, "valid": false },
+    { "name": "usd_excess_decimals_rejected", "input": "10.000", "kind": "money", "scale": 2, "valid": false },
+    { "name": "usd_scientific_rejected", "input": "1e2", "kind": "money", "scale": 2, "valid": false },
+    { "name": "jpy_standard", "input": "15000", "kind": "money", "scale": 0, "valid": true, "mantissa": "15000" },
+    { "name": "jpy_zero", "input": "0", "kind": "money", "scale": 0, "valid": true, "mantissa": "0" },
+    { "name": "jpy_negative_zero_rejected", "input": "-0", "kind": "money", "scale": 0, "valid": false },
+    { "name": "jpy_decimals_rejected", "input": "15000.00", "kind": "money", "scale": 0, "valid": false },
+    { "name": "qty_integer", "input": "2", "kind": "quantity", "scale": 0, "valid": true, "mantissa": "2" },
+    { "name": "qty_fractional", "input": "2.5", "kind": "quantity", "scale": 1, "valid": true, "mantissa": "25" },
+    { "name": "qty_four_decimals", "input": "0.1255", "kind": "quantity", "scale": 4, "valid": true, "mantissa": "1255" },
+    { "name": "qty_trailing_zero_rejected", "input": "2.50", "kind": "quantity", "scale": 2, "valid": false },
+    { "name": "qty_zero_rejected", "input": "0", "kind": "quantity", "scale": 0, "valid": false },
+    { "name": "qty_negative_rejected", "input": "-1", "kind": "quantity", "scale": 0, "valid": false }
+  ],
+  "half_even_cases": [
+    { "name": "tie_to_even_down", "qty": "0.5", "unit_price": "0.01", "currency_scale": 2, "expected": "0.00" },
+    { "name": "tie_to_even_up", "qty": "1.5", "unit_price": "0.01", "currency_scale": 2, "expected": "0.02" },
+    { "name": "tie_to_even_25", "qty": "2.5", "unit_price": "0.01", "currency_scale": 2, "expected": "0.02" },
+    { "name": "tie_to_even_35", "qty": "3.5", "unit_price": "0.01", "currency_scale": 2, "expected": "0.04" },
+    { "name": "jpy_tie_even_down", "qty": "0.5", "unit_price": "1", "currency_scale": 0, "expected": "0" },
+    { "name": "jpy_tie_even_up", "qty": "1.5", "unit_price": "1", "currency_scale": 0, "expected": "2" },
+    { "name": "exact_product", "qty": "3.25", "unit_price": "120.40", "currency_scale": 2, "expected": "391.30" }
+  ],
+  "source_decimal_cases": [
+    { "name": "usd_symbol_grouped", "doc": "Total: $1,234.56", "token": "$1,234.56", "currency": "USD", "expected": "1234.56" },
+    { "name": "usd_whole_unit", "doc": "Total: $1,200", "token": "$1,200", "currency": "USD", "expected": "1200.00" },
+    { "name": "usd_trailing_sentence_period", "doc": "Amount due is $1,200.00.", "token": "$1,200.00", "currency": "USD", "expected": "1200.00" },
+    { "name": "usd_parenthesized_negative", "doc": "Discount: ($250.00)", "token": "($250.00)", "currency": "USD", "expected": "-250.00" },
+    { "name": "usd_sign_dropped_from_parens_rejected", "doc": "Discount: (1,250.00)", "token": "1,250.00", "currency": "USD", "expected": null },
+    { "name": "chf_apostrophe_grouping_rejected", "doc": "Total CHF 1'234.56", "token": "234.56", "currency": "CHF", "expected": null },
+    { "name": "eur_symbol_match", "doc": "Total €99.95 EUR", "token": "€99.95", "currency": "EUR", "expected": "99.95" },
+    { "name": "gbp_symbol_mismatch_rejected", "doc": "Total £99.95 USD", "token": "£99.95", "currency": "USD", "expected": null },
+    { "name": "jpy_symbol_whole", "doc": "Total ¥15,000 JPY", "token": "¥15,000", "currency": "JPY", "expected": "15000" },
+    { "name": "jpy_fraction_rejected", "doc": "Total ¥100.50 JPY", "token": "¥100.50", "currency": "JPY", "expected": null },
+    { "name": "double_negative_rejected", "doc": "Adj: (-100.00)", "token": "(-100.00)", "currency": "USD", "expected": null },
+    { "name": "unicode_minus_rejected", "doc": "Adj: \u2212100.00", "token": "\u2212100.00", "currency": "USD", "expected": null },
+    { "name": "bad_grouping_rejected", "doc": "Total: 12,34.56", "token": "12,34.56", "currency": "USD", "expected": null }
+  ],
+  "date_cases": [
+    { "name": "iso_valid", "doc": "Date: 2026-03-04", "token": "2026-03-04", "expected": "2026-03-04" },
+    { "name": "leap_day_valid", "doc": "As of 2024-02-29", "token": "2024-02-29", "expected": "2024-02-29" },
+    { "name": "non_leap_day_rejected", "doc": "As of 2026-02-29", "token": "2026-02-29", "expected": null },
+    { "name": "month_name_us", "doc": "Invoice Date: March 4, 2026", "token": "March 4, 2026", "expected": "2026-03-04" },
+    { "name": "month_abbrev_us", "doc": "Invoice Date: Mar 4, 2026", "token": "Mar 4, 2026", "expected": "2026-03-04" },
+    { "name": "day_month_year", "doc": "As of 31 March 2026", "token": "31 March 2026", "expected": "2026-03-31" },
+    { "name": "partial_day_rejected", "doc": "As of 31 March 2026", "token": "1 March 2026", "expected": null },
+    { "name": "slash_date_rejected", "doc": "Date: 03/04/2026", "token": "03/04/2026", "expected": null },
+    { "name": "dot_date_rejected", "doc": "Date: 04.03.26", "token": "04.03.26", "expected": null }
+  ],
+  "text_boundary_cases": [
+    { "name": "unicode_cafe_whole", "doc": "Vendor: Café Nordique", "token": "Café Nordique", "valid": true },
+    { "name": "unicode_partial_word_rejected", "doc": "Vendor: Café Nordique", "token": "Caf", "valid": false },
+    { "name": "bidi_char_rejected", "doc": "Vendor: Acme\u202eCorp", "token": "Acme\u202eCorp", "valid": false }
+  ]
+}

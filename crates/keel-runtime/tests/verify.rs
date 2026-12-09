@@ -211,7 +211,7 @@ fn valid_bundle_passes_with_external_manifests() -> TestResult {
     let verified = bundle.verify()?;
 
     assert_eq!(verified.acceptance_sha256(), bundle.pin);
-    assert_eq!(verified.release().quantization, Quantization::Q8Zero);
+    assert_eq!(verified.release().quantization(), Quantization::Q8Zero);
     assert_eq!(verified.pack().pack_id(), PACK_ID);
     assert_eq!(verified.weights_sha256(), sha(WEIGHTS));
     assert_eq!(verified.fit_sha256(), sha(&fs::read(&bundle.fit)?));
@@ -646,7 +646,7 @@ fn a_pack_id_that_differs_from_the_loaded_pack_fails_closed() -> TestResult {
         fit["pack_id"] = json!("other-pack");
         acc["pack_id"] = json!("other-pack");
     })?;
-    assert_eq!(bundle.code(), "pack_binding_mismatch");
+    assert_eq!(bundle.code(), "unsupported_pack_id");
     Ok(())
 }
 

@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/keel-core",
+    "crates/keel-finance",
     "crates/keel-grammar",
     "crates/keel-runtime",
     "crates/keel-eval",
@@ -17,6 +18,7 @@ rust-version = "1.85"
 
 [workspace.dependencies]
 keel-core = { path = "crates/keel-core" }
+keel-finance = { path = "crates/keel-finance" }
 keel-grammar = { path = "crates/keel-grammar" }
 keel-runtime = { path = "crates/keel-runtime" }
 candle-core = { version = "=0.11.0", default-features = false }

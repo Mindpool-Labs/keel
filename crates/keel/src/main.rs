@@ -19,9 +19,11 @@ use std::process::ExitCode;
 
 use clap::error::ErrorKind;
 use clap::{Args, Parser, Subcommand};
-use keel::service::read_policy;
+use keel::service::read_policy_for_release;
 use keel_core::limits::MAX_REQUEST_BYTES;
-use keel_core::wire::{KeelPolicyV1, KeelSqlRequestV1, KeelSqlResponseV1, KeelValidateRequestV1};
+use keel_core::wire::{
+    KeelPolicy, KeelPolicyV1, KeelSqlRequestV1, KeelSqlResponseV1, KeelValidateRequestV1,
+};
 use keel_runtime::{
     prepare_request, read_checked_file, verify_release, PreparedOrRefused, PreparedRequest,
     RuntimeError, VerifiedRelease,
@@ -169,8 +171,8 @@ fn verify(bundle: &BundleArgs) -> ExitCode {
     };
     let summary = json!({
         "verified": true,
-        "pack_id": verified.release().pack_id,
-        "quantization": verified.release().quantization.as_str(),
+        "pack_id": verified.release().pack_id(),
+        "quantization": verified.release().quantization().as_str(),
         "release_sha256": verified.release_sha256(),
         "fit_sha256": verified.fit_sha256(),
         "acceptance_sha256": verified.acceptance_sha256(),
@@ -205,8 +207,11 @@ fn sql(bundle: &BundleArgs, policy_path: &Path, input_path: &Path) -> ExitCode {
         Ok(request) => request,
         Err(code) => return code,
     };
+    let Some(sql_pack) = verified.sql_pack() else {
+        return fault("pack_kind_mismatch");
+    };
     let config = verified.to_generate_config();
-    let prepared = match prepare_request(verified.pack(), &policy, &request, &config) {
+    let prepared = match prepare_request(sql_pack, &policy, &request, &config) {
         Ok(PreparedOrRefused::Prepared(prepared)) => *prepared,
         Ok(PreparedOrRefused::Refused(response)) => {
             return emit(&mut io::stdout().lock(), &response);
@@ -216,13 +221,13 @@ fn sql(bundle: &BundleArgs, policy_path: &Path, input_path: &Path) -> ExitCode {
     generate_sql(&bundle.release_dir, &verified, prepared)
 }
 
-/// Verifies the bundle and reads the policy. Both pass before any backend loads.
+/// Verifies the bundle and reads the kind-matched policy. Both pass before any backend loads.
 fn service_inputs(
     bundle: &BundleArgs,
     policy_path: &Path,
-) -> Result<(VerifiedRelease, KeelPolicyV1), ExitCode> {
+) -> Result<(VerifiedRelease, KeelPolicy), ExitCode> {
     let verified = verify_bundle(bundle)?;
-    let policy = read_policy(policy_path).map_err(fault)?;
+    let policy = read_policy_for_release(&verified, policy_path).map_err(fault)?;
     Ok((verified, policy))
 }
 
@@ -280,7 +285,7 @@ fn mcp(bundle: &BundleArgs, policy_path: &Path) -> ExitCode {
 fn load_service(
     bundle: &BundleArgs,
     verified: VerifiedRelease,
-    policy: KeelPolicyV1,
+    policy: KeelPolicy,
 ) -> Result<keel::service::Service<keel_runtime::gemma4::Gemma4Backend>, ExitCode> {
     use keel_runtime::gemma4::Gemma4Backend;
     use keel_runtime::PublicPrefixCacheLimits;
@@ -291,7 +296,7 @@ fn load_service(
         PublicPrefixCacheLimits::default(),
     )
     .map_err(|error| runtime_fault(&error))?;
-    Ok(keel::service::Service::new(backend, verified, policy))
+    keel::service::Service::new_with_policy(backend, verified, policy).map_err(fault)
 }
 
 /// Runs the verifier. A failure prints its fixed code and returns exit `2`.

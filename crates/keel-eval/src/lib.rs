@@ -19,6 +19,7 @@ pub mod oracle;
 pub mod pool;
 pub mod sandbox;
 pub mod track_s;
+pub mod track_s_finance;
 
 mod column_type;
 

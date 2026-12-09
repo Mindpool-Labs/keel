@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-finance-policy-v1.schema.json",
+  "title": "KeelFinancePolicyV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "pack_kind",
+    "allowed_doc_types",
+    "allowed_currencies",
+    "max_document_bytes",
+    "max_line_items",
+    "max_total_statement_lines"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "const": "finance-extract-v1" },
+    "pack_kind": { "const": "finance_extract" },
+    "allowed_doc_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["invoice", "balance_sheet", "income_statement"]
+      }
+    },
+    "allowed_currencies": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "CHF", "JPY"]
+      }
+    },
+    "max_document_bytes": { "type": "integer", "minimum": 1, "maximum": 8192 },
+    "max_line_items": { "type": "integer", "minimum": 1, "maximum": 10 },
+    "max_total_statement_lines": { "type": "integer", "minimum": 1, "maximum": 20 }
+  }
+}

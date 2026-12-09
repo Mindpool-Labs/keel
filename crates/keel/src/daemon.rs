@@ -14,8 +14,11 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use keel_core::finance::{
+    KeelFinanceExtractRequestV1, KeelFinanceResponseV1, KeelFinanceValidateRequestV1,
+};
 use keel_core::limits::MAX_REQUEST_BYTES;
-use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1};
+use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1, PackKind};
 use keel_runtime::GeneratorBackend;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -134,14 +137,35 @@ impl Response {
             body: body.to_string(),
         }
     }
+
+    fn keel_finance(status: u16, response: &KeelFinanceResponseV1) -> Self {
+        let Ok(body) = serde_json::to_value(response) else {
+            return Self::error(500, "backend_fault");
+        };
+        Self {
+            status,
+            keel_status: Some(response.status_str()),
+            allow: None,
+            body: body.to_string(),
+        }
+    }
 }
 
-/// The expected method of a known path. `None` for an unknown path.
+/// The expected method of a known path for `sql-warehouse-v1`. `None` for an unknown path.
 #[must_use]
 pub fn route_method(path: &str) -> Option<&'static str> {
-    match path {
-        "/healthz" | "/v1/keel/metadata" => Some("GET"),
-        "/v1/keel/validate" | "/v1/keel/sql" | "/v1/chat/completions" => Some("POST"),
+    route_method_for_kind(PackKind::SqlWarehouse, path)
+}
+
+/// The expected method of a known path for a given vertical pack kind.
+#[must_use]
+pub fn route_method_for_kind(kind: PackKind, path: &str) -> Option<&'static str> {
+    match (kind, path) {
+        (_, "/healthz" | "/v1/keel/metadata") => Some("GET"),
+        (PackKind::SqlWarehouse, "/v1/keel/validate" | "/v1/keel/sql" | "/v1/chat/completions")
+        | (PackKind::FinanceExtract, "/v1/keel/finance/extract" | "/v1/keel/finance/validate") => {
+            Some("POST")
+        }
         _ => None,
     }
 }
@@ -153,19 +177,48 @@ pub fn route<B: GeneratorBackend>(
     path: &str,
     body: &[u8],
 ) -> Response {
-    match (method, path) {
-        ("GET", "/healthz") => Response::json(200, &json!({ "status": "ok" })),
-        ("GET", "/v1/keel/metadata") => Response::json(200, &service.metadata()),
-        ("POST", "/v1/keel/validate") => validate_route(service, body),
-        ("POST", "/v1/keel/sql") => sql_route(service, body),
-        ("POST", "/v1/chat/completions") => chat_route(service, body),
-        _ => match route_method(path) {
+    let kind = service.pack_kind();
+    match (kind, method, path) {
+        (_, "GET", "/healthz") => Response::json(200, &json!({ "status": "ok" })),
+        (_, "GET", "/v1/keel/metadata") => Response::json(200, &service.metadata()),
+        (PackKind::SqlWarehouse, "POST", "/v1/keel/validate") => validate_route(service, body),
+        (PackKind::SqlWarehouse, "POST", "/v1/keel/sql") => sql_route(service, body),
+        (PackKind::SqlWarehouse, "POST", "/v1/chat/completions") => chat_route(service, body),
+        (PackKind::FinanceExtract, "POST", "/v1/keel/finance/extract") => {
+            finance_extract_route(service, body)
+        }
+        (PackKind::FinanceExtract, "POST", "/v1/keel/finance/validate") => {
+            finance_validate_route(service, body)
+        }
+        _ => match route_method_for_kind(kind, path) {
             Some(allowed) => Response {
                 allow: Some(allowed),
                 ..Response::error(405, "method_not_allowed")
             },
             None => Response::error(404, "not_found"),
         },
+    }
+}
+
+fn finance_extract_route<B: GeneratorBackend>(service: &mut Service<B>, body: &[u8]) -> Response {
+    let request: KeelFinanceExtractRequestV1 = match serde_json::from_slice(body) {
+        Ok(request) => request,
+        Err(_) => return Response::error(400, "invalid_json"),
+    };
+    match service.extract_finance(&request) {
+        Ok(response) => Response::keel_finance(200, &response),
+        Err(error) => service_error(error),
+    }
+}
+
+fn finance_validate_route<B: GeneratorBackend>(service: &Service<B>, body: &[u8]) -> Response {
+    let request: KeelFinanceValidateRequestV1 = match serde_json::from_slice(body) {
+        Ok(request) => request,
+        Err(_) => return Response::error(400, "invalid_json"),
+    };
+    match service.validate_finance(&request) {
+        Ok(response) => Response::keel_finance(200, &response),
+        Err(error) => service_error(error),
     }
 }
 

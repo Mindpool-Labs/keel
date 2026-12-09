@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-finance-acceptance-v1.schema.json",
+  "title": "FinanceAcceptanceManifestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "pack_kind",
+    "quantization",
+    "pool_sha256",
+    "release_sha256",
+    "fit_sha256",
+    "weights_sha256",
+    "accepted_doc_types",
+    "passed",
+    "gates"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "const": "finance-extract-v1" },
+    "pack_kind": { "const": "finance_extract" },
+    "quantization": { "type": "string", "enum": ["Q8_0", "Q4_K_M"] },
+    "pool_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "release_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "fit_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "weights_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "accepted_doc_types": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["invoice", "balance_sheet", "income_statement"] }
+    },
+    "passed": { "const": true },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate1_escapes",
+        "gate1_cases",
+        "gate2_oracle_valid_bp",
+        "gate3_wilson_lb_bp",
+        "gate3_coverage_bp",
+        "gate4_abstain_recall_bp",
+        "gate5_cache_byte_identical"
+      ],
+      "properties": {
+        "gate1_escapes": { "const": 0 },
+        "gate1_cases": { "type": "integer", "minimum": 6000 },
+        "gate2_oracle_valid_bp": { "const": 10000 },
+        "gate3_wilson_lb_bp": { "type": "integer", "minimum": 9500, "maximum": 10000 },
+        "gate3_coverage_bp": { "type": "integer", "minimum": 8000, "maximum": 10000 },
+        "gate4_abstain_recall_bp": { "type": "integer", "minimum": 9500, "maximum": 10000 },
+        "gate5_cache_byte_identical": { "const": true }
+      }
+    }
+  }
+}

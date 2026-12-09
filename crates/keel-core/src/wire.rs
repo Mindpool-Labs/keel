@@ -5,6 +5,54 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::finance::KeelFinancePolicyV1;
+use crate::limits::{FINANCE_PACK_ID, PACK_ID};
+
+/// Closed set of vertical pack kinds supported by Keel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PackKind {
+    SqlWarehouse,
+    FinanceExtract,
+}
+
+impl PackKind {
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::SqlWarehouse => "sql_warehouse",
+            Self::FinanceExtract => "finance_extract",
+        }
+    }
+}
+
+/// Closed lookup from `pack_id` to [`PackKind`]. Unknown IDs return `None`.
+#[must_use]
+pub fn pack_kind_for_id(pack_id: &str) -> Option<PackKind> {
+    match pack_id {
+        PACK_ID => Some(PackKind::SqlWarehouse),
+        FINANCE_PACK_ID => Some(PackKind::FinanceExtract),
+        _ => None,
+    }
+}
+
+/// Kind-tagged deployment policy held by the service.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum KeelPolicy {
+    Sql(KeelPolicyV1),
+    Finance(KeelFinancePolicyV1),
+}
+
+impl KeelPolicy {
+    #[must_use]
+    pub const fn pack_kind(&self) -> PackKind {
+        match self {
+            Self::Sql(_) => PackKind::SqlWarehouse,
+            Self::Finance(_) => PackKind::FinanceExtract,
+        }
+    }
+}
+
 /// The closed `dialect` wire enum. Unknown strings fail to deserialize.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

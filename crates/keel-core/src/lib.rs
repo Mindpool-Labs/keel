@@ -6,18 +6,28 @@
 //! database driver.
 
 pub mod error;
+pub mod finance;
 pub mod hash;
 pub mod identifier;
 pub mod limits;
 pub mod reduce;
+pub mod span;
 pub mod wire;
 
 pub use error::CoreError;
+pub use finance::{
+    BalanceSheetExtraction, FinanceAbstainReasonCode, FinanceDocType, FinanceExtraction,
+    FinanceRefuseReasonCode, FinanceVerification, GroundedDate, GroundedDecimal, GroundedText,
+    IncomeStatementExtraction, InvoiceExtraction, InvoiceLineItem, KeelFinanceExtractRequestV1,
+    KeelFinancePolicyV1, KeelFinanceResponseV1, KeelFinanceValidateRequestV1, RoundingMode,
+    StatementLine,
+};
 pub use reduce::{
     normalize_policy, reduce_schema, EffectiveColumn, EffectiveSchema, NormalizedPolicy, Reduction,
 };
+pub use span::{extract_span, ByteSpan, SpanError, MAX_ANCHOR_BYTES, MAX_SPAN_BYTES};
 pub use wire::{
-    AbstainReasonCode, ColumnRef, ColumnSpec, Dialect, KeelPolicyV1, KeelSqlRequestV1,
-    KeelSqlResponseV1, KeelValidateRequestV1, Provenance, RbacAllowlist, RefuseReasonCode,
-    SchemaSpec, TableSpec, Verification,
+    pack_kind_for_id, AbstainReasonCode, ColumnRef, ColumnSpec, Dialect, KeelPolicy, KeelPolicyV1,
+    KeelSqlRequestV1, KeelSqlResponseV1, KeelValidateRequestV1, PackKind, Provenance,
+    RbacAllowlist, RefuseReasonCode, SchemaSpec, TableSpec, Verification,
 };

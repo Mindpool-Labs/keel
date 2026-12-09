@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-finance-response-v1.schema.json",
+  "title": "KeelFinanceResponseV1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "schema_version", "doc_type", "extraction", "verification", "score_bp", "provenance"],
+      "properties": {
+        "status": { "const": "extract" },
+        "schema_version": { "const": 1 },
+        "doc_type": { "type": "string", "enum": ["invoice", "balance_sheet", "income_statement"] },
+        "extraction": { "type": "object" },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_valid",
+            "spans_grounded",
+            "rows_bound",
+            "sections_bound",
+            "identities_verified",
+            "field_count",
+            "line_item_count",
+            "identity_checks_passed"
+          ],
+          "properties": {
+            "schema_valid": { "type": "boolean" },
+            "spans_grounded": { "type": "boolean" },
+            "rows_bound": { "type": "boolean" },
+            "sections_bound": { "type": "boolean" },
+            "identities_verified": { "type": "boolean" },
+            "field_count": { "type": "integer", "minimum": 0 },
+            "line_item_count": { "type": "integer", "minimum": 0 },
+            "identity_checks_passed": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "score_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "provenance": { "type": "object" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "schema_version", "doc_type", "reason_code", "score_bp", "provenance"],
+      "properties": {
+        "status": { "const": "abstain" },
+        "schema_version": { "const": 1 },
+        "doc_type": { "type": "string", "enum": ["invoice", "balance_sheet", "income_statement"] },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "incomplete_document",
+            "unbalanced_source",
+            "ambiguous_currency",
+            "ambiguous_date",
+            "ambiguous_sign_convention",
+            "multi_period_unsupported",
+            "unsupported_layout",
+            "unsupported_document_type",
+            "low_confidence",
+            "model_output_malformed"
+          ]
+        },
+        "score_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "provenance": { "type": "object" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "schema_version", "doc_type", "reason_code", "provenance"],
+      "properties": {
+        "status": { "const": "refuse" },
+        "schema_version": { "const": 1 },
+        "doc_type": { "type": "string", "enum": ["invoice", "balance_sheet", "income_statement"] },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "parse_error",
+            "schema_violation",
+            "unsupported_document_type",
+            "currency_not_allowed",
+            "ambiguous_currency",
+            "invalid_decimal",
+            "invalid_date",
+            "date_order_invalid",
+            "span_out_of_bounds",
+            "span_mismatch",
+            "span_ambiguous",
+            "span_reuse",
+            "row_binding_failed",
+            "section_binding_failed",
+            "multi_period_unsupported",
+            "ambiguous_sign_convention",
+            "line_item_math_mismatch",
+            "subtotal_mismatch",
+            "total_mismatch",
+            "accounting_identity_failed",
+            "resource_limit_exceeded"
+          ]
+        },
+        "provenance": { "type": "object" }
+      }
+    }
+  ]
+}

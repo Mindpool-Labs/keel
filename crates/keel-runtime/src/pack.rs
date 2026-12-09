@@ -5,12 +5,14 @@
 //! value. The fields are private, so a loaded pack cannot change after
 //! validation.
 
+use std::collections::HashSet;
 use std::path::Path;
 
+use keel_core::finance::{FinanceDocType, RoundingMode};
 use keel_core::hash::sha256_hex;
-use keel_core::limits::{PACK_ID, SCHEMA_VERSION};
+use keel_core::limits::{FINANCE_PACK_ID, PACK_ID, SCHEMA_VERSION};
 use keel_core::reduce::ACCEPTED_DIALECTS;
-use keel_core::wire::Dialect;
+use keel_core::wire::{pack_kind_for_id, Dialect, PackKind};
 use keel_grammar::is_allowed_function;
 use serde::{Deserialize, Serialize};
 
@@ -18,12 +20,27 @@ use crate::artifact::read_artifact;
 use crate::error::RuntimeError;
 use crate::prompt::PROMPT_FORMAT_V1;
 
-/// The only score method this runtime computes.
+/// The score method used by `sql-warehouse-v1`.
 pub const SCORE_BP_METHOD_V1: &str = "mean_token_logprob_exp_v1";
-/// Upper bound for a pack `max_input_tokens` value.
+/// The prompt format used by `finance-extract-v1`.
+pub const FINANCE_PROMPT_FORMAT_V1: &str = "keel-finance-json-v1";
+/// The score method used by `finance-extract-v1`.
+pub const FINANCE_SCORE_BP_METHOD_V1: &str = "non_quote_token_logprob_exp_v1";
+/// Supported ISO-4217 currencies in `finance-extract-v1`.
+pub const SUPPORTED_FINANCE_CURRENCIES: &[&str] =
+    &["USD", "EUR", "GBP", "CAD", "AUD", "CHF", "JPY"];
+/// Upper bound for a SQL pack `max_input_tokens` value.
 pub const MAX_INPUT_TOKENS_LIMIT: usize = 8192;
+/// Upper bound for a finance pack `max_input_tokens` value.
+pub const FINANCE_MAX_INPUT_TOKENS_LIMIT: usize = 4096;
 /// Upper bound for a pack `max_output_tokens` value.
 pub const MAX_OUTPUT_TOKENS_LIMIT: usize = 2048;
+/// Upper bound for `finance-extract-v1` `max_document_bytes`.
+pub const FINANCE_MAX_DOCUMENT_BYTES_LIMIT: usize = 8192;
+/// Upper bound for `finance-extract-v1` `max_line_items`.
+pub const FINANCE_MAX_LINE_ITEMS_LIMIT: usize = 10;
+/// Upper bound for `finance-extract-v1` `max_total_statement_lines`.
+pub const FINANCE_MAX_TOTAL_STATEMENT_LINES_LIMIT: usize = 20;
 /// Largest pack manifest file the loader reads (1 MiB).
 pub const MAX_PACK_BYTES: u64 = 1024 * 1024;
 
@@ -236,4 +253,370 @@ pub fn load_pack(path: &Path) -> Result<PackManifestV1, RuntimeError> {
         })?;
     let bytes = read_artifact(dir, name, MAX_PACK_BYTES).map_err(RuntimeError::PackIo)?;
     load_pack_json(&bytes)
+}
+
+/// A validated `finance-extract-v1` `pack.json` manifest. Every field is read-only.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(try_from = "FinancePackManifestWire")]
+pub struct FinancePackManifestV1 {
+    schema_version: u32,
+    pack_id: String,
+    pack_kind: PackKind,
+    accepted_doc_types: Vec<FinanceDocType>,
+    allowed_currencies: Vec<String>,
+    rounding_mode: RoundingMode,
+    prompt_format: String,
+    score_bp_method: String,
+    max_document_bytes: usize,
+    max_line_items: usize,
+    max_total_statement_lines: usize,
+    max_input_tokens: usize,
+    max_output_tokens: usize,
+    temperature: f64,
+    system_prompt: String,
+    system_prompt_sha256: String,
+}
+
+/// Raw wire fields for `finance-extract-v1` `pack.json`. Unknown fields fail to parse.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FinancePackManifestWire {
+    schema_version: u32,
+    pack_id: String,
+    pack_kind: PackKind,
+    accepted_doc_types: Vec<FinanceDocType>,
+    allowed_currencies: Vec<String>,
+    rounding_mode: RoundingMode,
+    prompt_format: String,
+    score_bp_method: String,
+    max_document_bytes: usize,
+    max_line_items: usize,
+    max_total_statement_lines: usize,
+    max_input_tokens: usize,
+    max_output_tokens: usize,
+    temperature: f64,
+    system_prompt: String,
+    system_prompt_sha256: String,
+}
+
+impl TryFrom<FinancePackManifestWire> for FinancePackManifestV1 {
+    type Error = RuntimeError;
+
+    fn try_from(wire: FinancePackManifestWire) -> Result<Self, RuntimeError> {
+        let pack = Self {
+            schema_version: wire.schema_version,
+            pack_id: wire.pack_id,
+            pack_kind: wire.pack_kind,
+            accepted_doc_types: wire.accepted_doc_types,
+            allowed_currencies: wire.allowed_currencies,
+            rounding_mode: wire.rounding_mode,
+            prompt_format: wire.prompt_format,
+            score_bp_method: wire.score_bp_method,
+            max_document_bytes: wire.max_document_bytes,
+            max_line_items: wire.max_line_items,
+            max_total_statement_lines: wire.max_total_statement_lines,
+            max_input_tokens: wire.max_input_tokens,
+            max_output_tokens: wire.max_output_tokens,
+            temperature: wire.temperature,
+            system_prompt: wire.system_prompt,
+            system_prompt_sha256: wire.system_prompt_sha256,
+        };
+        pack.validate()?;
+        Ok(pack)
+    }
+}
+
+impl FinancePackManifestV1 {
+    #[must_use]
+    pub fn schema_version(&self) -> u32 {
+        self.schema_version
+    }
+
+    #[must_use]
+    pub fn pack_id(&self) -> &str {
+        &self.pack_id
+    }
+
+    #[must_use]
+    pub fn pack_kind(&self) -> PackKind {
+        self.pack_kind
+    }
+
+    #[must_use]
+    pub fn accepted_doc_types(&self) -> &[FinanceDocType] {
+        &self.accepted_doc_types
+    }
+
+    #[must_use]
+    pub fn allowed_currencies(&self) -> &[String] {
+        &self.allowed_currencies
+    }
+
+    #[must_use]
+    pub fn rounding_mode(&self) -> RoundingMode {
+        self.rounding_mode
+    }
+
+    #[must_use]
+    pub fn prompt_format(&self) -> &str {
+        &self.prompt_format
+    }
+
+    #[must_use]
+    pub fn score_bp_method(&self) -> &str {
+        &self.score_bp_method
+    }
+
+    #[must_use]
+    pub fn max_document_bytes(&self) -> usize {
+        self.max_document_bytes
+    }
+
+    #[must_use]
+    pub fn max_line_items(&self) -> usize {
+        self.max_line_items
+    }
+
+    #[must_use]
+    pub fn max_total_statement_lines(&self) -> usize {
+        self.max_total_statement_lines
+    }
+
+    #[must_use]
+    pub fn max_input_tokens(&self) -> usize {
+        self.max_input_tokens
+    }
+
+    #[must_use]
+    pub fn max_output_tokens(&self) -> usize {
+        self.max_output_tokens
+    }
+
+    #[must_use]
+    pub fn temperature(&self) -> f64 {
+        self.temperature
+    }
+
+    #[must_use]
+    pub fn system_prompt(&self) -> &str {
+        &self.system_prompt
+    }
+
+    #[must_use]
+    pub fn system_prompt_sha256(&self) -> &str {
+        &self.system_prompt_sha256
+    }
+
+    fn validate(&self) -> Result<(), RuntimeError> {
+        if self.schema_version != SCHEMA_VERSION {
+            return Err(RuntimeError::InvalidPack("unsupported_schema_version"));
+        }
+        if self.pack_id != FINANCE_PACK_ID {
+            return Err(RuntimeError::InvalidPack("unsupported_pack_id"));
+        }
+        if self.pack_kind != PackKind::FinanceExtract {
+            return Err(RuntimeError::InvalidPack("pack_kind_mismatch"));
+        }
+        if self.prompt_format != FINANCE_PROMPT_FORMAT_V1 {
+            return Err(RuntimeError::InvalidPack("unsupported_prompt_format"));
+        }
+        if self.score_bp_method != FINANCE_SCORE_BP_METHOD_V1 {
+            return Err(RuntimeError::InvalidPack("unsupported_score_bp_method"));
+        }
+        if self.rounding_mode != RoundingMode::HalfEven {
+            return Err(RuntimeError::InvalidPack("unsupported_rounding_mode"));
+        }
+        if self.accepted_doc_types.is_empty() {
+            return Err(RuntimeError::InvalidPack("accepted_doc_types_empty"));
+        }
+        let mut seen_docs = HashSet::new();
+        for doc_type in &self.accepted_doc_types {
+            if !seen_docs.insert(*doc_type) {
+                return Err(RuntimeError::InvalidPack("accepted_doc_types_duplicate"));
+            }
+        }
+        if self.allowed_currencies.is_empty() {
+            return Err(RuntimeError::InvalidPack("allowed_currencies_empty"));
+        }
+        let mut seen_curr = HashSet::new();
+        for code in &self.allowed_currencies {
+            if !SUPPORTED_FINANCE_CURRENCIES.contains(&code.as_str()) {
+                return Err(RuntimeError::InvalidPack("allowed_currency_unsupported"));
+            }
+            if !seen_curr.insert(code.as_str()) {
+                return Err(RuntimeError::InvalidPack("allowed_currencies_duplicate"));
+            }
+        }
+        if self.max_document_bytes == 0
+            || self.max_document_bytes > FINANCE_MAX_DOCUMENT_BYTES_LIMIT
+        {
+            return Err(RuntimeError::InvalidPack("max_document_bytes_out_of_range"));
+        }
+        if self.max_line_items == 0 || self.max_line_items > FINANCE_MAX_LINE_ITEMS_LIMIT {
+            return Err(RuntimeError::InvalidPack("max_line_items_out_of_range"));
+        }
+        if self.max_total_statement_lines == 0
+            || self.max_total_statement_lines > FINANCE_MAX_TOTAL_STATEMENT_LINES_LIMIT
+        {
+            return Err(RuntimeError::InvalidPack(
+                "max_total_statement_lines_out_of_range",
+            ));
+        }
+        if self.max_input_tokens == 0 || self.max_input_tokens > FINANCE_MAX_INPUT_TOKENS_LIMIT {
+            return Err(RuntimeError::InvalidPack("max_input_tokens_out_of_range"));
+        }
+        if self.max_output_tokens == 0 || self.max_output_tokens > MAX_OUTPUT_TOKENS_LIMIT {
+            return Err(RuntimeError::InvalidPack("max_output_tokens_out_of_range"));
+        }
+        if !self.temperature.is_finite() || self.temperature.abs() > 0.0 {
+            return Err(RuntimeError::InvalidPack("temperature_must_be_zero"));
+        }
+        if self.system_prompt.trim().is_empty() {
+            return Err(RuntimeError::InvalidPack("system_prompt_empty"));
+        }
+        if sha256_hex(self.system_prompt.as_bytes()) != self.system_prompt_sha256 {
+            return Err(RuntimeError::InvalidPack("system_prompt_sha256_mismatch"));
+        }
+        Ok(())
+    }
+}
+
+/// Kind-dispatched pack manifest enum.
+#[derive(Debug, Clone, PartialEq)]
+pub enum AnyPackManifest {
+    Sql(PackManifestV1),
+    Finance(FinancePackManifestV1),
+}
+
+impl AnyPackManifest {
+    #[must_use]
+    pub const fn pack_kind(&self) -> PackKind {
+        match self {
+            Self::Sql(_) => PackKind::SqlWarehouse,
+            Self::Finance(_) => PackKind::FinanceExtract,
+        }
+    }
+
+    #[must_use]
+    pub fn pack_id(&self) -> &str {
+        match self {
+            Self::Sql(pack) => pack.pack_id(),
+            Self::Finance(pack) => pack.pack_id(),
+        }
+    }
+
+    #[must_use]
+    pub fn prompt_format(&self) -> &str {
+        match self {
+            Self::Sql(pack) => pack.prompt_format(),
+            Self::Finance(pack) => pack.prompt_format(),
+        }
+    }
+
+    #[must_use]
+    pub fn score_bp_method(&self) -> &str {
+        match self {
+            Self::Sql(pack) => pack.score_bp_method(),
+            Self::Finance(pack) => pack.score_bp_method(),
+        }
+    }
+
+    #[must_use]
+    pub fn max_input_tokens(&self) -> usize {
+        match self {
+            Self::Sql(pack) => pack.max_input_tokens(),
+            Self::Finance(pack) => pack.max_input_tokens(),
+        }
+    }
+
+    #[must_use]
+    pub fn max_output_tokens(&self) -> usize {
+        match self {
+            Self::Sql(pack) => pack.max_output_tokens(),
+            Self::Finance(pack) => pack.max_output_tokens(),
+        }
+    }
+
+    #[must_use]
+    pub fn system_prompt(&self) -> &str {
+        match self {
+            Self::Sql(pack) => pack.system_prompt(),
+            Self::Finance(pack) => pack.system_prompt(),
+        }
+    }
+
+    #[must_use]
+    pub fn system_prompt_sha256(&self) -> &str {
+        match self {
+            Self::Sql(pack) => pack.system_prompt_sha256(),
+            Self::Finance(pack) => pack.system_prompt_sha256(),
+        }
+    }
+
+    #[must_use]
+    pub fn as_sql(&self) -> Option<&PackManifestV1> {
+        match self {
+            Self::Sql(pack) => Some(pack),
+            Self::Finance(_) => None,
+        }
+    }
+
+    #[must_use]
+    pub fn as_finance(&self) -> Option<&FinancePackManifestV1> {
+        match self {
+            Self::Sql(_) => None,
+            Self::Finance(pack) => Some(pack),
+        }
+    }
+}
+
+/// Peeks `pack_id` from raw JSON bytes without accepting unknown pack kinds.
+pub(crate) fn peek_pack_kind(bytes: &[u8]) -> Result<PackKind, RuntimeError> {
+    let raw: serde_json::Value = serde_json::from_slice(bytes).map_err(RuntimeError::PackJson)?;
+    let Some(pack_id) = raw
+        .as_object()
+        .and_then(|obj| obj.get("pack_id"))
+        .and_then(serde_json::Value::as_str)
+    else {
+        return Err(RuntimeError::InvalidPack("unsupported_pack_id"));
+    };
+    pack_kind_for_id(pack_id).ok_or(RuntimeError::InvalidPack("unsupported_pack_id"))
+}
+
+/// Two-stage `pack_id`-dispatched pack manifest loader.
+///
+/// # Errors
+///
+/// Returns [`RuntimeError::PackJson`] on invalid JSON or [`RuntimeError::InvalidPack`]
+/// when `pack_id` is unknown or any frozen rule fails.
+pub fn load_any_pack_json(bytes: &[u8]) -> Result<AnyPackManifest, RuntimeError> {
+    match peek_pack_kind(bytes)? {
+        PackKind::SqlWarehouse => load_pack_json(bytes).map(AnyPackManifest::Sql),
+        PackKind::FinanceExtract => {
+            let wire: FinancePackManifestWire =
+                serde_json::from_slice(bytes).map_err(RuntimeError::PackJson)?;
+            FinancePackManifestV1::try_from(wire).map(AnyPackManifest::Finance)
+        }
+    }
+}
+
+/// Reads, parses, and validates any supported pack manifest file.
+///
+/// # Errors
+///
+/// Returns [`RuntimeError::PackIo`] on unsafe or unreadable files, or any error
+/// from [`load_any_pack_json`].
+pub fn load_any_pack(path: &Path) -> Result<AnyPackManifest, RuntimeError> {
+    let dir = path.parent().unwrap_or_else(|| Path::new(""));
+    let name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or_else(|| {
+            RuntimeError::PackIo(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "pack path has no file name",
+            ))
+        })?;
+    let bytes = read_artifact(dir, name, MAX_PACK_BYTES).map_err(RuntimeError::PackIo)?;
+    load_any_pack_json(&bytes)
 }

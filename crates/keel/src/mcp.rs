@@ -7,7 +7,9 @@
 
 use std::io::{self, BufRead, Write};
 
-use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1};
+use keel_core::finance::{KeelFinanceExtractRequestV1, KeelFinanceValidateRequestV1};
+use keel_core::limits::MAX_REQUEST_BYTES;
+use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1, PackKind};
 use keel_runtime::GeneratorBackend;
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Deserializer};
@@ -15,8 +17,8 @@ use serde_json::{json, Value};
 
 use crate::service::{Service, ServiceError};
 
-/// Largest input line the server reads (`128 KiB`).
-pub const MAX_LINE_BYTES: usize = 128 * 1024;
+/// Largest input line the server reads (`64 KiB`, matching HTTP request body cap).
+pub const MAX_LINE_BYTES: usize = MAX_REQUEST_BYTES;
 /// The protocol version the server reports.
 pub const PROTOCOL_VERSION: &str = "2024-11-05";
 
@@ -29,6 +31,10 @@ const INTERNAL_ERROR: i64 = -32603;
 const SQL_REQUEST_SCHEMA: &str = include_str!("../../../schemas/keel-sql-request-v1.schema.json");
 const VALIDATE_REQUEST_SCHEMA: &str =
     include_str!("../../../schemas/keel-validate-request-v1.schema.json");
+const FINANCE_EXTRACT_SCHEMA: &str =
+    include_str!("../../../schemas/keel-finance-extract-request-v1.schema.json");
+const FINANCE_VALIDATE_SCHEMA: &str =
+    include_str!("../../../schemas/keel-finance-validate-request-v1.schema.json");
 
 /// A JSON-RPC error. The message is always a fixed code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -142,7 +148,7 @@ pub fn dispatch<B: GeneratorBackend>(service: &mut Service<B>, message: &[u8]) -
         }
         "initialize" => Ok(initialize_result()),
         "ping" => Ok(json!({})),
-        "tools/list" => Ok(tools_list()),
+        "tools/list" => Ok(tools_list(service.pack_kind())),
         "tools/call" => call_tool(service, params.as_ref().unwrap_or(&Value::Null)),
         _ => Err(RpcError {
             code: METHOD_NOT_FOUND,
@@ -176,21 +182,37 @@ fn initialize_result() -> Value {
     })
 }
 
-fn tools_list() -> Value {
-    json!({
-        "tools": [
-            {
-                "name": "keel_generate_sql",
-                "description": "Generate one read-only SQL query for a question, under the deployment policy. The local model proposes the SQL, and the deterministic validator checks it before the answer returns.",
-                "inputSchema": schema_or_object(SQL_REQUEST_SCHEMA),
-            },
-            {
-                "name": "keel_validate_sql",
-                "description": "Check one candidate SQL query with the deterministic validator only. No model runs.",
-                "inputSchema": schema_or_object(VALIDATE_REQUEST_SCHEMA),
-            },
-        ]
-    })
+fn tools_list(kind: PackKind) -> Value {
+    match kind {
+        PackKind::SqlWarehouse => json!({
+            "tools": [
+                {
+                    "name": "keel_generate_sql",
+                    "description": "Generate one read-only SQL query for a question, under the deployment policy. The local model proposes the SQL, and the deterministic validator checks it before the answer returns.",
+                    "inputSchema": schema_or_object(SQL_REQUEST_SCHEMA),
+                },
+                {
+                    "name": "keel_validate_sql",
+                    "description": "Check one candidate SQL query with the deterministic validator only. No model runs.",
+                    "inputSchema": schema_or_object(VALIDATE_REQUEST_SCHEMA),
+                },
+            ]
+        }),
+        PackKind::FinanceExtract => json!({
+            "tools": [
+                {
+                    "name": "keel_extract_finance",
+                    "description": "Extract structured fields from a single-period tabular financial document (invoice, balance_sheet, income_statement) under the deployment policy, gated by deterministic exact-decimal and accounting-identity validation.",
+                    "inputSchema": schema_or_object(FINANCE_EXTRACT_SCHEMA),
+                },
+                {
+                    "name": "keel_validate_finance",
+                    "description": "Deterministically validate a candidate finance extraction (spans, row/section binding, exact fixed-point identities) without running any model.",
+                    "inputSchema": schema_or_object(FINANCE_VALIDATE_SCHEMA),
+                },
+            ]
+        }),
+    }
 }
 
 fn schema_or_object(text: &str) -> Value {
@@ -213,23 +235,49 @@ fn call_tool<B: GeneratorBackend>(
         .cloned()
         .unwrap_or_else(|| json!({}));
 
-    let response = match name {
-        "keel_generate_sql" => {
+    let text = match (service.pack_kind(), name) {
+        (PackKind::SqlWarehouse, "keel_generate_sql") => {
             let request: KeelSqlRequestV1 = serde_json::from_value(arguments)
                 .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
-            service.generate_sql(&request).map_err(service_rpc_error)?
+            let response = service.generate_sql(&request).map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| RpcError {
+                code: INTERNAL_ERROR,
+                message: "backend_fault",
+            })?
         }
-        "keel_validate_sql" => {
+        (PackKind::SqlWarehouse, "keel_validate_sql") => {
             let request: KeelValidateRequestV1 = serde_json::from_value(arguments)
                 .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
-            service.validate_sql(&request).map_err(service_rpc_error)?
+            let response = service.validate_sql(&request).map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| RpcError {
+                code: INTERNAL_ERROR,
+                message: "backend_fault",
+            })?
+        }
+        (PackKind::FinanceExtract, "keel_extract_finance") => {
+            let request: KeelFinanceExtractRequestV1 = serde_json::from_value(arguments)
+                .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
+            let response = service
+                .extract_finance(&request)
+                .map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| RpcError {
+                code: INTERNAL_ERROR,
+                message: "backend_fault",
+            })?
+        }
+        (PackKind::FinanceExtract, "keel_validate_finance") => {
+            let request: KeelFinanceValidateRequestV1 = serde_json::from_value(arguments)
+                .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
+            let response = service
+                .validate_finance(&request)
+                .map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| RpcError {
+                code: INTERNAL_ERROR,
+                message: "backend_fault",
+            })?
         }
         _ => return Err(RpcError::invalid_params("unknown tool")),
     };
-    let text = serde_json::to_string(&response).map_err(|_| RpcError {
-        code: INTERNAL_ERROR,
-        message: "backend_fault",
-    })?;
     Ok(json!({
         "content": [{ "type": "text", "text": text }],
         "isError": false,

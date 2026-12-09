@@ -10,8 +10,10 @@ pub const MAX_COLUMNS_PER_TABLE: usize = 256;
 pub const MAX_SQL_BYTES: usize = 16 * 1024;
 /// The only wire `schema_version` accepted in Phase 0.
 pub const SCHEMA_VERSION: u32 = 1;
-/// The only `pack_id` served in Phase 0.
+/// The `sql-warehouse-v1` pack identifier.
 pub const PACK_ID: &str = "sql-warehouse-v1";
+/// The `finance-extract-v1` pack identifier.
+pub const FINANCE_PACK_ID: &str = "finance-extract-v1";
 /// Upper bound for `score_bp` (basis points).
 pub const MAX_SCORE_BP: u16 = 10_000;
 
