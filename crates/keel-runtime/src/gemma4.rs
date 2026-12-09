@@ -1707,7 +1707,7 @@ impl Gemma4Backend {
             cache,
         )?;
         weights
-            .confirm(release_dir, &release.weights_file)
+            .confirm(release_dir, release.weights_file())
             .map_err(|error| weights_error(&error))?;
         Ok(backend)
     }

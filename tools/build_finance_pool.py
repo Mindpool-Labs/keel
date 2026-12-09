@@ -444,9 +444,12 @@ def utf8_span(doc: str, anchor: str, quote: str) -> dict[str, int]:
 
 
 def field_pair(doc: str, value: str, anchor: str, quote: str) -> tuple[dict[str, Any], dict[str, Any]]:
-    span = utf8_span(doc, anchor, quote)
+    # Use the minimal unique anchor: if `quote` itself occurs once in `doc`,
+    # `anchor == quote` avoids repeating long context and cuts output tokens ~2.5x.
+    compact_anchor = quote if doc.count(quote) == 1 else anchor
+    span = utf8_span(doc, compact_anchor, quote)
     return (
-        {"value": value, "anchor": anchor, "quote": quote},
+        {"value": value, "anchor": compact_anchor, "quote": quote},
         {"value": value, "span": span},
     )
 
@@ -462,7 +465,7 @@ def build_invoice_item(
     y = 2025 + (idx % 2)
     m = 1 + (idx % 12)
     d = 1 + (idx % 26)
-    date_style = {"train": idx % 2, "calibration": 2, "sealed_test": 3}[split]
+    date_style = {"train": idx % 4, "calibration": 2, "sealed_test": 3}[split]
     inv_date_canon, inv_date_src = fmt_date_source(y, m, d, date_style)
     due_d = min(d + 2, 28)
     due_date_canon, due_date_src = fmt_date_source(y, m, due_d, date_style)
@@ -510,27 +513,39 @@ def build_invoice_item(
 
     # Disjoint structural framing per split so masked MinHash stays < 0.25.
     if split == "train":
-        template_id = f"inv_train_t{idx % 2}"
+        variant = idx % 4
+        template_id = f"inv_train_t{variant}"
+        train_specs = [
+            ("COMMERCIAL BILLING STATEMENT", "Vendor: ", "Customer: ", "Invoice ID: ", "Invoice Date: ", "Due Date: ", "Currency: ", " | ", "Subtotal: ", "Sales Tax: ", "Discount: ", "Total Due: "),
+            ("SUPPLIER INVOICE", "Supplier: ", "Client: ", "Ref No: ", "Date: ", "Payment Due: ", "Curr: ", " | ", "Subtotal: ", "Tax: ", "Discount: ", "Total: "),
+            ("TRADE BILLING NOTICE", "Seller - ", "Buyer - ", "Bill Number - ", "Billing Date - ", "Pay By - ", "ISO Currency - ", "\t", "Subtotal\t", "VAT\t", "Discount\t", "Amount Due\t"),
+            ("SERVICE FEE STATEMENT", "Bill From: ", "Bill To: ", "Statement ID: ", "Issued: ", "Due: ", "Currency Code: ", " | ", "Subtotal: ", "Sales Tax: ", "Discount: ", "Total Due: "),
+        ]
+        title, l_ven, l_cus, l_id, l_dt, l_due, l_cur, sep, l_sub, l_tax, l_disc, l_tot = train_specs[variant]
         lines = [
-            f"COMMERCIAL BILLING STATEMENT",
-            f"Vendor: {domain}",
-            f"Customer: {customer}",
-            f"Invoice ID: {inv_id}",
-            f"Invoice Date: {inv_date_src}",
-            f"Due Date: {due_date_src}",
-            f"Currency: {currency}",
-            "Item Description | Qty | Unit Rate | Extended",
+            title,
+            f"{l_ven}{domain}",
+            f"{l_cus}{customer}",
+            f"{l_id}{inv_id}",
+            f"{l_dt}{inv_date_src}",
+            f"{l_due}{due_date_src}",
+            f"{l_cur}{currency}",
+            f"Item Description{sep}Qty{sep}Unit Rate{sep}Extended",
         ]
         for desc, _, _, _, q_s, p_s, t_s in rows:
-            lines.append(f"{desc} | {q_s} | {p_s} | {t_s}")
-        lines.append(f"Subtotal: {sub_src}")
+            lines.append(f"{desc}{sep}{q_s}{sep}{p_s}{sep}{t_s}")
+        lines.append(f"{l_sub}{sub_src}")
         if include_tax:
-            lines.append(f"Sales Tax: {tax_src}")
+            lines.append(f"{l_tax}{tax_src}")
         if include_disc:
-            lines.append(f"Discount: {disc_src}")
-        lines.append(f"Total Due: {grand_src}")
+            lines.append(f"{l_disc}{disc_src}")
+        lines.append(f"{l_tot}{grand_src}")
+        a_ven, a_cus, a_id = f"{l_ven}{domain}", f"{l_cus}{customer}", f"{l_id}{inv_id}"
+        a_dt, a_due, a_cur = f"{l_dt}{inv_date_src}", f"{l_due}{due_date_src}", f"{l_cur}{currency}"
+        a_sub, a_tax, a_disc, a_tot = f"{l_sub}{sub_src}", f"{l_tax}{tax_src}", f"{l_disc}{disc_src}", f"{l_tot}{grand_src}"
     elif split == "calibration":
         template_id = "inv_cal_t0"
+        sep = " :: "
         lines = [
             f"SUPPLIER DISPATCH RECORD",
             f"Issued By => {domain}",
@@ -550,8 +565,12 @@ def build_invoice_item(
         if include_disc:
             lines.append(f"Discount = {disc_src}")
         lines.append(f"Amount Due = {grand_src}")
+        a_ven, a_cus, a_id = f"Issued By => {domain}", f"Billed To => {customer}", f"Document Ref => {inv_id}"
+        a_dt, a_due, a_cur = f"Issued On => {inv_date_src}", f"Settlement By => {due_date_src}", f"Unit Denomination => {currency}"
+        a_sub, a_tax, a_disc, a_tot = f"Subtotal = {sub_src}", f"VAT = {tax_src}", f"Discount = {disc_src}", f"Amount Due = {grand_src}"
     else:
         template_id = f"inv_test_t{idx % 2}"
+        sep = " ; "
         lines = [
             f"ACCOUNTS PAYABLE VOUCHER",
             f"Merchant [{domain}]",
@@ -571,35 +590,15 @@ def build_invoice_item(
         if include_disc:
             lines.append(f"Discount   {disc_src}")
         lines.append(f"Total   {grand_src}")
+        a_ven, a_cus, a_id = f"Merchant [{domain}]", f"Recipient [{customer}]", f"Voucher Number [{inv_id}]"
+        a_dt, a_due, a_cur = f"Posting Date [{inv_date_src}]", f"Maturity Date [{due_date_src}]", f"Settlement Code [{currency}]"
+        a_sub, a_tax, a_disc, a_tot = f"Subtotal   {sub_src}", f"Tax   {tax_src}", f"Discount   {disc_src}", f"Total   {grand_src}"
 
     doc = "\n".join(lines) + "\n"
 
     # Build unique anchors & oracle spans
     m_ext: dict[str, Any] = {"doc_type": "invoice"}
     o_ext: dict[str, Any] = {"doc_type": "invoice"}
-
-    hdr_anchors = {
-        "train": (
-            f"Vendor: {domain}", f"Customer: {customer}", f"Invoice ID: {inv_id}",
-            f"Invoice Date: {inv_date_src}", f"Due Date: {due_date_src}", f"Currency: {currency}",
-            f"Subtotal: {sub_src}", f"Sales Tax: {tax_src}", f"Discount: {disc_src}", f"Total Due: {grand_src}",
-            " | ",
-        ),
-        "calibration": (
-            f"Issued By => {domain}", f"Billed To => {customer}", f"Document Ref => {inv_id}",
-            f"Issued On => {inv_date_src}", f"Settlement By => {due_date_src}", f"Unit Denomination => {currency}",
-            f"Subtotal = {sub_src}", f"VAT = {tax_src}", f"Discount = {disc_src}", f"Amount Due = {grand_src}",
-            " :: ",
-        ),
-        "sealed_test": (
-            f"Merchant [{domain}]", f"Recipient [{customer}]", f"Voucher Number [{inv_id}]",
-            f"Posting Date [{inv_date_src}]", f"Maturity Date [{due_date_src}]", f"Settlement Code [{currency}]",
-            f"Subtotal   {sub_src}", f"Tax   {tax_src}", f"Discount   {disc_src}", f"Total   {grand_src}",
-            " ; ",
-        ),
-    }[split]
-
-    a_ven, a_cus, a_id, a_dt, a_due, a_cur, a_sub, a_tax, a_disc, a_tot, sep = hdr_anchors
     m_ext["vendor"], o_ext["vendor"] = field_pair(doc, domain, a_ven, domain)
     m_ext["invoice_id"], o_ext["invoice_id"] = field_pair(doc, inv_id, a_id, inv_id)
     m_ext["invoice_date"], o_ext["invoice_date"] = field_pair(doc, inv_date_canon, a_dt, inv_date_src)
@@ -662,7 +661,7 @@ def build_balance_sheet_item(
     y = 2025 + (idx % 2)
     m = 3 * ((idx % 4) + 1)
     d = 31 if m in (3, 12) else 30
-    date_style = {"train": idx % 2, "calibration": 2, "sealed_test": 3}[split]
+    date_style = {"train": idx % 4, "calibration": 2, "sealed_test": 3}[split]
     as_of_canon, as_of_src = fmt_date_source(y, m, d, date_style)
 
     if max_size:
@@ -696,25 +695,33 @@ def build_balance_sheet_item(
         return fmt_money_source(v, currency, use_sym, use_parens=True)
 
     if split == "train":
-        template_id = f"bs_train_t{idx % 2}"
-        lines = [
-            "STATEMENT OF FINANCIAL POSITION",
-            f"Entity: {domain}",
-            f"As of: {as_of_src}",
-            f"Reporting Currency: {currency}",
-            "Assets",
-            *[f"{lbl}   {fsrc(v)}" for lbl, v in asset_rows],
-            f"Total Assets   {fsrc(tot_a)}",
-            "Liabilities",
-            *[f"{lbl}   {fsrc(v)}" for lbl, v in liab_rows],
-            f"Total Liabilities   {fsrc(tot_l)}",
-            "Equity",
-            *[f"{lbl}   {fsrc(v)}" for lbl, v in eq_rows],
-            f"Total Equity   {fsrc(tot_e)}",
-            f"Total Liabilities and Equity   {fsrc(tot_a)}",
+        variant = idx % 4
+        template_id = f"bs_train_t{variant}"
+        bs_specs = [
+            ("STATEMENT OF FINANCIAL POSITION", "Entity: ", "As of: ", "Reporting Currency: ", "   ", True),
+            ("QUARTERLY BALANCE SHEET", "Company Name: ", "Statement Date: ", "Currency: ", "\t", False),
+            ("FINANCIAL POSITION REPORT", "Business Entity - ", "Period End - ", "Unit - ", "   ", True),
+            ("UNAUDITED BALANCE SHEET", "Reporting Firm: ", "As Of Date: ", "ISO Code: ", "\t", False),
         ]
-        sep = "   "
-        a_ent, a_dt, a_cur = f"Entity: {domain}", f"As of: {as_of_src}", f"Reporting Currency: {currency}"
+        title, l_ent, l_dt, l_cur, sep, include_derived = bs_specs[variant]
+        lines = [
+            title,
+            f"{l_ent}{domain}",
+            f"{l_dt}{as_of_src}",
+            f"{l_cur}{currency}",
+            "Assets",
+            *[f"{lbl}{sep}{fsrc(v)}" for lbl, v in asset_rows],
+            f"Total Assets{sep}{fsrc(tot_a)}",
+            "Liabilities",
+            *[f"{lbl}{sep}{fsrc(v)}" for lbl, v in liab_rows],
+            f"Total Liabilities{sep}{fsrc(tot_l)}",
+            "Equity",
+            *[f"{lbl}{sep}{fsrc(v)}" for lbl, v in eq_rows],
+            f"Total Equity{sep}{fsrc(tot_e)}",
+        ]
+        if include_derived:
+            lines.append(f"Total Liabilities and Equity{sep}{fsrc(tot_a)}")
+        a_ent, a_dt, a_cur = f"{l_ent}{domain}", f"{l_dt}{as_of_src}", f"{l_cur}{currency}"
     elif split == "calibration":
         template_id = "bs_cal_t0"
         lines = [
@@ -806,7 +813,7 @@ def build_income_statement_item(
     scale, _ = SUPPORTED_CURRENCIES[currency]
     use_sym = bool(SUPPORTED_CURRENCIES[currency][1])
     y = 2025 + (idx % 2)
-    date_style = {"train": idx % 2, "calibration": 2, "sealed_test": 3}[split]
+    date_style = {"train": idx % 4, "calibration": 2, "sealed_test": 3}[split]
     s_canon, s_src = fmt_date_source(y, 1, 1, date_style)
     e_canon, e_src = fmt_date_source(y, 12, 31, date_style)
 
@@ -841,16 +848,23 @@ def build_income_statement_item(
         return fmt_money_source(v, currency, use_sym, use_parens=True)
 
     if split == "train":
-        template_id = f"inc_train_t{idx % 2}"
-        sep = "   "
-        lines = [
-            "STATEMENT OF OPERATIONS",
-            f"Entity: {domain}",
-            f"Period Start: {s_src}",
-            f"Period End: {e_src}",
-            f"Currency: {currency}",
+        variant = idx % 4
+        template_id = f"inc_train_t{variant}"
+        inc_specs = [
+            ("STATEMENT OF OPERATIONS", "Entity: ", "Period Start: ", "Period End: ", "Currency: ", "   "),
+            ("INCOME STATEMENT", "Company Name: ", "Start Date: ", "End Date: ", "Reporting Currency: ", "\t"),
+            ("OPERATING RESULTS", "Business Entity - ", "From - ", "To - ", "Unit - ", "   "),
+            ("FINANCIAL EARNINGS REPORT", "Reporting Firm: ", "Period Begin: ", "Period Close: ", "ISO Code: ", "\t"),
         ]
-        a_ent, a_s, a_e, a_cur = f"Entity: {domain}", f"Period Start: {s_src}", f"Period End: {e_src}", f"Currency: {currency}"
+        title, l_ent, l_s, l_e, l_cur, sep = inc_specs[variant]
+        lines = [
+            title,
+            f"{l_ent}{domain}",
+            f"{l_s}{s_src}",
+            f"{l_e}{e_src}",
+            f"{l_cur}{currency}",
+        ]
+        a_ent, a_s, a_e, a_cur = f"{l_ent}{domain}", f"{l_s}{s_src}", f"{l_e}{e_src}", f"{l_cur}{currency}"
     elif split == "calibration":
         template_id = "inc_cal_t0"
         sep = " | "

@@ -39,6 +39,8 @@ import tomllib
 RELEASE_FORMAT_VERSION = 1
 LICENSE = "Apache-2.0"
 PACK_ID = "sql-warehouse-v1"
+FINANCE_PACK_ID = "finance-extract-v1"
+SUPPORTED_PACK_IDS = (PACK_ID, FINANCE_PACK_ID)
 F32_FILE = "model-f32.gguf"
 WEIGHTS_FILE = "model.gguf"
 MAX_CONFIG_BYTES = 1 << 20
@@ -912,24 +914,45 @@ def repo_versions(repo_root):
 def write_release(quant, quant_dir, base_model, base_revision, pack_bytes, config_bytes,
                   tokenizer_bytes, versions, pack_id):
     weights_path = os.path.join(quant_dir, WEIGHTS_FILE)
-    release = {
-        "schema_version": RELEASE_FORMAT_VERSION,
-        "pack_id": pack_id,
-        "quantization": quant,
-        "base_model": base_model,
-        "base_model_revision": base_revision,
-        "license": LICENSE,
-        "keel_grammar_version": versions[0],
-        "sqlparser_version": versions[1],
-        "weights_file": WEIGHTS_FILE,
-        "weights_sha256": sha256_file(weights_path),
-        "pack_file": "pack.json",
-        "pack_sha256": sha256_bytes(pack_bytes),
-        "config_file": "config.json",
-        "config_sha256": sha256_bytes(config_bytes),
-        "tokenizer_file": "tokenizer.json",
-        "tokenizer_sha256": sha256_bytes(tokenizer_bytes),
-    }
+    if pack_id == FINANCE_PACK_ID:
+        release = {
+            "schema_version": RELEASE_FORMAT_VERSION,
+            "pack_id": pack_id,
+            "pack_kind": "finance_extract",
+            "keel_finance_version": versions[0],
+            "base_model": base_model,
+            "base_model_revision": base_revision,
+            "license": LICENSE,
+            "quantization": quant,
+            "weights_file": WEIGHTS_FILE,
+            "weights_sha256": sha256_file(weights_path),
+            "weights_bytes": os.path.getsize(weights_path),
+            "pack_file": "pack.json",
+            "pack_sha256": sha256_bytes(pack_bytes),
+            "config_file": "config.json",
+            "config_sha256": sha256_bytes(config_bytes),
+            "tokenizer_file": "tokenizer.json",
+            "tokenizer_sha256": sha256_bytes(tokenizer_bytes),
+        }
+    else:
+        release = {
+            "schema_version": RELEASE_FORMAT_VERSION,
+            "pack_id": pack_id,
+            "quantization": quant,
+            "base_model": base_model,
+            "base_model_revision": base_revision,
+            "license": LICENSE,
+            "keel_grammar_version": versions[0],
+            "sqlparser_version": versions[1],
+            "weights_file": WEIGHTS_FILE,
+            "weights_sha256": sha256_file(weights_path),
+            "pack_file": "pack.json",
+            "pack_sha256": sha256_bytes(pack_bytes),
+            "config_file": "config.json",
+            "config_sha256": sha256_bytes(config_bytes),
+            "tokenizer_file": "tokenizer.json",
+            "tokenizer_sha256": sha256_bytes(tokenizer_bytes),
+        }
     with open(os.path.join(quant_dir, "release.json"), "xb") as handle:
         handle.write(canonical_json(release))
     return release
@@ -948,8 +971,9 @@ def build(args):
     tokenizer_bytes = read_bytes(os.path.join(args.base_model_dir, "tokenizer.json"),
                                  MAX_TOKENIZER_BYTES, "tokenizer.json")
     pack, pack_bytes = read_json_file(args.pack, MAX_PACK_BYTES, "pack.json")
-    require(pack.get("pack_id") == PACK_ID and pack.get("schema_version") == 1,
-            "pack.json is not the sql-warehouse-v1 pack")
+    pack_id = pack.get("pack_id")
+    require(pack_id in SUPPORTED_PACK_IDS and pack.get("schema_version") == 1,
+            "pack.json is not a supported keel pack")
     if args.keel_grammar_version and args.sqlparser_version:
         versions = (args.keel_grammar_version, args.sqlparser_version)
     else:
@@ -993,7 +1017,7 @@ def build(args):
                 handle.write(tokenizer_bytes)
             releases[quant] = write_release(quant, directory, args.base_model,
                                             args.base_model_revision, pack_bytes, config_bytes,
-                                            tokenizer_bytes, versions, PACK_ID)
+                                            tokenizer_bytes, versions, pack_id)
     except BaseException:
         for path in reversed(created):
             if os.path.isdir(path) and not os.path.islink(path):

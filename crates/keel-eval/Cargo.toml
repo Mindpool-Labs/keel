@@ -11,6 +11,11 @@ publish = false
 name = "keel-eval"
 path = "src/bin/keel-eval.rs"
 
+[[bin]]
+name = "keel-track-s-finance"
+path = "src/bin/keel-track-s-finance.rs"
+required-features = ["checkpoint"]
+
 [features]
 default = []
 checkpoint = ["dep:keel-runtime", "keel-runtime/checkpoint"]
