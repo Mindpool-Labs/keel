@@ -40,7 +40,8 @@ RELEASE_FORMAT_VERSION = 1
 LICENSE = "Apache-2.0"
 PACK_ID = "sql-warehouse-v1"
 FINANCE_PACK_ID = "finance-extract-v1"
-SUPPORTED_PACK_IDS = (PACK_ID, FINANCE_PACK_ID)
+GOV_OSCAL_PACK_ID = "gov-oscal-v1"
+SUPPORTED_PACK_IDS = (PACK_ID, FINANCE_PACK_ID, GOV_OSCAL_PACK_ID)
 F32_FILE = "model-f32.gguf"
 WEIGHTS_FILE = "model.gguf"
 MAX_CONFIG_BYTES = 1 << 20
@@ -911,6 +912,22 @@ def repo_versions(repo_root):
     return version, match.group(1)
 
 
+def oscal_repo_versions(repo_root):
+    """The keel-oscal crate version and pinned CATALOG_SHA256."""
+    manifest_path = os.path.join(repo_root, "crates", "keel-oscal", "Cargo.toml")
+    require(os.path.isfile(manifest_path), "crates/keel-oscal/Cargo.toml is missing")
+    with open(manifest_path, "rb") as handle:
+        crate = tomllib.load(handle)
+    version = crate.get("package", {}).get("version")
+    require(isinstance(version, str) and version, "keel-oscal version is missing")
+    catalog_source = os.path.join(repo_root, "crates", "keel-oscal", "src", "catalog_data.rs")
+    with open(catalog_source, encoding="utf-8") as handle:
+        source = handle.read()
+    match = re.search(r'pub const CATALOG_SHA256: &str = "([0-9a-f]{64})";', source)
+    require(match is not None, "CATALOG_SHA256 is missing from keel-oscal")
+    return version, match.group(1)
+
+
 def write_release(quant, quant_dir, base_model, base_revision, pack_bytes, config_bytes,
                   tokenizer_bytes, versions, pack_id):
     weights_path = os.path.join(quant_dir, WEIGHTS_FILE)
@@ -920,6 +937,28 @@ def write_release(quant, quant_dir, base_model, base_revision, pack_bytes, confi
             "pack_id": pack_id,
             "pack_kind": "finance_extract",
             "keel_finance_version": versions[0],
+            "base_model": base_model,
+            "base_model_revision": base_revision,
+            "license": LICENSE,
+            "quantization": quant,
+            "weights_file": WEIGHTS_FILE,
+            "weights_sha256": sha256_file(weights_path),
+            "weights_bytes": os.path.getsize(weights_path),
+            "pack_file": "pack.json",
+            "pack_sha256": sha256_bytes(pack_bytes),
+            "config_file": "config.json",
+            "config_sha256": sha256_bytes(config_bytes),
+            "tokenizer_file": "tokenizer.json",
+            "tokenizer_sha256": sha256_bytes(tokenizer_bytes),
+        }
+    elif pack_id == GOV_OSCAL_PACK_ID:
+        release = {
+            "schema_version": RELEASE_FORMAT_VERSION,
+            "pack_id": pack_id,
+            "pack_kind": "gov_oscal",
+            "keel_oscal_version": versions[0],
+            "oscal_version": "1.1.2",
+            "catalog_sha256": versions[1],
             "base_model": base_model,
             "base_model_revision": base_revision,
             "license": LICENSE,
@@ -974,7 +1013,9 @@ def build(args):
     pack_id = pack.get("pack_id")
     require(pack_id in SUPPORTED_PACK_IDS and pack.get("schema_version") == 1,
             "pack.json is not a supported keel pack")
-    if args.keel_grammar_version and args.sqlparser_version:
+    if pack_id == GOV_OSCAL_PACK_ID:
+        versions = oscal_repo_versions(repo_root)
+    elif args.keel_grammar_version and args.sqlparser_version:
         versions = (args.keel_grammar_version, args.sqlparser_version)
     else:
         versions = repo_versions(repo_root)

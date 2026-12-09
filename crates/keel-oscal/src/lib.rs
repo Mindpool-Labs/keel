@@ -16,8 +16,39 @@
 )]
 
 pub mod catalog_data;
+pub mod date;
+pub mod doc_parse;
+pub mod enums;
+pub mod json_shape;
+pub mod oscal_fragment;
+pub mod span_resolve;
+pub mod validate;
 
 use sha2::{Digest, Sha256};
+
+pub use date::{
+    parse_canonical_date, parse_source_date, parse_utc_timestamp, GregorianDate, UtcTimestamp,
+};
+pub use doc_parse::{
+    check_document_characters, is_forbidden_char, is_safe_artifact_ref, is_valid_record_id,
+    normalize_objective_id, normalize_statement_id, parse_oscal_document, parse_source_control_id,
+    split_document_lines, DocLine, ParseLimits, ParsedOscalDocument, MAX_CELL_BYTES,
+};
+pub use enums::{normalize_enum_cell, ClosedOscalEnum};
+pub use oscal_fragment::{
+    keel_uuid_v5, sha1, synthesize_oscal_fragment, uuid_v5_bytes, verify_oscal_fragment,
+    KEEL_OSCAL_PROP_NS, KEEL_OSCAL_UUIDV5_NAMESPACE, KEEL_OSCAL_UUIDV5_NAMESPACE_STR,
+};
+pub use span_resolve::{
+    parse_model_output, resolve_model_extraction, resolve_unique_span, ModelAssessmentFinding,
+    ModelAssessmentObservation, ModelGroundedField, ModelOscalExtraction, ModelOscalOutput,
+    ModelPoamItem, ModelPoamMilestone, ModelSspControlImplementation, ModelSspEvidenceRef,
+    ModelSspStatement, MAX_FIELDS_PER_REQUEST,
+};
+pub use validate::{
+    parse_oscal_validate_request, validate_oscal_extraction, validate_oscal_policy,
+    validate_oscal_request, OscalPolicyError, MAX_DOCUMENT_BYTES, MAX_ITEMS_PER_SECTION,
+};
 
 /// Crate version pinned by `OscalReleaseManifestV1`.
 pub const KEEL_OSCAL_VERSION: &str = env!("CARGO_PKG_VERSION");

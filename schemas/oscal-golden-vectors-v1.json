@@ -1,0 +1,1093 @@
+{
+  "schema_version": 1,
+  "pack_id": "gov-oscal-v1",
+  "oscal_version": "1.1.2",
+  "positive_vectors": [
+    {
+      "id": "ssp_layout_a_active",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System Name: Sovereign Grants Portal\nControl ID: AC-2\nImplementation Status: Fully Implemented\nControl Origination: Service Provider System Specific\nResponsible Role: Identity Operations Lead\nLast Reviewed Date: 2026-03-04\n\nStatements:\n| Statement ID | Description |\n| --- | --- |\n| ac-2_smt.a | Defines authorized system account categories for enclave personnel. |\n| b | Assigns dedicated account managers for privileged access approvals. |\n\nEvidence:\n| Title | Artifact Ref |\n| --- | --- |\n| Access Review Ledger | evidence/ac-2/review_2026q1.pdf |\n| IAM Provisioning SOP | evidence/ac-2/iam_sop_v3.pdf |\n",
+      "expected_status": "extract",
+      "expected_extraction": {
+        "doc_type": "ssp_control_implementation",
+        "system_name": {
+          "value": "Sovereign Grants Portal",
+          "span": {
+            "start": 13,
+            "end": 36
+          }
+        },
+        "control_id": {
+          "value": "ac-2",
+          "span": {
+            "start": 49,
+            "end": 53
+          }
+        },
+        "implementation_status": {
+          "value": "implemented",
+          "span": {
+            "start": 77,
+            "end": 94
+          }
+        },
+        "control_origination": {
+          "value": "sp-system",
+          "span": {
+            "start": 116,
+            "end": 148
+          }
+        },
+        "responsible_role": {
+          "value": "Identity Operations Lead",
+          "span": {
+            "start": 167,
+            "end": 191
+          }
+        },
+        "last_reviewed_date": {
+          "value": "2026-03-04",
+          "span": {
+            "start": 212,
+            "end": 222
+          }
+        },
+        "statements": [
+          {
+            "statement_id": {
+              "value": "ac-2_smt.a",
+              "span": {
+                "start": 283,
+                "end": 293
+              }
+            },
+            "description": {
+              "value": "Defines authorized system account categories for enclave personnel.",
+              "span": {
+                "start": 296,
+                "end": 363
+              }
+            }
+          },
+          {
+            "statement_id": {
+              "value": "ac-2_smt.b",
+              "span": {
+                "start": 368,
+                "end": 369
+              }
+            },
+            "description": {
+              "value": "Assigns dedicated account managers for privileged access approvals.",
+              "span": {
+                "start": 372,
+                "end": 439
+              }
+            }
+          }
+        ],
+        "evidence_refs": [
+          {
+            "title": {
+              "value": "Access Review Ledger",
+              "span": {
+                "start": 494,
+                "end": 514
+              }
+            },
+            "artifact_ref": {
+              "value": "evidence/ac-2/review_2026q1.pdf",
+              "span": {
+                "start": 517,
+                "end": 548
+              }
+            }
+          },
+          {
+            "title": {
+              "value": "IAM Provisioning SOP",
+              "span": {
+                "start": 553,
+                "end": 573
+              }
+            },
+            "artifact_ref": {
+              "value": "evidence/ac-2/iam_sop_v3.pdf",
+              "span": {
+                "start": 576,
+                "end": 604
+              }
+            }
+          }
+        ]
+      },
+      "expected_oscal_fragment": {
+        "implemented-requirement": {
+          "uuid": "985c83fe-ed29-5746-b07e-ef54b1ba3a42",
+          "control-id": "ac-2",
+          "props": [
+            {
+              "name": "implementation-status",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "implemented"
+            },
+            {
+              "name": "control-origination",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "sp-system"
+            },
+            {
+              "name": "system-name",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Sovereign Grants Portal"
+            },
+            {
+              "name": "responsible-role",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Identity Operations Lead"
+            },
+            {
+              "name": "last-reviewed-date",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "2026-03-04"
+            },
+            {
+              "name": "evidence-ref",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "class": "evidence-0",
+              "value": "evidence/ac-2/review_2026q1.pdf",
+              "remarks": "Access Review Ledger"
+            },
+            {
+              "name": "evidence-ref",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "class": "evidence-1",
+              "value": "evidence/ac-2/iam_sop_v3.pdf",
+              "remarks": "IAM Provisioning SOP"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-2_smt.a",
+              "uuid": "2c9f5e22-d59e-54aa-8797-16f6d2c78d51",
+              "remarks": "Defines authorized system account categories for enclave personnel."
+            },
+            {
+              "statement-id": "ac-2_smt.b",
+              "uuid": "7c144e9d-7b32-50d4-afa7-634994957bb1",
+              "remarks": "Assigns dedicated account managers for privileged access approvals."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ssp_layout_b_enhancement_english_date",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System: Meridian Telemetry Hub\nControl: AC-2(1)\nStatus: Partially Implemented\nOrigination: Customer-Configured\nOwner: Platform Engineering Lead\nReviewed Date: March 4, 2026\n\n[Statements]\n- smt | Automated IAM workflows provision and disable enclave accounts.\n\n[Evidence]\n- Directory Sync Export | ssp/ac_2_1/sync_20260304.json\n",
+      "expected_status": "extract",
+      "expected_extraction": {
+        "doc_type": "ssp_control_implementation",
+        "system_name": {
+          "value": "Meridian Telemetry Hub",
+          "span": {
+            "start": 8,
+            "end": 30
+          }
+        },
+        "control_id": {
+          "value": "ac-2.1",
+          "span": {
+            "start": 40,
+            "end": 47
+          }
+        },
+        "implementation_status": {
+          "value": "partially-implemented",
+          "span": {
+            "start": 56,
+            "end": 77
+          }
+        },
+        "control_origination": {
+          "value": "customer-configured",
+          "span": {
+            "start": 91,
+            "end": 110
+          }
+        },
+        "responsible_role": {
+          "value": "Platform Engineering Lead",
+          "span": {
+            "start": 118,
+            "end": 143
+          }
+        },
+        "last_reviewed_date": {
+          "value": "2026-03-04",
+          "span": {
+            "start": 159,
+            "end": 172
+          }
+        },
+        "statements": [
+          {
+            "statement_id": {
+              "value": "ac-2.1_smt",
+              "span": {
+                "start": 189,
+                "end": 192
+              }
+            },
+            "description": {
+              "value": "Automated IAM workflows provision and disable enclave accounts.",
+              "span": {
+                "start": 195,
+                "end": 258
+              }
+            }
+          }
+        ],
+        "evidence_refs": [
+          {
+            "title": {
+              "value": "Directory Sync Export",
+              "span": {
+                "start": 273,
+                "end": 294
+              }
+            },
+            "artifact_ref": {
+              "value": "ssp/ac_2_1/sync_20260304.json",
+              "span": {
+                "start": 297,
+                "end": 326
+              }
+            }
+          }
+        ]
+      },
+      "expected_oscal_fragment": {
+        "implemented-requirement": {
+          "uuid": "8b78d231-c938-5626-9af1-2e0fa08b8ad9",
+          "control-id": "ac-2.1",
+          "props": [
+            {
+              "name": "implementation-status",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "partially-implemented"
+            },
+            {
+              "name": "control-origination",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "customer-configured"
+            },
+            {
+              "name": "system-name",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Meridian Telemetry Hub"
+            },
+            {
+              "name": "responsible-role",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Platform Engineering Lead"
+            },
+            {
+              "name": "last-reviewed-date",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "2026-03-04"
+            },
+            {
+              "name": "evidence-ref",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "class": "evidence-0",
+              "value": "ssp/ac_2_1/sync_20260304.json",
+              "remarks": "Directory Sync Export"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-2.1_smt",
+              "uuid": "a9dbda0e-36c3-5394-b631-683bb049aa19",
+              "remarks": "Automated IAM workflows provision and disable enclave accounts."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "poam_open_linked_risk",
+      "doc_type": "poam_item",
+      "document_text": "System Name: Sovereign Grants Portal\nPOA&M ID: POAM-2026-0042\nControl ID: SI-2(2)\nWeakness Title: Automated flaw remediation scan cadence lags 48-hour SLA\nRisk Level: High Risk\nPOA&M Status: In Progress\nDetected Date: 2026-01-15\nScheduled Completion Date: June 30, 2026\nRemediation Owner: Platform Engineering Lead\n\nMilestones:\n| Description | Target Date |\n| Deploy agent policy update | Mar 15, 2026 |\n| Verify 24-hour scan convergence | 2026-05-30 |\n",
+      "expected_status": "extract",
+      "expected_extraction": {
+        "doc_type": "poam_item",
+        "system_name": {
+          "value": "Sovereign Grants Portal",
+          "span": {
+            "start": 13,
+            "end": 36
+          }
+        },
+        "poam_id": {
+          "value": "POAM-2026-0042",
+          "span": {
+            "start": 47,
+            "end": 61
+          }
+        },
+        "control_id": {
+          "value": "si-2.2",
+          "span": {
+            "start": 74,
+            "end": 81
+          }
+        },
+        "weakness_title": {
+          "value": "Automated flaw remediation scan cadence lags 48-hour SLA",
+          "span": {
+            "start": 98,
+            "end": 154
+          }
+        },
+        "risk_level": {
+          "value": "high",
+          "span": {
+            "start": 167,
+            "end": 176
+          }
+        },
+        "poam_status": {
+          "value": "remediating",
+          "span": {
+            "start": 191,
+            "end": 202
+          }
+        },
+        "detected_date": {
+          "value": "2026-01-15",
+          "span": {
+            "start": 218,
+            "end": 228
+          }
+        },
+        "scheduled_completion_date": {
+          "value": "2026-06-30",
+          "span": {
+            "start": 256,
+            "end": 269
+          }
+        },
+        "remediation_owner": {
+          "value": "Platform Engineering Lead",
+          "span": {
+            "start": 289,
+            "end": 314
+          }
+        },
+        "milestones": [
+          {
+            "description": {
+              "value": "Deploy agent policy update",
+              "span": {
+                "start": 360,
+                "end": 386
+              }
+            },
+            "target_date": {
+              "value": "2026-03-15",
+              "span": {
+                "start": 389,
+                "end": 401
+              }
+            }
+          },
+          {
+            "description": {
+              "value": "Verify 24-hour scan convergence",
+              "span": {
+                "start": 406,
+                "end": 437
+              }
+            },
+            "target_date": {
+              "value": "2026-05-30",
+              "span": {
+                "start": 440,
+                "end": 450
+              }
+            }
+          }
+        ]
+      },
+      "expected_oscal_fragment": {
+        "poam-item": {
+          "uuid": "9af43026-fb5d-5e90-b945-1931bbf1b7fa",
+          "title": "Automated flaw remediation scan cadence lags 48-hour SLA",
+          "description": "Automated flaw remediation scan cadence lags 48-hour SLA",
+          "props": [
+            {
+              "name": "poam-id",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "POAM-2026-0042"
+            },
+            {
+              "name": "control-id",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "si-2.2"
+            },
+            {
+              "name": "system-name",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Sovereign Grants Portal"
+            },
+            {
+              "name": "remediation-owner",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Platform Engineering Lead"
+            },
+            {
+              "name": "detected-date",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "2026-01-15"
+            },
+            {
+              "name": "scheduled-completion-date",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "2026-06-30"
+            },
+            {
+              "name": "milestone",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "class": "milestone-0",
+              "value": "2026-03-15",
+              "remarks": "Deploy agent policy update"
+            },
+            {
+              "name": "milestone",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "class": "milestone-1",
+              "value": "2026-05-30",
+              "remarks": "Verify 24-hour scan convergence"
+            }
+          ],
+          "related-risks": [
+            {
+              "risk-uuid": "0c182786-7124-5276-baba-a3a910e107f0"
+            }
+          ]
+        },
+        "risk": {
+          "uuid": "0c182786-7124-5276-baba-a3a910e107f0",
+          "title": "Automated flaw remediation scan cadence lags 48-hour SLA",
+          "description": "Automated flaw remediation scan cadence lags 48-hour SLA",
+          "statement": "Control si-2.2: Automated flaw remediation scan cadence lags 48-hour SLA",
+          "status": "remediating",
+          "props": [
+            {
+              "name": "risk-level",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "high"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "poam_closed_milestones_no_remediations",
+      "doc_type": "poam_item",
+      "document_text": "System: Meridian Telemetry Hub\nPOAM ID: POAM-2026-0099\nControl: CM-6\nWeakness: Legacy SSH cipher enabled on staging bastion\nSeverity: Moderate\nStatus: Remediated\nDiscovery Date: Jan 10, 2026\nScheduled Completion: 2026-04-30\nCompletion Date: 4 March 2026\nOwner: Boundary Engineering Chief\n\n## Milestones\n- Apply FIPS-approved sshd_config template | 2026-02-01\n- Validate cipher suite via automated scan | Feb 25, 2026\n",
+      "expected_status": "extract",
+      "expected_extraction": {
+        "doc_type": "poam_item",
+        "system_name": {
+          "value": "Meridian Telemetry Hub",
+          "span": {
+            "start": 8,
+            "end": 30
+          }
+        },
+        "poam_id": {
+          "value": "POAM-2026-0099",
+          "span": {
+            "start": 40,
+            "end": 54
+          }
+        },
+        "control_id": {
+          "value": "cm-6",
+          "span": {
+            "start": 64,
+            "end": 68
+          }
+        },
+        "weakness_title": {
+          "value": "Legacy SSH cipher enabled on staging bastion",
+          "span": {
+            "start": 79,
+            "end": 123
+          }
+        },
+        "risk_level": {
+          "value": "moderate",
+          "span": {
+            "start": 134,
+            "end": 142
+          }
+        },
+        "poam_status": {
+          "value": "closed",
+          "span": {
+            "start": 151,
+            "end": 161
+          }
+        },
+        "detected_date": {
+          "value": "2026-01-10",
+          "span": {
+            "start": 178,
+            "end": 190
+          }
+        },
+        "scheduled_completion_date": {
+          "value": "2026-04-30",
+          "span": {
+            "start": 213,
+            "end": 223
+          }
+        },
+        "remediation_owner": {
+          "value": "Boundary Engineering Chief",
+          "span": {
+            "start": 261,
+            "end": 287
+          }
+        },
+        "actual_completion_date": {
+          "value": "2026-03-04",
+          "span": {
+            "start": 241,
+            "end": 253
+          }
+        },
+        "milestones": [
+          {
+            "description": {
+              "value": "Apply FIPS-approved sshd_config template",
+              "span": {
+                "start": 305,
+                "end": 345
+              }
+            },
+            "target_date": {
+              "value": "2026-02-01",
+              "span": {
+                "start": 348,
+                "end": 358
+              }
+            }
+          },
+          {
+            "description": {
+              "value": "Validate cipher suite via automated scan",
+              "span": {
+                "start": 361,
+                "end": 401
+              }
+            },
+            "target_date": {
+              "value": "2026-02-25",
+              "span": {
+                "start": 404,
+                "end": 416
+              }
+            }
+          }
+        ]
+      },
+      "expected_oscal_fragment": {
+        "poam-item": {
+          "uuid": "ef4021ba-c878-5f10-a2ed-c8d0f34786c6",
+          "title": "Legacy SSH cipher enabled on staging bastion",
+          "description": "Legacy SSH cipher enabled on staging bastion",
+          "props": [
+            {
+              "name": "poam-id",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "POAM-2026-0099"
+            },
+            {
+              "name": "control-id",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "cm-6"
+            },
+            {
+              "name": "system-name",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Meridian Telemetry Hub"
+            },
+            {
+              "name": "remediation-owner",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Boundary Engineering Chief"
+            },
+            {
+              "name": "detected-date",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "2026-01-10"
+            },
+            {
+              "name": "scheduled-completion-date",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "2026-04-30"
+            },
+            {
+              "name": "actual-completion-date",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "2026-03-04"
+            },
+            {
+              "name": "milestone",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "class": "milestone-0",
+              "value": "2026-02-01",
+              "remarks": "Apply FIPS-approved sshd_config template"
+            },
+            {
+              "name": "milestone",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "class": "milestone-1",
+              "value": "2026-02-25",
+              "remarks": "Validate cipher suite via automated scan"
+            }
+          ],
+          "related-risks": [
+            {
+              "risk-uuid": "e9f954e2-8bb8-5c77-ba25-2e7325335ef9"
+            }
+          ]
+        },
+        "risk": {
+          "uuid": "e9f954e2-8bb8-5c77-ba25-2e7325335ef9",
+          "title": "Legacy SSH cipher enabled on staging bastion",
+          "description": "Legacy SSH cipher enabled on staging bastion",
+          "statement": "Control cm-6: Legacy SSH cipher enabled on staging bastion",
+          "status": "closed",
+          "props": [
+            {
+              "name": "risk-level",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "moderate"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "assessment_finding_two_timestamps_other_than_satisfied",
+      "doc_type": "assessment_finding",
+      "document_text": "System Name: Sovereign Grants Portal\nFinding ID: FND-2026-0108\nControl ID: AU-2\nObjective ID: au-2_obj.a\nFinding Status: Other Than Satisfied\nAssessment Method: Automated Test\nAssessor Role: Independent Security Evaluator\n\n## Observations\n| Observation ID | Collected At | Description | Evidence Ref |\n| --- | --- | --- | --- |\n| OBS-0108-1 | 2026-03-01T14:22:10Z | Missing privilege-escalation event type in audit policy. | sar/fnd_0108/obs1.json |\n| OBS-0108-2 | 2026-03-02T09:05:44Z | Secondary collector confirmed gap across worker subnet. | sar/fnd_0108/obs2.json |\n",
+      "expected_status": "extract",
+      "expected_extraction": {
+        "doc_type": "assessment_finding",
+        "system_name": {
+          "value": "Sovereign Grants Portal",
+          "span": {
+            "start": 13,
+            "end": 36
+          }
+        },
+        "finding_id": {
+          "value": "FND-2026-0108",
+          "span": {
+            "start": 49,
+            "end": 62
+          }
+        },
+        "control_id": {
+          "value": "au-2",
+          "span": {
+            "start": 75,
+            "end": 79
+          }
+        },
+        "objective_id": {
+          "value": "au-2_obj.a",
+          "span": {
+            "start": 94,
+            "end": 104
+          }
+        },
+        "finding_status": {
+          "value": "not-satisfied",
+          "span": {
+            "start": 121,
+            "end": 141
+          }
+        },
+        "assessment_method": {
+          "value": "TEST",
+          "span": {
+            "start": 161,
+            "end": 175
+          }
+        },
+        "assessor_role": {
+          "value": "Independent Security Evaluator",
+          "span": {
+            "start": 191,
+            "end": 221
+          }
+        },
+        "observations": [
+          {
+            "observation_id": {
+              "value": "OBS-0108-1",
+              "span": {
+                "start": 330,
+                "end": 340
+              }
+            },
+            "collected_at": {
+              "value": "2026-03-01T14:22:10Z",
+              "span": {
+                "start": 343,
+                "end": 363
+              }
+            },
+            "description": {
+              "value": "Missing privilege-escalation event type in audit policy.",
+              "span": {
+                "start": 366,
+                "end": 422
+              }
+            },
+            "evidence_ref": {
+              "value": "sar/fnd_0108/obs1.json",
+              "span": {
+                "start": 425,
+                "end": 447
+              }
+            }
+          },
+          {
+            "observation_id": {
+              "value": "OBS-0108-2",
+              "span": {
+                "start": 452,
+                "end": 462
+              }
+            },
+            "collected_at": {
+              "value": "2026-03-02T09:05:44Z",
+              "span": {
+                "start": 465,
+                "end": 485
+              }
+            },
+            "description": {
+              "value": "Secondary collector confirmed gap across worker subnet.",
+              "span": {
+                "start": 488,
+                "end": 543
+              }
+            },
+            "evidence_ref": {
+              "value": "sar/fnd_0108/obs2.json",
+              "span": {
+                "start": 546,
+                "end": 568
+              }
+            }
+          }
+        ]
+      },
+      "expected_oscal_fragment": {
+        "finding": {
+          "uuid": "bc97a707-cd6d-5f11-86de-3fbf9ae7098d",
+          "title": "Assessment finding FND-2026-0108 (au-2_obj.a)",
+          "description": "Assessed au-2_obj.a as not-satisfied",
+          "props": [
+            {
+              "name": "finding-id",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "FND-2026-0108"
+            },
+            {
+              "name": "control-id",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "au-2"
+            },
+            {
+              "name": "system-name",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Sovereign Grants Portal"
+            },
+            {
+              "name": "assessor-role",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Independent Security Evaluator"
+            }
+          ],
+          "target": {
+            "type": "objective-id",
+            "target-id": "au-2_obj.a",
+            "status": {
+              "state": "not-satisfied"
+            }
+          },
+          "related-observations": [
+            {
+              "observation-uuid": "e0c7886f-d1a0-5763-9e41-da20ead2031b"
+            },
+            {
+              "observation-uuid": "81720342-0c21-51ff-83bb-f0e63b167f2d"
+            }
+          ]
+        },
+        "observations": [
+          {
+            "uuid": "e0c7886f-d1a0-5763-9e41-da20ead2031b",
+            "description": "Missing privilege-escalation event type in audit policy.",
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-03-01T14:22:10Z",
+            "props": [
+              {
+                "name": "observation-id",
+                "ns": "https://keel.mindpool.io/ns/oscal-v1",
+                "value": "OBS-0108-1"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "sar/fnd_0108/obs1.json"
+              }
+            ]
+          },
+          {
+            "uuid": "81720342-0c21-51ff-83bb-f0e63b167f2d",
+            "description": "Secondary collector confirmed gap across worker subnet.",
+            "methods": [
+              "TEST"
+            ],
+            "collected": "2026-03-02T09:05:44Z",
+            "props": [
+              {
+                "name": "observation-id",
+                "ns": "https://keel.mindpool.io/ns/oscal-v1",
+                "value": "OBS-0108-2"
+              }
+            ],
+            "relevant-evidence": [
+              {
+                "description": "sar/fnd_0108/obs2.json"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cell_256_bytes_accept",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System Name: Boundary Vault\nControl ID: AC-2\nImplementation Status: Implemented\nControl Origination: Inherited\nResponsible Role: Security Steward\nLast Reviewed Date: 2026-03-04\n\nStatements:\n- ac-2_smt.a | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n\nEvidence:\n- Baseline | ev/ac2_256.pdf\n",
+      "expected_status": "extract",
+      "expected_extraction": {
+        "doc_type": "ssp_control_implementation",
+        "system_name": {
+          "value": "Boundary Vault",
+          "span": {
+            "start": 13,
+            "end": 27
+          }
+        },
+        "control_id": {
+          "value": "ac-2",
+          "span": {
+            "start": 40,
+            "end": 44
+          }
+        },
+        "implementation_status": {
+          "value": "implemented",
+          "span": {
+            "start": 68,
+            "end": 79
+          }
+        },
+        "control_origination": {
+          "value": "inherited",
+          "span": {
+            "start": 101,
+            "end": 110
+          }
+        },
+        "responsible_role": {
+          "value": "Security Steward",
+          "span": {
+            "start": 129,
+            "end": 145
+          }
+        },
+        "last_reviewed_date": {
+          "value": "2026-03-04",
+          "span": {
+            "start": 166,
+            "end": 176
+          }
+        },
+        "statements": [
+          {
+            "statement_id": {
+              "value": "ac-2_smt.a",
+              "span": {
+                "start": 192,
+                "end": 202
+              }
+            },
+            "description": {
+              "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "span": {
+                "start": 205,
+                "end": 461
+              }
+            }
+          }
+        ],
+        "evidence_refs": [
+          {
+            "title": {
+              "value": "Baseline",
+              "span": {
+                "start": 475,
+                "end": 483
+              }
+            },
+            "artifact_ref": {
+              "value": "ev/ac2_256.pdf",
+              "span": {
+                "start": 486,
+                "end": 500
+              }
+            }
+          }
+        ]
+      },
+      "expected_oscal_fragment": {
+        "implemented-requirement": {
+          "uuid": "20617bac-fe75-5d78-a756-6e567c478bb0",
+          "control-id": "ac-2",
+          "props": [
+            {
+              "name": "implementation-status",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "implemented"
+            },
+            {
+              "name": "control-origination",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "inherited"
+            },
+            {
+              "name": "system-name",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Boundary Vault"
+            },
+            {
+              "name": "responsible-role",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "Security Steward"
+            },
+            {
+              "name": "last-reviewed-date",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "value": "2026-03-04"
+            },
+            {
+              "name": "evidence-ref",
+              "ns": "https://keel.mindpool.io/ns/oscal-v1",
+              "class": "evidence-0",
+              "value": "ev/ac2_256.pdf",
+              "remarks": "Baseline"
+            }
+          ],
+          "statements": [
+            {
+              "statement-id": "ac-2_smt.a",
+              "uuid": "90c3b461-bfe6-5ae2-b792-9e03a67179a6",
+              "remarks": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "negative_vectors": [
+    {
+      "id": "cell_257_bytes_reject",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System Name: Boundary Vault\nControl ID: AC-2\nImplementation Status: Implemented\nControl Origination: Inherited\nResponsible Role: Security Steward\nLast Reviewed Date: 2026-03-04\n\nStatements:\n- ac-2_smt.a | AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n\nEvidence:\n- Baseline | ev/ac2_257.pdf\n",
+      "expected_status": "refuse",
+      "expected_reason_code": "resource_limit_exceeded"
+    },
+    {
+      "id": "forbidden_u2028_reject",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System Name: Boundary Vault \nControl ID: AC-2\nImplementation Status: Implemented\nControl Origination: Inherited\nResponsible Role: Security Steward\nLast Reviewed Date: 2026-03-04\n\nStatements:\n- ac-2_smt.a | Managed accounts.\n\nEvidence:\n- Baseline | ev/ac2.pdf\n",
+      "expected_status": "refuse",
+      "expected_reason_code": "parse_error"
+    },
+    {
+      "id": "forbidden_u2029_reject",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System Name: Boundary Vault \nControl ID: AC-2\nImplementation Status: Implemented\nControl Origination: Inherited\nResponsible Role: Security Steward\nLast Reviewed Date: 2026-03-04\n\nStatements:\n- ac-2_smt.a | Managed accounts.\n\nEvidence:\n- Baseline | ev/ac2.pdf\n",
+      "expected_status": "refuse",
+      "expected_reason_code": "parse_error"
+    },
+    {
+      "id": "withdrawn_control_reject",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System Name: Boundary Vault\nControl ID: AC-13\nImplementation Status: Implemented\nControl Origination: Inherited\nResponsible Role: Security Steward\nLast Reviewed Date: 2026-03-04\n\nStatements:\n- a | Legacy withdrawn control.\n\nEvidence:\n- Baseline | ev/ac13.pdf\n",
+      "expected_status": "refuse",
+      "expected_reason_code": "withdrawn_control_id"
+    },
+    {
+      "id": "zero_padded_control_reject",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System Name: Boundary Vault\nControl ID: AC-02\nImplementation Status: Implemented\nControl Origination: Inherited\nResponsible Role: Security Steward\nLast Reviewed Date: 2026-03-04\n\nStatements:\n- a | Zero-padded control rejected.\n\nEvidence:\n- Baseline | ev/ac02.pdf\n",
+      "expected_status": "refuse",
+      "expected_reason_code": "invalid_control_id"
+    },
+    {
+      "id": "unsafe_artifact_ref_url_reject",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System Name: Boundary Vault\nControl ID: AC-2\nImplementation Status: Implemented\nControl Origination: Inherited\nResponsible Role: Security Steward\nLast Reviewed Date: 2026-03-04\n\nStatements:\n- ac-2_smt.a | Managed accounts.\n\nEvidence:\n- Baseline | https://evil.example/ac2.pdf\n",
+      "expected_status": "refuse",
+      "expected_reason_code": "invalid_artifact_ref"
+    },
+    {
+      "id": "unsafe_artifact_ref_traversal_reject",
+      "doc_type": "ssp_control_implementation",
+      "document_text": "System Name: Boundary Vault\nControl ID: AC-2\nImplementation Status: Implemented\nControl Origination: Inherited\nResponsible Role: Security Steward\nLast Reviewed Date: 2026-03-04\n\nStatements:\n- ac-2_smt.a | Managed accounts.\n\nEvidence:\n- Baseline | ../secrets/ac2.pdf\n",
+      "expected_status": "refuse",
+      "expected_reason_code": "invalid_artifact_ref"
+    },
+    {
+      "id": "unsupported_risk_critical_reject",
+      "doc_type": "poam_item",
+      "document_text": "System Name: Boundary Vault\nPOA&M ID: POAM-2026-0001\nControl ID: SI-2\nWeakness Title: Unpatched kernel\nRisk Level: Critical\nPOA&M Status: Open\nDetected Date: 2026-01-10\nScheduled Completion Date: 2026-04-10\nRemediation Owner: Platform Owner\n\nMilestones:\n- Patch kernel | 2026-02-15\n",
+      "expected_status": "refuse",
+      "expected_reason_code": "invalid_enum"
+    },
+    {
+      "id": "closed_without_actual_date_reject",
+      "doc_type": "poam_item",
+      "document_text": "System Name: Boundary Vault\nPOA&M ID: POAM-2026-0002\nControl ID: SI-2\nWeakness Title: Unpatched kernel\nRisk Level: High\nPOA&M Status: Closed\nDetected Date: 2026-01-10\nScheduled Completion Date: 2026-04-10\nRemediation Owner: Platform Owner\n\nMilestones:\n- Patch kernel | 2026-02-15\n",
+      "expected_status": "refuse",
+      "expected_reason_code": "status_date_mismatch"
+    }
+  ],
+  "duplicate_json_key_raw": "{\"schema_version\":1,\"pack_id\":\"gov-oscal-v1\",\"pack_id\":\"sql-warehouse-v1\",\"doc_type\":\"poam_item\",\"document_text\":\"x\"}"
+}
