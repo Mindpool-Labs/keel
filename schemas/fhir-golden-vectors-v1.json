@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "pack_id": "healthcare-fhir-v1",
+  "fhir_version": "4.0.1",
+  "terminology_sha256": "c8b3a82e411a11fdcb1229f9107bdb954b75f339aad083713f5d09a2469fe780",
+  "positive_vectors": [
+    {
+      "case_id": "lab_layout_a_4row_max_and_lexeme",
+      "doc_type": "lab_result_panel",
+      "document_text": "Patient Ref: PT-100042\nPanel ID: PNL-20260401\nCollected At: 2026-04-01T08:15:00Z\nObservation Status: final\n\n## Results\n| LOINC Code | Value | Unit | Ref Low | Ref High | Flag |\n| --- | --- | --- | --- | --- | --- |\n| 718-7 | 12.0 | g/dL | 12.0 | 16.00 | N |\n| 6690-2 | 13.40 | K/uL | 4.5 | 11.0 | H |\n| 3016-3 | 0.2500 | mIU/L | 0.4000 | 4.0000 | L |\n| 6301-6 | 2.5 | INR | 0.8 | 2.5 | N |\n",
+      "expected_extraction_json": "{\"doc_type\":\"lab_result_panel\",\"patient_ref\":{\"value\":\"Patient/PT-100042\",\"span\":{\"start\":13,\"end\":22}},\"panel_id\":{\"value\":\"PNL-20260401\",\"span\":{\"start\":33,\"end\":45}},\"collected_at\":{\"value\":\"2026-04-01T08:15:00Z\",\"span\":{\"start\":60,\"end\":80}},\"observation_status\":{\"value\":\"final\",\"span\":{\"start\":101,\"end\":106}},\"results\":[{\"loinc_code\":{\"value\":\"718-7\",\"span\":{\"start\":217,\"end\":222}},\"value\":{\"value\":\"12.0\",\"span\":{\"start\":225,\"end\":229}},\"unit\":{\"value\":\"g/dL\",\"span\":{\"start\":232,\"end\":236}},\"ref_low\":{\"value\":\"12.0\",\"span\":{\"start\":239,\"end\":243}},\"ref_high\":{\"value\":\"16.00\",\"span\":{\"start\":246,\"end\":251}},\"flag\":{\"value\":\"N\",\"span\":{\"start\":254,\"end\":255}}},{\"loinc_code\":{\"value\":\"6690-2\",\"span\":{\"start\":260,\"end\":266}},\"value\":{\"value\":\"13.40\",\"span\":{\"start\":269,\"end\":274}},\"unit\":{\"value\":\"10*3/uL\",\"span\":{\"start\":277,\"end\":281}},\"ref_low\":{\"value\":\"4.5\",\"span\":{\"start\":284,\"end\":287}},\"ref_high\":{\"value\":\"11.0\",\"span\":{\"start\":290,\"end\":294}},\"flag\":{\"value\":\"H\",\"span\":{\"start\":297,\"end\":298}}},{\"loinc_code\":{\"value\":\"3016-3\",\"span\":{\"start\":303,\"end\":309}},\"value\":{\"value\":\"0.2500\",\"span\":{\"start\":312,\"end\":318}},\"unit\":{\"value\":\"m[IU]/L\",\"span\":{\"start\":321,\"end\":326}},\"ref_low\":{\"value\":\"0.4000\",\"span\":{\"start\":329,\"end\":335}},\"ref_high\":{\"value\":\"4.0000\",\"span\":{\"start\":338,\"end\":344}},\"flag\":{\"value\":\"L\",\"span\":{\"start\":347,\"end\":348}}},{\"loinc_code\":{\"value\":\"6301-6\",\"span\":{\"start\":353,\"end\":359}},\"value\":{\"value\":\"2.5\",\"span\":{\"start\":362,\"end\":365}},\"unit\":{\"value\":\"{INR}\",\"span\":{\"start\":368,\"end\":371}},\"ref_low\":{\"value\":\"0.8\",\"span\":{\"start\":374,\"end\":377}},\"ref_high\":{\"value\":\"2.5\",\"span\":{\"start\":380,\"end\":383}},\"flag\":{\"value\":\"N\",\"span\":{\"start\":386,\"end\":387}}}]}",
+      "expected_fhir_bundle_json": "{\"resourceType\":\"Bundle\",\"id\":\"9417b3d1-6efa-5f38-a95f-58cbea9c8a6a\",\"type\":\"collection\",\"entry\":[{\"fullUrl\":\"urn:uuid:67659bc7-5110-5c26-8def-f9e603bc6c03\",\"resource\":{\"resourceType\":\"Observation\",\"id\":\"67659bc7-5110-5c26-8def-f9e603bc6c03\",\"status\":\"final\",\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/observation-category\",\"code\":\"laboratory\"}]}],\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"718-7\",\"display\":\"Hemoglobin [Mass/volume] in Blood\"}]},\"subject\":{\"reference\":\"Patient/PT-100042\"},\"effectiveDateTime\":\"2026-04-01T08:15:00Z\",\"valueQuantity\":{\"value\":12.0,\"unit\":\"g/dL\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"g/dL\"},\"interpretation\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation\",\"code\":\"N\"}]}],\"referenceRange\":[{\"low\":{\"value\":12.0,\"unit\":\"g/dL\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"g/dL\"},\"high\":{\"value\":16.00,\"unit\":\"g/dL\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"g/dL\"}}]}},{\"fullUrl\":\"urn:uuid:47cdcdb4-c66d-5744-87a5-3cbe178c6823\",\"resource\":{\"resourceType\":\"Observation\",\"id\":\"47cdcdb4-c66d-5744-87a5-3cbe178c6823\",\"status\":\"final\",\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/observation-category\",\"code\":\"laboratory\"}]}],\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"6690-2\",\"display\":\"Leukocytes [#/volume] in Blood by Automated count\"}]},\"subject\":{\"reference\":\"Patient/PT-100042\"},\"effectiveDateTime\":\"2026-04-01T08:15:00Z\",\"valueQuantity\":{\"value\":13.40,\"unit\":\"10*3/uL\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"10*3/uL\"},\"interpretation\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation\",\"code\":\"H\"}]}],\"referenceRange\":[{\"low\":{\"value\":4.5,\"unit\":\"10*3/uL\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"10*3/uL\"},\"high\":{\"value\":11.0,\"unit\":\"10*3/uL\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"10*3/uL\"}}]}},{\"fullUrl\":\"urn:uuid:bdaa908a-61e0-5b44-a39a-dc95b4ac1491\",\"resource\":{\"resourceType\":\"Observation\",\"id\":\"bdaa908a-61e0-5b44-a39a-dc95b4ac1491\",\"status\":\"final\",\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/observation-category\",\"code\":\"laboratory\"}]}],\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"3016-3\",\"display\":\"Thyrotropin [Units/volume] in Serum or Plasma\"}]},\"subject\":{\"reference\":\"Patient/PT-100042\"},\"effectiveDateTime\":\"2026-04-01T08:15:00Z\",\"valueQuantity\":{\"value\":0.2500,\"unit\":\"m[IU]/L\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"m[IU]/L\"},\"interpretation\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation\",\"code\":\"L\"}]}],\"referenceRange\":[{\"low\":{\"value\":0.4000,\"unit\":\"m[IU]/L\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"m[IU]/L\"},\"high\":{\"value\":4.0000,\"unit\":\"m[IU]/L\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"m[IU]/L\"}}]}},{\"fullUrl\":\"urn:uuid:f57fb853-4d62-54cf-8eb5-85b14e6b51d0\",\"resource\":{\"resourceType\":\"Observation\",\"id\":\"f57fb853-4d62-54cf-8eb5-85b14e6b51d0\",\"status\":\"final\",\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/observation-category\",\"code\":\"laboratory\"}]}],\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"6301-6\",\"display\":\"INR in Platelet poor plasma by Coagulation assay\"}]},\"subject\":{\"reference\":\"Patient/PT-100042\"},\"effectiveDateTime\":\"2026-04-01T08:15:00Z\",\"valueQuantity\":{\"value\":2.5,\"unit\":\"{INR}\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"{INR}\"},\"interpretation\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation\",\"code\":\"N\"}]}],\"referenceRange\":[{\"low\":{\"value\":0.8,\"unit\":\"{INR}\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"{INR}\"},\"high\":{\"value\":2.5,\"unit\":\"{INR}\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"{INR}\"}}]}}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "identifier_scan_passed": true,
+        "terminology_verified": true,
+        "units_verified": true,
+        "bounds_verified": true,
+        "source_interval_consistent": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "fhir_bundle_valid": true,
+        "field_count": 28,
+        "item_count": 4
+      }
+    },
+    {
+      "case_id": "lab_layout_b_boundary_and_synonyms",
+      "doc_type": "lab_result_panel",
+      "document_text": "Status: prelim\nPanel ID: PNL-99001122\nPatient ID: Patient/PT-884422\nCollection Time: 2026-03-19T14:05:30Z\n\n[Results]\n- 2345-7 | 69.9999 | mg/dL | 70.0000 | 99.0000 | low\n- 6768-6 | 120.0001 | U/L | 44.0000 | 120.0000 | high\n",
+      "expected_extraction_json": "{\"doc_type\":\"lab_result_panel\",\"patient_ref\":{\"value\":\"Patient/PT-884422\",\"span\":{\"start\":50,\"end\":67}},\"panel_id\":{\"value\":\"PNL-99001122\",\"span\":{\"start\":25,\"end\":37}},\"collected_at\":{\"value\":\"2026-03-19T14:05:30Z\",\"span\":{\"start\":85,\"end\":105}},\"observation_status\":{\"value\":\"preliminary\",\"span\":{\"start\":8,\"end\":14}},\"results\":[{\"loinc_code\":{\"value\":\"2345-7\",\"span\":{\"start\":119,\"end\":125}},\"value\":{\"value\":\"69.9999\",\"span\":{\"start\":128,\"end\":135}},\"unit\":{\"value\":\"mg/dL\",\"span\":{\"start\":138,\"end\":143}},\"ref_low\":{\"value\":\"70.0000\",\"span\":{\"start\":146,\"end\":153}},\"ref_high\":{\"value\":\"99.0000\",\"span\":{\"start\":156,\"end\":163}},\"flag\":{\"value\":\"L\",\"span\":{\"start\":166,\"end\":169}}},{\"loinc_code\":{\"value\":\"6768-6\",\"span\":{\"start\":172,\"end\":178}},\"value\":{\"value\":\"120.0001\",\"span\":{\"start\":181,\"end\":189}},\"unit\":{\"value\":\"U/L\",\"span\":{\"start\":192,\"end\":195}},\"ref_low\":{\"value\":\"44.0000\",\"span\":{\"start\":198,\"end\":205}},\"ref_high\":{\"value\":\"120.0000\",\"span\":{\"start\":208,\"end\":216}},\"flag\":{\"value\":\"H\",\"span\":{\"start\":219,\"end\":223}}}]}",
+      "expected_fhir_bundle_json": "{\"resourceType\":\"Bundle\",\"id\":\"5ac0f3a3-bcd5-5b5e-903a-bfa8b3f59ba7\",\"type\":\"collection\",\"entry\":[{\"fullUrl\":\"urn:uuid:c0bdaabb-851c-5469-886f-825c182d51e3\",\"resource\":{\"resourceType\":\"Observation\",\"id\":\"c0bdaabb-851c-5469-886f-825c182d51e3\",\"status\":\"preliminary\",\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/observation-category\",\"code\":\"laboratory\"}]}],\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"2345-7\",\"display\":\"Glucose [Mass/volume] in Serum or Plasma\"}]},\"subject\":{\"reference\":\"Patient/PT-884422\"},\"effectiveDateTime\":\"2026-03-19T14:05:30Z\",\"valueQuantity\":{\"value\":69.9999,\"unit\":\"mg/dL\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"mg/dL\"},\"interpretation\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation\",\"code\":\"L\"}]}],\"referenceRange\":[{\"low\":{\"value\":70.0000,\"unit\":\"mg/dL\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"mg/dL\"},\"high\":{\"value\":99.0000,\"unit\":\"mg/dL\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"mg/dL\"}}]}},{\"fullUrl\":\"urn:uuid:02d9f957-e72c-5789-ade8-0c9b09d9fe0d\",\"resource\":{\"resourceType\":\"Observation\",\"id\":\"02d9f957-e72c-5789-ade8-0c9b09d9fe0d\",\"status\":\"preliminary\",\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/observation-category\",\"code\":\"laboratory\"}]}],\"code\":{\"coding\":[{\"system\":\"http://loinc.org\",\"code\":\"6768-6\",\"display\":\"Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma\"}]},\"subject\":{\"reference\":\"Patient/PT-884422\"},\"effectiveDateTime\":\"2026-03-19T14:05:30Z\",\"valueQuantity\":{\"value\":120.0001,\"unit\":\"U/L\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"U/L\"},\"interpretation\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation\",\"code\":\"H\"}]}],\"referenceRange\":[{\"low\":{\"value\":44.0000,\"unit\":\"U/L\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"U/L\"},\"high\":{\"value\":120.0000,\"unit\":\"U/L\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"U/L\"}}]}}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "identifier_scan_passed": true,
+        "terminology_verified": true,
+        "units_verified": true,
+        "bounds_verified": true,
+        "source_interval_consistent": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "fhir_bundle_valid": true,
+        "field_count": 16,
+        "item_count": 2
+      }
+    },
+    {
+      "case_id": "med_layout_a_4row_max_routes_and_ucum",
+      "doc_type": "medication_order",
+      "document_text": "Patient Ref: PT-300512\nOrder ID: ORD-5501234\nAuthored On: April 2, 2026\nOrder Status: on hold\nOrder Intent: order\n\nMedications:\n| RxNorm Code | Dose | Unit | Route | Frequency | Period |\n| --- | --- | --- | --- | --- | --- |\n| 10582 | 50.0 | mcg | oral | 1 | 1 day |\n| 435 | 180 | mcg | oral inhalation | 4 | 24 hours |\n| 274783 | 24.0 | units | sc | 1 | 1 d |\n| 5492 | 25 | mg | top | 2 | 12 h |\n",
+      "expected_extraction_json": "{\"doc_type\":\"medication_order\",\"patient_ref\":{\"value\":\"Patient/PT-300512\",\"span\":{\"start\":13,\"end\":22}},\"order_id\":{\"value\":\"ORD-5501234\",\"span\":{\"start\":33,\"end\":44}},\"authored_on\":{\"value\":\"2026-04-02\",\"span\":{\"start\":58,\"end\":71}},\"order_status\":{\"value\":\"on-hold\",\"span\":{\"start\":86,\"end\":93}},\"order_intent\":{\"value\":\"order\",\"span\":{\"start\":108,\"end\":113}},\"medications\":[{\"rxnorm_code\":{\"value\":\"10582\",\"span\":{\"start\":227,\"end\":232}},\"dose\":{\"value\":\"50.0\",\"span\":{\"start\":235,\"end\":239}},\"unit\":{\"value\":\"ug\",\"span\":{\"start\":242,\"end\":245}},\"route\":{\"value\":\"PO\",\"span\":{\"start\":248,\"end\":252}},\"frequency\":{\"value\":\"1\",\"span\":{\"start\":255,\"end\":256}},\"period\":{\"value\":\"1 d\",\"span\":{\"start\":259,\"end\":264}}},{\"rxnorm_code\":{\"value\":\"435\",\"span\":{\"start\":269,\"end\":272}},\"dose\":{\"value\":\"180\",\"span\":{\"start\":275,\"end\":278}},\"unit\":{\"value\":\"ug\",\"span\":{\"start\":281,\"end\":284}},\"route\":{\"value\":\"IPINHL\",\"span\":{\"start\":287,\"end\":302}},\"frequency\":{\"value\":\"4\",\"span\":{\"start\":305,\"end\":306}},\"period\":{\"value\":\"24 h\",\"span\":{\"start\":309,\"end\":317}}},{\"rxnorm_code\":{\"value\":\"274783\",\"span\":{\"start\":322,\"end\":328}},\"dose\":{\"value\":\"24.0\",\"span\":{\"start\":331,\"end\":335}},\"unit\":{\"value\":\"[IU]\",\"span\":{\"start\":338,\"end\":343}},\"route\":{\"value\":\"SQ\",\"span\":{\"start\":346,\"end\":348}},\"frequency\":{\"value\":\"1\",\"span\":{\"start\":351,\"end\":352}},\"period\":{\"value\":\"1 d\",\"span\":{\"start\":355,\"end\":358}}},{\"rxnorm_code\":{\"value\":\"5492\",\"span\":{\"start\":363,\"end\":367}},\"dose\":{\"value\":\"25\",\"span\":{\"start\":370,\"end\":372}},\"unit\":{\"value\":\"mg\",\"span\":{\"start\":375,\"end\":377}},\"route\":{\"value\":\"TOPICAL\",\"span\":{\"start\":380,\"end\":383}},\"frequency\":{\"value\":\"2\",\"span\":{\"start\":386,\"end\":387}},\"period\":{\"value\":\"12 h\",\"span\":{\"start\":390,\"end\":394}}}]}",
+      "expected_fhir_bundle_json": "{\"resourceType\":\"Bundle\",\"id\":\"787fc314-e950-5929-a61e-07a8afbce8dd\",\"type\":\"collection\",\"entry\":[{\"fullUrl\":\"urn:uuid:b8a818e8-7cb9-5286-b039-b590c8e69a3b\",\"resource\":{\"resourceType\":\"MedicationRequest\",\"id\":\"b8a818e8-7cb9-5286-b039-b590c8e69a3b\",\"status\":\"on-hold\",\"intent\":\"order\",\"medicationCodeableConcept\":{\"coding\":[{\"system\":\"http://www.nlm.nih.gov/research/umls/rxnorm\",\"code\":\"10582\",\"display\":\"levothyroxine\"}]},\"subject\":{\"reference\":\"Patient/PT-300512\"},\"authoredOn\":\"2026-04-02\",\"dosageInstruction\":[{\"route\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration\",\"code\":\"PO\"}]},\"timing\":{\"repeat\":{\"frequency\":1,\"period\":1,\"periodUnit\":\"d\"}},\"doseAndRate\":[{\"doseQuantity\":{\"value\":50.0,\"unit\":\"ug\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"ug\"}}]}]}},{\"fullUrl\":\"urn:uuid:02ad25f5-5fbb-5dd2-9805-4b180ca82b1f\",\"resource\":{\"resourceType\":\"MedicationRequest\",\"id\":\"02ad25f5-5fbb-5dd2-9805-4b180ca82b1f\",\"status\":\"on-hold\",\"intent\":\"order\",\"medicationCodeableConcept\":{\"coding\":[{\"system\":\"http://www.nlm.nih.gov/research/umls/rxnorm\",\"code\":\"435\",\"display\":\"albuterol\"}]},\"subject\":{\"reference\":\"Patient/PT-300512\"},\"authoredOn\":\"2026-04-02\",\"dosageInstruction\":[{\"route\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration\",\"code\":\"IPINHL\"}]},\"timing\":{\"repeat\":{\"frequency\":4,\"period\":24,\"periodUnit\":\"h\"}},\"doseAndRate\":[{\"doseQuantity\":{\"value\":180,\"unit\":\"ug\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"ug\"}}]}]}},{\"fullUrl\":\"urn:uuid:d314b316-85e9-53a1-a3c3-ccb3237be097\",\"resource\":{\"resourceType\":\"MedicationRequest\",\"id\":\"d314b316-85e9-53a1-a3c3-ccb3237be097\",\"status\":\"on-hold\",\"intent\":\"order\",\"medicationCodeableConcept\":{\"coding\":[{\"system\":\"http://www.nlm.nih.gov/research/umls/rxnorm\",\"code\":\"274783\",\"display\":\"insulin glargine\"}]},\"subject\":{\"reference\":\"Patient/PT-300512\"},\"authoredOn\":\"2026-04-02\",\"dosageInstruction\":[{\"route\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration\",\"code\":\"SQ\"}]},\"timing\":{\"repeat\":{\"frequency\":1,\"period\":1,\"periodUnit\":\"d\"}},\"doseAndRate\":[{\"doseQuantity\":{\"value\":24.0,\"unit\":\"[IU]\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"[IU]\"}}]}]}},{\"fullUrl\":\"urn:uuid:976a8a46-7bab-51e7-a301-800a3ee39f6b\",\"resource\":{\"resourceType\":\"MedicationRequest\",\"id\":\"976a8a46-7bab-51e7-a301-800a3ee39f6b\",\"status\":\"on-hold\",\"intent\":\"order\",\"medicationCodeableConcept\":{\"coding\":[{\"system\":\"http://www.nlm.nih.gov/research/umls/rxnorm\",\"code\":\"5492\",\"display\":\"hydrocortisone\"}]},\"subject\":{\"reference\":\"Patient/PT-300512\"},\"authoredOn\":\"2026-04-02\",\"dosageInstruction\":[{\"route\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration\",\"code\":\"TOPICAL\"}]},\"timing\":{\"repeat\":{\"frequency\":2,\"period\":12,\"periodUnit\":\"h\"}},\"doseAndRate\":[{\"doseQuantity\":{\"value\":25,\"unit\":\"mg\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"mg\"}}]}]}}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "identifier_scan_passed": true,
+        "terminology_verified": true,
+        "units_verified": true,
+        "bounds_verified": true,
+        "source_interval_consistent": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "fhir_bundle_valid": true,
+        "field_count": 29,
+        "item_count": 4
+      }
+    },
+    {
+      "case_id": "med_layout_b_weekly_nominal_ok",
+      "doc_type": "medication_order",
+      "document_text": "Intent: plan\nOrder Status: complete\nOrder Date: 15 Mar 2026\nPrescription ID: ORD-77889900\nPatient Ref: PT-771122\n\n## Medications\n- 1991302 | 1.0 | mg | subcutaneous | 1 | 1 wk\n- 83367 | 80 | mg | by mouth | 1 | 1 week\n",
+      "expected_extraction_json": "{\"doc_type\":\"medication_order\",\"patient_ref\":{\"value\":\"Patient/PT-771122\",\"span\":{\"start\":103,\"end\":112}},\"order_id\":{\"value\":\"ORD-77889900\",\"span\":{\"start\":77,\"end\":89}},\"authored_on\":{\"value\":\"2026-03-15\",\"span\":{\"start\":48,\"end\":59}},\"order_status\":{\"value\":\"completed\",\"span\":{\"start\":27,\"end\":35}},\"order_intent\":{\"value\":\"plan\",\"span\":{\"start\":8,\"end\":12}},\"medications\":[{\"rxnorm_code\":{\"value\":\"1991302\",\"span\":{\"start\":131,\"end\":138}},\"dose\":{\"value\":\"1.0\",\"span\":{\"start\":141,\"end\":144}},\"unit\":{\"value\":\"mg\",\"span\":{\"start\":147,\"end\":149}},\"route\":{\"value\":\"SQ\",\"span\":{\"start\":152,\"end\":164}},\"frequency\":{\"value\":\"1\",\"span\":{\"start\":167,\"end\":168}},\"period\":{\"value\":\"1 wk\",\"span\":{\"start\":171,\"end\":175}}},{\"rxnorm_code\":{\"value\":\"83367\",\"span\":{\"start\":178,\"end\":183}},\"dose\":{\"value\":\"80\",\"span\":{\"start\":186,\"end\":188}},\"unit\":{\"value\":\"mg\",\"span\":{\"start\":191,\"end\":193}},\"route\":{\"value\":\"PO\",\"span\":{\"start\":196,\"end\":204}},\"frequency\":{\"value\":\"1\",\"span\":{\"start\":207,\"end\":208}},\"period\":{\"value\":\"1 wk\",\"span\":{\"start\":211,\"end\":217}}}]}",
+      "expected_fhir_bundle_json": "{\"resourceType\":\"Bundle\",\"id\":\"5a306cb9-ed4d-5820-bb39-de5ac433df6a\",\"type\":\"collection\",\"entry\":[{\"fullUrl\":\"urn:uuid:aa43fbcd-043a-5dc1-92cd-53a8580e6c95\",\"resource\":{\"resourceType\":\"MedicationRequest\",\"id\":\"aa43fbcd-043a-5dc1-92cd-53a8580e6c95\",\"status\":\"completed\",\"intent\":\"plan\",\"medicationCodeableConcept\":{\"coding\":[{\"system\":\"http://www.nlm.nih.gov/research/umls/rxnorm\",\"code\":\"1991302\",\"display\":\"semaglutide\"}]},\"subject\":{\"reference\":\"Patient/PT-771122\"},\"authoredOn\":\"2026-03-15\",\"dosageInstruction\":[{\"route\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration\",\"code\":\"SQ\"}]},\"timing\":{\"repeat\":{\"frequency\":1,\"period\":1,\"periodUnit\":\"wk\"}},\"doseAndRate\":[{\"doseQuantity\":{\"value\":1.0,\"unit\":\"mg\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"mg\"}}]}]}},{\"fullUrl\":\"urn:uuid:a62449ea-5a74-5d23-a3c3-0f913e0800e7\",\"resource\":{\"resourceType\":\"MedicationRequest\",\"id\":\"a62449ea-5a74-5d23-a3c3-0f913e0800e7\",\"status\":\"completed\",\"intent\":\"plan\",\"medicationCodeableConcept\":{\"coding\":[{\"system\":\"http://www.nlm.nih.gov/research/umls/rxnorm\",\"code\":\"83367\",\"display\":\"atorvastatin\"}]},\"subject\":{\"reference\":\"Patient/PT-771122\"},\"authoredOn\":\"2026-03-15\",\"dosageInstruction\":[{\"route\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration\",\"code\":\"PO\"}]},\"timing\":{\"repeat\":{\"frequency\":1,\"period\":1,\"periodUnit\":\"wk\"}},\"doseAndRate\":[{\"doseQuantity\":{\"value\":80,\"unit\":\"mg\",\"system\":\"http://unitsofmeasure.org\",\"code\":\"mg\"}}]}]}}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "identifier_scan_passed": true,
+        "terminology_verified": true,
+        "units_verified": true,
+        "bounds_verified": true,
+        "source_interval_consistent": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "fhir_bundle_valid": true,
+        "field_count": 17,
+        "item_count": 2
+      }
+    },
+    {
+      "case_id": "problem_layout_a_refuted_resolved",
+      "doc_type": "problem_list",
+      "document_text": "Patient Ref: PT-500900\nList ID: LST-900100\nRecorded Date: 2026-04-10\n\n[Conditions]\n| ICD-10-CM Code | Clinical Status | Verification Status | Onset Date |\n| --- | --- | --- | --- |\n| E11.9 | active | confirmed | 2020-02-29 |\n| I10 | resolved | refuted | Jan 5, 2024 |\n| J45.909 | remission | provisional | 10 Apr 2026 |\n",
+      "expected_extraction_json": "{\"doc_type\":\"problem_list\",\"patient_ref\":{\"value\":\"Patient/PT-500900\",\"span\":{\"start\":13,\"end\":22}},\"list_id\":{\"value\":\"LST-900100\",\"span\":{\"start\":32,\"end\":42}},\"recorded_date\":{\"value\":\"2026-04-10\",\"span\":{\"start\":58,\"end\":68}},\"conditions\":[{\"icd10_code\":{\"value\":\"E11.9\",\"span\":{\"start\":183,\"end\":188}},\"clinical_status\":{\"value\":\"active\",\"span\":{\"start\":191,\"end\":197}},\"verification_status\":{\"value\":\"confirmed\",\"span\":{\"start\":200,\"end\":209}},\"onset_date\":{\"value\":\"2020-02-29\",\"span\":{\"start\":212,\"end\":222}}},{\"icd10_code\":{\"value\":\"I10\",\"span\":{\"start\":227,\"end\":230}},\"clinical_status\":{\"value\":\"resolved\",\"span\":{\"start\":233,\"end\":241}},\"verification_status\":{\"value\":\"refuted\",\"span\":{\"start\":244,\"end\":251}},\"onset_date\":{\"value\":\"2024-01-05\",\"span\":{\"start\":254,\"end\":265}}},{\"icd10_code\":{\"value\":\"J45.909\",\"span\":{\"start\":270,\"end\":277}},\"clinical_status\":{\"value\":\"remission\",\"span\":{\"start\":280,\"end\":289}},\"verification_status\":{\"value\":\"provisional\",\"span\":{\"start\":292,\"end\":303}},\"onset_date\":{\"value\":\"2026-04-10\",\"span\":{\"start\":306,\"end\":317}}}]}",
+      "expected_fhir_bundle_json": "{\"resourceType\":\"Bundle\",\"id\":\"ede1c7aa-ab6d-545a-9c80-cbc2547f5ed1\",\"type\":\"collection\",\"entry\":[{\"fullUrl\":\"urn:uuid:57dab896-9bbc-51bb-903a-0af40bdab8f4\",\"resource\":{\"resourceType\":\"Condition\",\"id\":\"57dab896-9bbc-51bb-903a-0af40bdab8f4\",\"clinicalStatus\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-clinical\",\"code\":\"active\"}]},\"verificationStatus\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-ver-status\",\"code\":\"confirmed\"}]},\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-category\",\"code\":\"problem-list-item\"}]}],\"code\":{\"coding\":[{\"system\":\"http://hl7.org/fhir/sid/icd-10-cm\",\"code\":\"E11.9\",\"display\":\"Type 2 diabetes mellitus without complications\"}]},\"subject\":{\"reference\":\"Patient/PT-500900\"},\"onsetDateTime\":\"2020-02-29\",\"recordedDate\":\"2026-04-10\"}},{\"fullUrl\":\"urn:uuid:0c7cb9a1-022f-50d3-bdd5-1a0abe05a381\",\"resource\":{\"resourceType\":\"Condition\",\"id\":\"0c7cb9a1-022f-50d3-bdd5-1a0abe05a381\",\"clinicalStatus\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-clinical\",\"code\":\"resolved\"}]},\"verificationStatus\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-ver-status\",\"code\":\"refuted\"}]},\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-category\",\"code\":\"problem-list-item\"}]}],\"code\":{\"coding\":[{\"system\":\"http://hl7.org/fhir/sid/icd-10-cm\",\"code\":\"I10\",\"display\":\"Essential (primary) hypertension\"}]},\"subject\":{\"reference\":\"Patient/PT-500900\"},\"onsetDateTime\":\"2024-01-05\",\"recordedDate\":\"2026-04-10\"}},{\"fullUrl\":\"urn:uuid:826c3efb-2fc8-5b2c-ae83-0e97b0b9c080\",\"resource\":{\"resourceType\":\"Condition\",\"id\":\"826c3efb-2fc8-5b2c-ae83-0e97b0b9c080\",\"clinicalStatus\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-clinical\",\"code\":\"remission\"}]},\"verificationStatus\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-ver-status\",\"code\":\"provisional\"}]},\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-category\",\"code\":\"problem-list-item\"}]}],\"code\":{\"coding\":[{\"system\":\"http://hl7.org/fhir/sid/icd-10-cm\",\"code\":\"J45.909\",\"display\":\"Unspecified asthma, uncomplicated\"}]},\"subject\":{\"reference\":\"Patient/PT-500900\"},\"onsetDateTime\":\"2026-04-10\",\"recordedDate\":\"2026-04-10\"}}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "identifier_scan_passed": true,
+        "terminology_verified": true,
+        "units_verified": true,
+        "bounds_verified": true,
+        "source_interval_consistent": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "fhir_bundle_valid": true,
+        "field_count": 15,
+        "item_count": 3
+      }
+    },
+    {
+      "case_id": "problem_layout_b_single_row",
+      "doc_type": "problem_list",
+      "document_text": "Document Date: 2026-05-01\nProblem List ID: LST-440022\nPatient ID: PT-440022\n\nConditions:\n- N18.31 | inactive | refuted | 2025-12-31\n",
+      "expected_extraction_json": "{\"doc_type\":\"problem_list\",\"patient_ref\":{\"value\":\"Patient/PT-440022\",\"span\":{\"start\":66,\"end\":75}},\"list_id\":{\"value\":\"LST-440022\",\"span\":{\"start\":43,\"end\":53}},\"recorded_date\":{\"value\":\"2026-05-01\",\"span\":{\"start\":15,\"end\":25}},\"conditions\":[{\"icd10_code\":{\"value\":\"N18.31\",\"span\":{\"start\":91,\"end\":97}},\"clinical_status\":{\"value\":\"inactive\",\"span\":{\"start\":100,\"end\":108}},\"verification_status\":{\"value\":\"refuted\",\"span\":{\"start\":111,\"end\":118}},\"onset_date\":{\"value\":\"2025-12-31\",\"span\":{\"start\":121,\"end\":131}}}]}",
+      "expected_fhir_bundle_json": "{\"resourceType\":\"Bundle\",\"id\":\"ae5b69ac-460a-50c0-bd8b-cac14f70fa6c\",\"type\":\"collection\",\"entry\":[{\"fullUrl\":\"urn:uuid:df6bfd2b-8606-5903-aab3-5d6183080bc0\",\"resource\":{\"resourceType\":\"Condition\",\"id\":\"df6bfd2b-8606-5903-aab3-5d6183080bc0\",\"clinicalStatus\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-clinical\",\"code\":\"inactive\"}]},\"verificationStatus\":{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-ver-status\",\"code\":\"refuted\"}]},\"category\":[{\"coding\":[{\"system\":\"http://terminology.hl7.org/CodeSystem/condition-category\",\"code\":\"problem-list-item\"}]}],\"code\":{\"coding\":[{\"system\":\"http://hl7.org/fhir/sid/icd-10-cm\",\"code\":\"N18.31\",\"display\":\"Chronic kidney disease, stage 3a\"}]},\"subject\":{\"reference\":\"Patient/PT-440022\"},\"onsetDateTime\":\"2025-12-31\",\"recordedDate\":\"2026-05-01\"}}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "identifier_scan_passed": true,
+        "terminology_verified": true,
+        "units_verified": true,
+        "bounds_verified": true,
+        "source_interval_consistent": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "fhir_bundle_valid": true,
+        "field_count": 7,
+        "item_count": 1
+      }
+    }
+  ],
+  "negative_vectors": [
+    {
+      "case_id": "neg_case_sensitive_unit_Mg",
+      "doc_type": "medication_order",
+      "document_text": "Patient Ref: PT-100001\nOrder ID: ORD-100001\nAuthored On: 2026-04-01\nOrder Status: active\nOrder Intent: order\n\nMedications:\n- 6809 | 500 | Mg | PO | 2 | 1 d\n",
+      "expected_reason_code": "unit_mismatch"
+    },
+    {
+      "case_id": "neg_case_sensitive_unit_u_per_L",
+      "doc_type": "lab_result_panel",
+      "document_text": "Patient Ref: PT-100001\nPanel ID: PNL-100001\nCollected At: 2026-04-01T08:00:00Z\nObservation Status: final\n\nResults:\n- 6768-6 | 80 | u/L | 44 | 120 | N\n",
+      "expected_reason_code": "unit_mismatch"
+    },
+    {
+      "case_id": "neg_generic_inhalation_refused",
+      "doc_type": "medication_order",
+      "document_text": "Patient Ref: PT-100001\nOrder ID: ORD-100002\nAuthored On: 2026-04-01\nOrder Status: active\nOrder Intent: order\n\nMedications:\n- 435 | 90 | mcg | inhalation | 2 | 1 d\n",
+      "expected_reason_code": "invalid_enum"
+    },
+    {
+      "case_id": "neg_generic_inhaled_refused",
+      "doc_type": "medication_order",
+      "document_text": "Patient Ref: PT-100001\nOrder ID: ORD-100003\nAuthored On: 2026-04-01\nOrder Status: active\nOrder Intent: order\n\nMedications:\n- 435 | 90 | mcg | inhaled | 2 | 1 d\n",
+      "expected_reason_code": "invalid_enum"
+    },
+    {
+      "case_id": "neg_weekly_single_period_overdose",
+      "doc_type": "medication_order",
+      "document_text": "Patient Ref: PT-100001\nOrder ID: ORD-100004\nAuthored On: 2026-04-01\nOrder Status: active\nOrder Intent: order\n\nMedications:\n- 83367 | 80 | mg | PO | 6 | 1 wk\n",
+      "expected_reason_code": "daily_dose_exceeded"
+    },
+    {
+      "case_id": "neg_non_billable_icd10_E11",
+      "doc_type": "problem_list",
+      "document_text": "Patient Ref: PT-100001\nList ID: LST-100001\nRecorded Date: 2026-04-01\n\nConditions:\n- E11 | active | confirmed | 2025-01-01\n",
+      "expected_reason_code": "non_billable_icd10_code"
+    },
+    {
+      "case_id": "neg_retired_rxnorm_104358",
+      "doc_type": "medication_order",
+      "document_text": "Patient Ref: PT-100001\nOrder ID: ORD-100005\nAuthored On: 2026-04-01\nOrder Status: active\nOrder Intent: order\n\nMedications:\n- 104358 | 10 | mg | PO | 1 | 1 d\n",
+      "expected_reason_code": "retired_terminology_code"
+    },
+    {
+      "case_id": "neg_entered_in_error_status",
+      "doc_type": "problem_list",
+      "document_text": "Patient Ref: PT-100001\nList ID: LST-100002\nRecorded Date: 2026-04-01\n\nConditions:\n- I10 | inactive | entered-in-error | 2025-01-01\n",
+      "expected_reason_code": "entered_in_error_status"
+    },
+    {
+      "case_id": "neg_refuted_active_conflict",
+      "doc_type": "problem_list",
+      "document_text": "Patient Ref: PT-100001\nList ID: LST-100003\nRecorded Date: 2026-04-01\n\nConditions:\n- I10 | active | refuted | 2025-01-01\n",
+      "expected_reason_code": "clinical_status_conflict"
+    },
+    {
+      "case_id": "neg_two_fault_precedence_med_unit_before_freq",
+      "doc_type": "medication_order",
+      "document_text": "Patient Ref: PT-100001\nOrder ID: ORD-100006\nAuthored On: 2026-04-01\nOrder Status: active\nOrder Intent: order\n\nMedications:\n- 6809 | 500 | Mg | PO | 9 | 1 d\n",
+      "expected_reason_code": "unit_mismatch"
+    },
+    {
+      "case_id": "neg_two_fault_precedence_lab_unit_before_flag",
+      "doc_type": "lab_result_panel",
+      "document_text": "Patient Ref: PT-100001\nPanel ID: PNL-100002\nCollected At: 2026-04-01T08:00:00Z\nObservation Status: final\n\nResults:\n- 718-7 | 13.0 | mg/dL | 12.0 | 16.0 | X\n",
+      "expected_reason_code": "unit_mismatch"
+    },
+    {
+      "case_id": "neg_alphabetic_patient_ref",
+      "doc_type": "problem_list",
+      "document_text": "Patient Ref: PT-JOHNSMITH\nList ID: LST-100004\nRecorded Date: 2026-04-01\n\nConditions:\n- I10 | active | confirmed | 2025-01-01\n",
+      "expected_reason_code": "invalid_patient_ref"
+    },
+    {
+      "case_id": "neg_surname_dob_patient_ref",
+      "doc_type": "problem_list",
+      "document_text": "Patient Ref: SMITH-19580312\nList ID: LST-100005\nRecorded Date: 2026-04-01\n\nConditions:\n- I10 | active | confirmed | 2025-01-01\n",
+      "expected_reason_code": "invalid_patient_ref"
+    },
+    {
+      "case_id": "neg_direct_identifier_ssn",
+      "doc_type": "problem_list",
+      "document_text": "Patient Ref: PT-100001\nList ID: LST-100006\nRecorded Date: 2026-04-01\nNote: 123-45-6789\n\nConditions:\n- I10 | active | confirmed | 2025-01-01\n",
+      "expected_reason_code": "identifier_detected"
+    },
+    {
+      "case_id": "neg_direct_identifier_patient_name_label",
+      "doc_type": "problem_list",
+      "document_text": "Patient Name: Jane Doe\nPatient Ref: PT-100001\nList ID: LST-100007\nRecorded Date: 2026-04-01\n\nConditions:\n- I10 | active | confirmed | 2025-01-01\n",
+      "expected_reason_code": "identifier_detected"
+    },
+    {
+      "case_id": "neg_direct_identifier_accession_id_label",
+      "doc_type": "lab_result_panel",
+      "document_text": "Patient Ref: PT-100001\nAccession ID: ACC-999999\nPanel ID: PNL-100003\nCollected At: 2026-04-01T08:00:00Z\nObservation Status: final\n\nResults:\n- 718-7 | 13.0 | g/dL | 12.0 | 16.0 | N\n",
+      "expected_reason_code": "identifier_detected"
+    },
+    {
+      "case_id": "neg_cell_257_bytes_rejected",
+      "doc_type": "problem_list",
+      "document_text": "Patient Ref: PT-11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\nList ID: LST-100008\nRecorded Date: 2026-04-01\n\nConditions:\n- I10 | active | confirmed | 2025-01-01\n",
+      "expected_reason_code": "resource_limit_exceeded"
+    },
+    {
+      "case_id": "neg_cell_256_bytes_hits_id_not_limit",
+      "doc_type": "problem_list",
+      "document_text": "Patient Ref: PT-1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\nList ID: LST-100009\nRecorded Date: 2026-04-01\n\nConditions:\n- I10 | active | confirmed | 2025-01-01\n",
+      "expected_reason_code": "invalid_patient_ref"
+    }
+  ]
+}

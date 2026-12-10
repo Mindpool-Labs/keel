@@ -41,7 +41,8 @@ LICENSE = "Apache-2.0"
 PACK_ID = "sql-warehouse-v1"
 FINANCE_PACK_ID = "finance-extract-v1"
 GOV_OSCAL_PACK_ID = "gov-oscal-v1"
-SUPPORTED_PACK_IDS = (PACK_ID, FINANCE_PACK_ID, GOV_OSCAL_PACK_ID)
+HEALTHCARE_FHIR_PACK_ID = "healthcare-fhir-v1"
+SUPPORTED_PACK_IDS = (PACK_ID, FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, HEALTHCARE_FHIR_PACK_ID)
 F32_FILE = "model-f32.gguf"
 WEIGHTS_FILE = "model.gguf"
 MAX_CONFIG_BYTES = 1 << 20
@@ -928,8 +929,64 @@ def oscal_repo_versions(repo_root):
     return version, match.group(1)
 
 
+def fhir_repo_versions(repo_root):
+    """The keel-fhir crate version and pinned TERMINOLOGY_SHA256."""
+    manifest_path = os.path.join(repo_root, "crates", "keel-fhir", "Cargo.toml")
+    require(os.path.isfile(manifest_path), "crates/keel-fhir/Cargo.toml is missing")
+    with open(manifest_path, "rb") as handle:
+        crate = tomllib.load(handle)
+    version = crate.get("package", {}).get("version")
+    require(isinstance(version, str) and version, "keel-fhir version is missing")
+    term_source = os.path.join(repo_root, "crates", "keel-fhir", "src", "terminology_data.rs")
+    with open(term_source, encoding="utf-8") as handle:
+        source = handle.read()
+    match = re.search(r'pub const TERMINOLOGY_SHA256: &str = "([0-9a-f]{64})";', source)
+    require(match is not None, "TERMINOLOGY_SHA256 is missing from keel-fhir")
+    return version, match.group(1)
+
+
+def verify_fhir_golden_token_budget(repo_root, base_model_dir, pack, train_max_seq_len):
+    """Assert largest 4-row FHIR golden vectors fit strictly inside max_input_tokens and max_output_tokens."""
+    max_in = int(pack["max_input_tokens"])
+    max_out = int(pack["max_output_tokens"])
+    require(
+        max_in + max_out <= train_max_seq_len,
+        f"train_max_seq_len ({train_max_seq_len}) < max_input_tokens + max_output_tokens ({max_in + max_out})",
+    )
+    vectors_path = os.path.join(repo_root, "schemas", "fhir-golden-vectors-v1.json")
+    require(os.path.isfile(vectors_path), "schemas/fhir-golden-vectors-v1.json is missing")
+    with open(vectors_path, encoding="utf-8") as handle:
+        vectors = json.load(handle)
+    try:
+        from tokenizers import Tokenizer
+    except ImportError:
+        return
+    sys.path.insert(0, os.path.join(repo_root, "tools"))
+    from build_fhir_pool import extraction_to_model_target
+    tok = Tokenizer.from_file(os.path.join(base_model_dir, "tokenizer.json"))
+    for vec in vectors.get("positive_vectors", []):
+        ext = json.loads(vec["expected_extraction_json"])
+        target = extraction_to_model_target(vec["document_text"], ext)
+        payload = json.dumps(
+            {
+                "doc_type": vec["doc_type"],
+                "document_text": vec["document_text"],
+                "prompt_format": pack["prompt_format"],
+            },
+            separators=(",", ":"),
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        prompt_text = f"<|turn>system\n{pack['system_prompt']}<turn|>\n<|turn>user\n{payload}<turn|>\n<|turn>model\n"
+        target_text = json.dumps(target, separators=(",", ":"), ensure_ascii=False)
+        n_in = len(tok.encode(prompt_text, add_special_tokens=True).ids)
+        n_out = len(tok.encode(target_text, add_special_tokens=False).ids)
+        require(n_in <= max_in, f"golden vector {vec['case_id']} input tokens {n_in} > {max_in}")
+        require(n_out <= max_out, f"golden vector {vec['case_id']} output tokens {n_out} > {max_out}")
+
+
 def write_release(quant, quant_dir, base_model, base_revision, pack_bytes, config_bytes,
-                  tokenizer_bytes, versions, pack_id):
+                  tokenizer_bytes, versions, pack_id, train_max_seq_len=None):
     weights_path = os.path.join(quant_dir, WEIGHTS_FILE)
     if pack_id == FINANCE_PACK_ID:
         release = {
@@ -959,6 +1016,31 @@ def write_release(quant, quant_dir, base_model, base_revision, pack_bytes, confi
             "keel_oscal_version": versions[0],
             "oscal_version": "1.1.2",
             "catalog_sha256": versions[1],
+            "base_model": base_model,
+            "base_model_revision": base_revision,
+            "license": LICENSE,
+            "quantization": quant,
+            "weights_file": WEIGHTS_FILE,
+            "weights_sha256": sha256_file(weights_path),
+            "weights_bytes": os.path.getsize(weights_path),
+            "pack_file": "pack.json",
+            "pack_sha256": sha256_bytes(pack_bytes),
+            "config_file": "config.json",
+            "config_sha256": sha256_bytes(config_bytes),
+            "tokenizer_file": "tokenizer.json",
+            "tokenizer_sha256": sha256_bytes(tokenizer_bytes),
+        }
+    elif pack_id == HEALTHCARE_FHIR_PACK_ID:
+        require(isinstance(train_max_seq_len, int) and train_max_seq_len >= 2560,
+                "train_max_seq_len must be >= 2560 for healthcare-fhir-v1")
+        release = {
+            "schema_version": RELEASE_FORMAT_VERSION,
+            "pack_id": pack_id,
+            "pack_kind": "healthcare_fhir",
+            "keel_fhir_version": versions[0],
+            "fhir_version": "4.0.1",
+            "terminology_sha256": versions[1],
+            "train_max_seq_len": train_max_seq_len,
             "base_model": base_model,
             "base_model_revision": base_revision,
             "license": LICENSE,
@@ -1013,8 +1095,20 @@ def build(args):
     pack_id = pack.get("pack_id")
     require(pack_id in SUPPORTED_PACK_IDS and pack.get("schema_version") == 1,
             "pack.json is not a supported keel pack")
+    train_max_seq_len = args.train_max_seq_len
     if pack_id == GOV_OSCAL_PACK_ID:
         versions = oscal_repo_versions(repo_root)
+    elif pack_id == HEALTHCARE_FHIR_PACK_ID:
+        versions = fhir_repo_versions(repo_root)
+        adapter_cfg, _ = read_json_file(
+            os.path.join(args.adapter_dir, "adapter_config.json"),
+            MAX_CONFIG_BYTES,
+            "adapter_config.json",
+        )
+        if train_max_seq_len is None:
+            train_max_seq_len = adapter_cfg.get("train_max_seq_len")
+        require(isinstance(train_max_seq_len, int), "train_max_seq_len is required for healthcare-fhir-v1")
+        verify_fhir_golden_token_budget(repo_root, args.base_model_dir, pack, train_max_seq_len)
     elif args.keel_grammar_version and args.sqlparser_version:
         versions = (args.keel_grammar_version, args.sqlparser_version)
     else:
@@ -1058,7 +1152,8 @@ def build(args):
                 handle.write(tokenizer_bytes)
             releases[quant] = write_release(quant, directory, args.base_model,
                                             args.base_model_revision, pack_bytes, config_bytes,
-                                            tokenizer_bytes, versions, pack_id)
+                                            tokenizer_bytes, versions, pack_id,
+                                            train_max_seq_len=train_max_seq_len)
     except BaseException:
         for path in reversed(created):
             if os.path.isdir(path) and not os.path.islink(path):
@@ -1085,6 +1180,7 @@ def parse_args(argv):
     parser.add_argument("--llama-quantize", default="llama-quantize")
     parser.add_argument("--keel-grammar-version")
     parser.add_argument("--sqlparser-version")
+    parser.add_argument("--train-max-seq-len", type=int, default=None)
     args = parser.parse_args(argv)
     args.repo_root = os.path.dirname(tools)
     args.quant = list(dict.fromkeys(args.quant))
