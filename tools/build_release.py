@@ -940,7 +940,7 @@ def fhir_repo_versions(repo_root):
     term_source = os.path.join(repo_root, "crates", "keel-fhir", "src", "terminology_data.rs")
     with open(term_source, encoding="utf-8") as handle:
         source = handle.read()
-    match = re.search(r'pub const TERMINOLOGY_SHA256: &str = "([0-9a-f]{64})";', source)
+    match = re.search(r'pub const TERMINOLOGY_SHA256:\s*&str\s*=\s*"([0-9a-f]{64})";', source)
     require(match is not None, "TERMINOLOGY_SHA256 is missing from keel-fhir")
     return version, match.group(1)
 

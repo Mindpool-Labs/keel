@@ -110,51 +110,80 @@ def fmt_decimal(scaled: int, rng: random.Random) -> str:
 
 
 def make_compact_anchor(doc: str, span: dict[str, int], value: str) -> dict[str, str]:
-    """Compute shortest unique verbatim anchor window containing exact quote once (<=512 bytes)."""
+    """Compute a clean, token-aligned unique verbatim anchor window containing `quote` once (<=512 bytes).
+
+    Strategy (never slices mid-token):
+    1. If `quote` is unique in `doc`, return `anchor = quote`.
+    2. If the full containing line is unique in `doc` and contains `quote` once (<=512 bytes),
+       return `anchor = line` (trivially copyable verbatim by a 4B model).
+    3. Otherwise (e.g., `quote` appears twice on the same line, such as `value == ref_low` or
+       `frequency == period` digit), expand cleanly across `|` / line boundaries only so `anchor`
+       is unique in `doc` and contains `quote` exactly once.
+    """
     start, end = span["start"], span["end"]
     quote = doc[start:end]
     assert quote, "empty quote"
     if doc.count(quote) == 1 and doc.find(quote) == start:
         return {"value": value, "anchor": quote, "quote": quote}
 
-    # Find nearest other occurrences of `quote` to avoid swallowing a second copy into `anchor`
-    prev_hit = doc.rfind(quote, 0, start)
-    min_left = 0 if prev_hit == -1 else prev_hit + 1
-    next_hit = doc.find(quote, end)
-    max_right = len(doc) if next_hit == -1 else next_hit + len(quote) - 1
-
-    # Prefer staying on the same line first, expanding left-only, right-only, then both
     line_start = doc.rfind("\n", 0, start)
     line_start = 0 if line_start == -1 else line_start + 1
     line_end = doc.find("\n", end)
     line_end = len(doc) if line_end == -1 else line_end
+    line = doc[line_start:line_end]
 
-    safe_line_start = max(line_start, min_left)
-    safe_line_end = min(line_end, max_right)
+    # Step 2: Prefer full line whenever it uniquely identifies this exact quote occurrence.
+    if len(line) <= 512 and doc.count(line) == 1 and line.count(quote) == 1:
+        return {"value": value, "anchor": line, "quote": quote}
 
-    # Search shortest unique candidate within safe same-line bounds
+    # Step 3: Cell-boundary-aligned candidates on the same line (bounded strictly by `|` or line ends).
+    bar_positions = [line_start]
+    pos = line_start
+    while True:
+        bar = doc.find("|", pos, line_end)
+        if bar == -1:
+            break
+        bar_positions.append(bar)
+        bar_positions.append(bar + 1)
+        pos = bar + 1
+    bar_positions.append(line_end)
+
+    left_bounds = sorted({p for p in bar_positions if p <= start}, reverse=True)
+    right_bounds = sorted({p for p in bar_positions if p >= end})
+
     best: str | None = None
-    for l in range(start, safe_line_start - 1, -1):
-        for r in range(end, safe_line_end + 1):
+    for l in left_bounds:
+        for r in right_bounds:
             if r - l > 512:
                 break
-            if best is not None and (r - l) >= len(best):
-                break
-            cand = doc[l:r]
+            cand = doc[l:r].strip(" ")
+            if not cand or len(cand) > 512:
+                continue
             if doc.count(cand) == 1 and cand.count(quote) == 1:
-                best = cand
-                break
+                # Verify this candidate resolves to our exact byte span
+                c_off = doc.find(cand)
+                q_off = cand.find(quote)
+                if c_off + q_off == start:
+                    if best is None or len(cand) < len(best):
+                        best = cand
     if best is not None:
         return {"value": value, "anchor": best, "quote": quote}
 
-    # Fallback: search within safe multi-line bounds (<=512 bytes)
-    safe_min = max(min_left, end - 512)
-    safe_max = min(max_right, start + 512)
-    for l in range(start, safe_min - 1, -1):
-        r = min(safe_max, l + 512)
-        cand = doc[l:r]
-        if doc.count(cand) == 1 and cand.count(quote) == 1:
-            return {"value": value, "anchor": cand, "quote": quote}
+    # Fallback: safe whitespace/cell boundary search without slicing tokens
+    prev_hit = doc.rfind(quote, 0, start)
+    min_left = 0 if prev_hit == -1 else prev_hit + 1
+    next_hit = doc.find(quote, end)
+    max_right = len(doc) if next_hit == -1 else next_hit + len(quote) - 1
+    safe_l = max(line_start, min_left)
+    safe_r = min(line_end, max_right)
+    for l in range(start, safe_l - 1, -1):
+        for r in range(end, safe_r + 1):
+            if r - l > 512:
+                break
+            cand = doc[l:r]
+            if doc.count(cand) == 1 and cand.count(quote) == 1:
+                if doc.find(cand) + cand.find(quote) == start:
+                    return {"value": value, "anchor": cand, "quote": quote}
     raise RuntimeError(f"Could not find unique anchor for quote={quote!r} in doc:\n{doc}")
 
 
@@ -836,7 +865,7 @@ def build_all(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out-dir", type=pathlib.Path, required=True)
-    parser.add_argument("--seed", type=int, default=20260410)
+    parser.add_argument("--seed", type=int, default=20260411)
     parser.add_argument("--tokenizer", type=pathlib.Path, default=None)
     args = parser.parse_args()
     manifest = build_all(args.out_dir, args.seed, args.tokenizer)
