@@ -6,6 +6,7 @@
 
 use std::path::Path;
 
+use keel_core::fhir::{KeelFhirPolicyV1, KeelFhirResponseV1};
 use keel_core::finance::{
     KeelFinanceExtractRequestV1, KeelFinancePolicyV1, KeelFinanceResponseV1,
     KeelFinanceValidateRequestV1,
@@ -19,10 +20,13 @@ use keel_core::wire::{
     KeelPolicy, KeelPolicyV1, KeelSqlRequestV1, KeelSqlResponseV1, KeelValidateRequestV1, PackKind,
     Provenance,
 };
+use keel_fhir::{
+    validate_fhir_request, FhirEffectivePolicy, Stage0ExtractRequest, Stage0ValidateRequest,
+};
 use keel_runtime::{
-    effective_finance_policy, effective_oscal_policy, generate, generate_finance, generate_oscal,
-    read_checked_file, verify_release, AnyPackManifest, GenerateConfig, GeneratorBackend,
-    RuntimeError, VerifiedRelease,
+    effective_fhir_policy, effective_finance_policy, effective_oscal_policy, generate,
+    generate_fhir, generate_finance, generate_oscal, read_checked_file, verify_release,
+    AnyPackManifest, GenerateConfig, GeneratorBackend, RuntimeError, VerifiedRelease,
 };
 use serde_json::{json, Value};
 
@@ -99,6 +103,12 @@ impl<B: GeneratorBackend> Service<B> {
                 )
                 .map_err(|_| "policy_invalid")?;
                 KeelPolicy::Oscal(effective)
+            }
+            (KeelPolicy::Fhir(fhir_pol), AnyPackManifest::Fhir(fhir_pack)) => {
+                let effective =
+                    effective_fhir_policy(fhir_pack, verified.acceptance().as_fhir(), &fhir_pol)
+                        .map_err(|_| "policy_invalid")?;
+                KeelPolicy::Fhir(effective)
             }
             _ => return Err("policy_pack_kind_mismatch"),
         };
@@ -242,6 +252,67 @@ impl<B: GeneratorBackend> Service<B> {
             .map_err(|error| ServiceError::Invalid(error.reason()))?;
         stamp_oscal(&mut response, &self.config.provenance);
         Ok(response)
+    }
+
+    /// Runs `generate_fhir()` for one Stage-0-validated `healthcare-fhir-v1` extract request.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ServiceError::Invalid`] for pack/policy faults or [`ServiceError::Backend`]
+    /// on backend failures.
+    pub fn extract_fhir(
+        &mut self,
+        request: &Stage0ExtractRequest,
+    ) -> Result<KeelFhirResponseV1, ServiceError> {
+        let (Some(fhir_pack), KeelPolicy::Fhir(fhir_policy), Some(fhir_config)) = (
+            self.verified.fhir_pack(),
+            &self.policy,
+            self.verified.to_fhir_generate_config(),
+        ) else {
+            return Err(ServiceError::Invalid("pack_mismatch"));
+        };
+        generate_fhir(
+            &mut self.backend,
+            fhir_pack,
+            fhir_policy,
+            request,
+            &fhir_config,
+        )
+        .map_err(|error| map_runtime_error(&error))
+    }
+
+    /// Runs deterministic `keel-fhir` validation + FHIR R4 Bundle synthesis without running any model.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ServiceError::Invalid`] when the service is not configured for `healthcare-fhir-v1`.
+    pub fn validate_fhir(
+        &self,
+        request: &Stage0ValidateRequest,
+    ) -> Result<KeelFhirResponseV1, ServiceError> {
+        let (Some(fhir_pack), KeelPolicy::Fhir(fhir_policy), Some(fhir_config)) = (
+            self.verified.fhir_pack(),
+            &self.policy,
+            self.verified.to_fhir_generate_config(),
+        ) else {
+            return Err(ServiceError::Invalid("pack_mismatch"));
+        };
+        let effective = FhirEffectivePolicy::derive_effective(
+            fhir_pack.accepted_doc_types(),
+            self.verified
+                .acceptance()
+                .as_fhir()
+                .map(|a| a.accepted_doc_types.as_slice()),
+            fhir_policy,
+            fhir_pack.max_document_bytes(),
+            fhir_pack.max_items_per_section(),
+        )
+        .map_err(|_| ServiceError::Invalid("policy_invalid"))?;
+        Ok(validate_fhir_request(
+            &effective,
+            request,
+            &fhir_config.provenance,
+        ))
     }
 
     /// The content-free OIPS supply metadata for this release.
@@ -468,6 +539,18 @@ pub fn read_policy_for_release(
                     .map_err(|_| "policy_invalid")?;
             Ok(KeelPolicy::Oscal(effective))
         }
-        AnyPackManifest::Fhir(_) => Err("fhir_pipeline_not_wired"),
+        AnyPackManifest::Fhir(fhir_pack) => {
+            check_no_duplicate_keys(&bytes).map_err(|_| "policy_invalid_json")?;
+            let val: Value = serde_json::from_slice(&bytes).map_err(|_| "policy_invalid_json")?;
+            if !val.is_object() {
+                return Err("policy_invalid_json");
+            }
+            let policy: KeelFhirPolicyV1 =
+                serde_json::from_value(val).map_err(|_| "policy_invalid_json")?;
+            let effective =
+                effective_fhir_policy(fhir_pack, verified.acceptance().as_fhir(), &policy)
+                    .map_err(|_| "policy_invalid")?;
+            Ok(KeelPolicy::Fhir(effective))
+        }
     }
 }

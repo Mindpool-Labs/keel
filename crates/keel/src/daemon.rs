@@ -14,6 +14,7 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use keel_core::fhir::KeelFhirResponseV1;
 use keel_core::finance::{
     KeelFinanceExtractRequestV1, KeelFinanceResponseV1, KeelFinanceValidateRequestV1,
 };
@@ -21,6 +22,7 @@ use keel_core::json_guard::{check_no_duplicate_keys, JsonGuardError};
 use keel_core::limits::MAX_REQUEST_BYTES;
 use keel_core::oscal::{KeelOscalExtractRequestV1, KeelOscalResponseV1, OscalRefuseReasonCode};
 use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1, PackKind};
+use keel_fhir::{parse_fhir_extract_request, parse_fhir_validate_request};
 use keel_oscal::parse_oscal_validate_request;
 use keel_runtime::GeneratorBackend;
 use serde::Deserialize;
@@ -107,10 +109,12 @@ impl<S: TimedStream> Write for Within<'_, S> {
 pub struct Response {
     /// The status code.
     pub status: u16,
-    /// The `x-keel-status` header, when the body is a `KeelSqlResponseV1`.
+    /// The `x-keel-status` header, when the body is a Keel response.
     pub keel_status: Option<&'static str>,
     /// The `Allow` header, on a `405`.
     pub allow: Option<&'static str>,
+    /// When true, emits `Cache-Control: no-store`.
+    pub no_store: bool,
     /// The JSON body.
     pub body: String,
 }
@@ -121,12 +125,20 @@ impl Response {
             status,
             keel_status: None,
             allow: None,
+            no_store: false,
             body: body.to_string(),
         }
     }
 
     fn error(status: u16, code: &'static str) -> Self {
         Self::json(status, &json!({ "error": code }))
+    }
+
+    fn error_no_store(status: u16, code: &'static str) -> Self {
+        Self {
+            no_store: true,
+            ..Self::error(status, code)
+        }
     }
 
     fn keel(status: u16, response: &keel_core::wire::KeelSqlResponseV1) -> Self {
@@ -137,6 +149,7 @@ impl Response {
             status,
             keel_status: Some(response.status_str()),
             allow: None,
+            no_store: false,
             body: body.to_string(),
         }
     }
@@ -149,6 +162,7 @@ impl Response {
             status,
             keel_status: Some(response.status_str()),
             allow: None,
+            no_store: false,
             body: body.to_string(),
         }
     }
@@ -161,6 +175,20 @@ impl Response {
             status,
             keel_status: Some(response.status_str()),
             allow: None,
+            no_store: false,
+            body,
+        }
+    }
+
+    fn keel_fhir(status: u16, response: &KeelFhirResponseV1) -> Self {
+        let Ok(body) = serde_json::to_string(response) else {
+            return Self::error_no_store(500, "backend_fault");
+        };
+        Self {
+            status,
+            keel_status: Some(response.status_str()),
+            allow: None,
+            no_store: true,
             body,
         }
     }
@@ -179,7 +207,8 @@ pub fn route_method_for_kind(kind: PackKind, path: &str) -> Option<&'static str>
         (_, "/healthz" | "/v1/keel/metadata") => Some("GET"),
         (PackKind::SqlWarehouse, "/v1/keel/validate" | "/v1/keel/sql" | "/v1/chat/completions")
         | (PackKind::FinanceExtract, "/v1/keel/finance/extract" | "/v1/keel/finance/validate")
-        | (PackKind::GovOscal, "/v1/keel/oscal/extract" | "/v1/keel/oscal/validate") => {
+        | (PackKind::GovOscal, "/v1/keel/oscal/extract" | "/v1/keel/oscal/validate")
+        | (PackKind::HealthcareFhir, "/v1/keel/fhir/extract" | "/v1/keel/fhir/validate") => {
             Some("POST")
         }
         _ => None,
@@ -211,6 +240,12 @@ pub fn route<B: GeneratorBackend>(
         }
         (PackKind::GovOscal, "POST", "/v1/keel/oscal/validate") => {
             oscal_validate_route(service, body)
+        }
+        (PackKind::HealthcareFhir, "POST", "/v1/keel/fhir/extract") => {
+            fhir_extract_route(service, body)
+        }
+        (PackKind::HealthcareFhir, "POST", "/v1/keel/fhir/validate") => {
+            fhir_validate_route(service, body)
         }
         _ => match route_method_for_kind(kind, path) {
             Some(allowed) => Response {
@@ -266,6 +301,34 @@ fn oscal_validate_route<B: GeneratorBackend>(service: &Service<B>, body: &[u8]) 
     match service.validate_oscal(&request) {
         Ok(response) => Response::keel_oscal(200, &response),
         Err(error) => service_error(error),
+    }
+}
+
+fn fhir_extract_route<B: GeneratorBackend>(service: &mut Service<B>, body: &[u8]) -> Response {
+    let request = match parse_fhir_extract_request(body) {
+        Ok(request) => request,
+        Err(err) => return Response::error_no_store(err.http_status(), err.code()),
+    };
+    match service.extract_fhir(&request) {
+        Ok(response) => Response::keel_fhir(200, &response),
+        Err(error) => Response {
+            no_store: true,
+            ..service_error(error)
+        },
+    }
+}
+
+fn fhir_validate_route<B: GeneratorBackend>(service: &Service<B>, body: &[u8]) -> Response {
+    let request = match parse_fhir_validate_request(body) {
+        Ok(request) => request,
+        Err(err) => return Response::error_no_store(err.http_status(), err.code()),
+    };
+    match service.validate_fhir(&request) {
+        Ok(response) => Response::keel_fhir(200, &response),
+        Err(error) => Response {
+            no_store: true,
+            ..service_error(error)
+        },
     }
 }
 
@@ -442,6 +505,9 @@ fn parse_head(head: &[u8]) -> Result<Head, Response> {
         if name.eq_ignore_ascii_case("transfer-encoding") {
             return Err(Response::error(400, "transfer_encoding_unsupported"));
         }
+        if name.eq_ignore_ascii_case("content-encoding") {
+            return Err(Response::error(400, "content_encoding_unsupported"));
+        }
         if name.eq_ignore_ascii_case("host") {
             host_headers += 1;
             host_empty = value.is_empty();
@@ -512,8 +578,8 @@ fn read_fault(kind: io::ErrorKind) -> Response {
     }
 }
 
-/// Reads one request. Every check that needs no route runs first.
-fn read_request<R: Read>(reader: &mut R) -> Result<Request, Response> {
+/// Reads one request for a given vertical pack kind. Every check that needs no route runs first.
+fn read_request_for_kind<R: Read>(reader: &mut R, kind: PackKind) -> Result<Request, Response> {
     let (head_bytes, leftover) = read_head(reader)?;
     let head = parse_head(&head_bytes)?;
 
@@ -523,7 +589,7 @@ fn read_request<R: Read>(reader: &mut R) -> Result<Request, Response> {
         body: Vec::new(),
     };
     // An unknown path or a wrong method gets its `404` or `405` from `route`.
-    if route_method(&head.path) != Some(head.method.as_str()) {
+    if route_method_for_kind(kind, &head.path) != Some(head.method.as_str()) {
         return Ok(no_body);
     }
     if head.method == "GET" {
@@ -589,8 +655,13 @@ fn write_response<W: Write>(writer: &mut W, response: &Response) -> io::Result<(
     let allow_header = response
         .allow
         .map_or_else(String::new, |allow| format!("Allow: {allow}\r\n"));
+    let cache_header = if response.no_store {
+        "Cache-Control: no-store\r\n"
+    } else {
+        ""
+    };
     let head = format!(
-        "HTTP/1.1 {} {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n{keel_header}{allow_header}\r\n",
+        "HTTP/1.1 {} {}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n{cache_header}{keel_header}{allow_header}\r\n",
         response.status,
         reason(response.status),
         response.body.len(),
@@ -638,7 +709,7 @@ where
             stream: &mut *stream,
             deadline: Instant::now() + request_limit,
         };
-        read_request(&mut reader)
+        read_request_for_kind(&mut reader, service.pack_kind())
     };
     let response = match read {
         Ok(request) => route(service, &request.method, &request.path, &request.body),

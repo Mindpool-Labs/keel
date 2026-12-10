@@ -7,6 +7,7 @@
 
 mod artifact;
 pub mod error;
+pub mod fhir_pipeline;
 pub mod finance_pipeline;
 pub mod oscal_pipeline;
 pub mod output;
@@ -21,6 +22,9 @@ pub mod gemma4;
 
 pub use artifact::read_checked_file;
 pub use error::RuntimeError;
+pub use fhir_pipeline::{
+    effective_fhir_policy, generate_fhir, render_fhir_prompt, FhirGenerateConfig,
+};
 pub use finance_pipeline::{
     build_non_quote_byte_mask, effective_finance_policy, generate_finance, render_finance_prompt,
     score_bp_non_quote,

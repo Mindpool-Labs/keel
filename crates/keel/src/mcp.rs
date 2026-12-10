@@ -12,6 +12,7 @@ use keel_core::json_guard::{check_no_duplicate_keys, JsonGuardError};
 use keel_core::limits::MAX_REQUEST_BYTES;
 use keel_core::oscal::KeelOscalExtractRequestV1;
 use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1, PackKind};
+use keel_fhir::{parse_fhir_extract_request, parse_fhir_validate_request};
 use keel_oscal::parse_oscal_validate_request;
 use keel_runtime::GeneratorBackend;
 use serde::de::IgnoredAny;
@@ -271,6 +272,7 @@ fn schema_or_object(text: &str) -> Value {
     serde_json::from_str(text).unwrap_or_else(|_| json!({ "type": "object" }))
 }
 
+#[allow(clippy::too_many_lines)]
 fn call_tool<B: GeneratorBackend>(
     service: &mut Service<B>,
     params: &Value,
@@ -348,6 +350,32 @@ fn call_tool<B: GeneratorBackend>(
             let response = service
                 .validate_oscal(&request)
                 .map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| RpcError {
+                code: INTERNAL_ERROR,
+                message: "backend_fault",
+            })?
+        }
+        (PackKind::HealthcareFhir, "keel_extract_fhir") => {
+            let arg_bytes = serde_json::to_vec(&arguments)
+                .map_err(|_| RpcError::invalid_params("parse_error"))?;
+            let request = parse_fhir_extract_request(&arg_bytes).map_err(|err| RpcError {
+                code: err.mcp_code(),
+                message: err.code(),
+            })?;
+            let response = service.extract_fhir(&request).map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| RpcError {
+                code: INTERNAL_ERROR,
+                message: "backend_fault",
+            })?
+        }
+        (PackKind::HealthcareFhir, "keel_validate_fhir") => {
+            let arg_bytes = serde_json::to_vec(&arguments)
+                .map_err(|_| RpcError::invalid_params("parse_error"))?;
+            let request = parse_fhir_validate_request(&arg_bytes).map_err(|err| RpcError {
+                code: err.mcp_code(),
+                message: err.code(),
+            })?;
+            let response = service.validate_fhir(&request).map_err(service_rpc_error)?;
             serde_json::to_string(&response).map_err(|_| RpcError {
                 code: INTERNAL_ERROR,
                 message: "backend_fault",

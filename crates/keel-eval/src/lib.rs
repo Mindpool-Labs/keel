@@ -19,6 +19,7 @@ pub mod oracle;
 pub mod pool;
 pub mod sandbox;
 pub mod track_s;
+pub mod track_s_fhir;
 pub mod track_s_finance;
 pub mod track_s_oscal;
 

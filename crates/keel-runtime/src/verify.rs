@@ -17,7 +17,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use keel_core::fhir::FhirDocType;
+use keel_core::fhir::{FhirDocType, FhirProvenance};
 use keel_core::finance::FinanceDocType;
 use keel_core::hash::sha256_hex;
 use keel_core::json_guard::check_no_duplicate_keys;
@@ -850,6 +850,23 @@ impl VerifiedRelease {
     #[must_use]
     pub fn weights_sha256(&self) -> &str {
         self.release.weights_sha256()
+    }
+
+    /// The FHIR generation config for a verified `healthcare-fhir-v1` release.
+    #[must_use]
+    pub fn to_fhir_generate_config(&self) -> Option<crate::fhir_pipeline::FhirGenerateConfig> {
+        let fhir_rel = self.release.as_fhir()?;
+        Some(crate::fhir_pipeline::FhirGenerateConfig {
+            min_score_bp: self.fit.min_score_bp,
+            provenance: FhirProvenance {
+                pack_id: fhir_rel.pack_id.clone(),
+                quantization: fhir_rel.quantization.as_str().to_owned(),
+                release_sha256: self.release_sha256.clone(),
+                acceptance_sha256: self.acceptance_sha256.clone(),
+                fit_sha256: self.fit_sha256.clone(),
+                terminology_sha256: fhir_rel.terminology_sha256.clone(),
+            },
+        })
     }
 
     /// The generation config for this release. It carries the fit threshold
