@@ -109,21 +109,47 @@ def fmt_decimal(scaled: int, rng: random.Random) -> str:
     return f"{whole}.{frac_str}"
 
 
-def make_compact_anchor(doc: str, span: dict[str, int], value: str) -> dict[str, str]:
+def _is_valid_anchor(doc: str, span: dict[str, int], anchor: str) -> bool:
+    start, end = span["start"], span["end"]
+    quote = doc[start:end]
+    if not anchor or not quote or len(anchor) > 512:
+        return False
+    if doc.count(anchor) != 1 or anchor.count(quote) != 1:
+        return False
+    return doc.find(anchor) + anchor.find(quote) == start
+
+
+def _line_of_span(doc: str, span: dict[str, int]) -> str:
+    start, end = span["start"], span["end"]
+    line_start = doc.rfind("\n", 0, start)
+    line_start = 0 if line_start == -1 else line_start + 1
+    line_end = doc.find("\n", end)
+    line_end = len(doc) if line_end == -1 else line_end
+    return doc[line_start:line_end]
+
+
+def make_compact_anchor(
+    doc: str,
+    span: dict[str, int],
+    value: str,
+    preferred: str | None = None,
+) -> dict[str, str]:
     """Compute a clean, token-aligned unique verbatim anchor window containing `quote` once (<=512 bytes).
 
-    Strategy (never slices mid-token):
-    1. If `quote` is unique in `doc`, return `anchor = quote`.
-    2. If the full containing line is unique in `doc` and contains `quote` once (<=512 bytes),
-       return `anchor = line` (trivially copyable verbatim by a 4B model).
-    3. Otherwise (e.g., `quote` appears twice on the same line, such as `value == ref_low` or
-       `frequency == period` digit), expand cleanly across `|` / line boundaries only so `anchor`
-       is unique in `doc` and contains `quote` exactly once.
+    Strategy (never slices mid-token unless no cell-bounded window exists):
+    1. If a fixed structural `preferred` window (column-aligned or full header line) is valid, use it.
+    2. If `len(quote) >= 3` and `quote` is unique in `doc`, return `anchor = quote`.
+    3. If the full containing line is unique in `doc` and contains `quote` once (<=512 bytes),
+       return `anchor = line`.
+    4. Otherwise, select the MAXIMAL `|`-bounded cell window on the containing line that is unique
+       in `doc` and contains `quote` exactly once (avoiding ambiguous tiny fragments like `"2 |"`).
     """
     start, end = span["start"], span["end"]
     quote = doc[start:end]
     assert quote, "empty quote"
-    if doc.count(quote) == 1 and doc.find(quote) == start:
+    if preferred is not None and _is_valid_anchor(doc, span, preferred):
+        return {"value": value, "anchor": preferred, "quote": quote}
+    if len(quote) >= 3 and _is_valid_anchor(doc, span, quote):
         return {"value": value, "anchor": quote, "quote": quote}
 
     line_start = doc.rfind("\n", 0, start)
@@ -132,11 +158,10 @@ def make_compact_anchor(doc: str, span: dict[str, int], value: str) -> dict[str,
     line_end = len(doc) if line_end == -1 else line_end
     line = doc[line_start:line_end]
 
-    # Step 2: Prefer full line whenever it uniquely identifies this exact quote occurrence.
-    if len(line) <= 512 and doc.count(line) == 1 and line.count(quote) == 1:
+    if _is_valid_anchor(doc, span, line):
         return {"value": value, "anchor": line, "quote": quote}
 
-    # Step 3: Cell-boundary-aligned candidates on the same line (bounded strictly by `|` or line ends).
+    # Maximal cell-boundary-aligned window on the same line (bounded strictly by `|` or line ends).
     bar_positions = [line_start]
     pos = line_start
     while True:
@@ -148,43 +173,40 @@ def make_compact_anchor(doc: str, span: dict[str, int], value: str) -> dict[str,
         pos = bar + 1
     bar_positions.append(line_end)
 
-    left_bounds = sorted({p for p in bar_positions if p <= start}, reverse=True)
-    right_bounds = sorted({p for p in bar_positions if p >= end})
+    left_bounds = sorted({p for p in bar_positions if p <= start})
+    right_bounds = sorted({p for p in bar_positions if p >= end}, reverse=True)
 
     best: str | None = None
     for l in left_bounds:
         for r in right_bounds:
             if r - l > 512:
-                break
-            cand = doc[l:r].strip(" ")
-            if not cand or len(cand) > 512:
                 continue
-            if doc.count(cand) == 1 and cand.count(quote) == 1:
-                # Verify this candidate resolves to our exact byte span
-                c_off = doc.find(cand)
-                q_off = cand.find(quote)
-                if c_off + q_off == start:
-                    if best is None or len(cand) < len(best):
-                        best = cand
+            cand = doc[l:r].strip(" ")
+            if _is_valid_anchor(doc, span, cand):
+                if best is None or len(cand) > len(best):
+                    best = cand
     if best is not None:
         return {"value": value, "anchor": best, "quote": quote}
 
-    # Fallback: safe whitespace/cell boundary search without slicing tokens
+    # Rare fallback: safe character-level search within the containing line
     prev_hit = doc.rfind(quote, 0, start)
     min_left = 0 if prev_hit == -1 else prev_hit + 1
     next_hit = doc.find(quote, end)
     max_right = len(doc) if next_hit == -1 else next_hit + len(quote) - 1
     safe_l = max(line_start, min_left)
     safe_r = min(line_end, max_right)
-    for l in range(start, safe_l - 1, -1):
-        for r in range(end, safe_r + 1):
+    for l in range(safe_l, start + 1):
+        for r in range(safe_r, end - 1, -1):
             if r - l > 512:
-                break
+                continue
             cand = doc[l:r]
-            if doc.count(cand) == 1 and cand.count(quote) == 1:
-                if doc.find(cand) + cand.find(quote) == start:
-                    return {"value": value, "anchor": cand, "quote": quote}
+            if _is_valid_anchor(doc, span, cand):
+                return {"value": value, "anchor": cand, "quote": quote}
     raise RuntimeError(f"Could not find unique anchor for quote={quote!r} in doc:\n{doc}")
+
+
+def _col_window(doc: str, left_field: dict[str, Any], right_field: dict[str, Any]) -> str:
+    return doc[left_field["span"]["start"]:right_field["span"]["end"]]
 
 
 def extraction_to_model_target(doc: str, ext: dict[str, Any]) -> dict[str, Any]:
@@ -192,20 +214,48 @@ def extraction_to_model_target(doc: str, ext: dict[str, Any]) -> dict[str, Any]:
     if dt == "lab_result_panel":
         m = {
             "doc_type": dt,
-            "patient_ref": make_compact_anchor(doc, ext["patient_ref"]["span"], ext["patient_ref"]["value"]),
-            "panel_id": make_compact_anchor(doc, ext["panel_id"]["span"], ext["panel_id"]["value"]),
-            "collected_at": make_compact_anchor(doc, ext["collected_at"]["span"], ext["collected_at"]["value"]),
+            "patient_ref": make_compact_anchor(
+                doc, ext["patient_ref"]["span"], ext["patient_ref"]["value"],
+                preferred=_col_window(doc, ext["patient_ref"], ext["patient_ref"]),
+            ),
+            "panel_id": make_compact_anchor(
+                doc, ext["panel_id"]["span"], ext["panel_id"]["value"],
+                preferred=_col_window(doc, ext["panel_id"], ext["panel_id"]),
+            ),
+            "collected_at": make_compact_anchor(
+                doc, ext["collected_at"]["span"], ext["collected_at"]["value"],
+                preferred=_col_window(doc, ext["collected_at"], ext["collected_at"]),
+            ),
             "observation_status": make_compact_anchor(
-                doc, ext["observation_status"]["span"], ext["observation_status"]["value"]
+                doc, ext["observation_status"]["span"], ext["observation_status"]["value"],
+                preferred=_line_of_span(doc, ext["observation_status"]["span"]),
             ),
             "results": [
                 {
-                    "loinc_code": make_compact_anchor(doc, r["loinc_code"]["span"], r["loinc_code"]["value"]),
-                    "value": make_compact_anchor(doc, r["value"]["span"], r["value"]["value"]),
-                    "unit": make_compact_anchor(doc, r["unit"]["span"], r["unit"]["value"]),
-                    "ref_low": make_compact_anchor(doc, r["ref_low"]["span"], r["ref_low"]["value"]),
-                    "ref_high": make_compact_anchor(doc, r["ref_high"]["span"], r["ref_high"]["value"]),
-                    "flag": make_compact_anchor(doc, r["flag"]["span"], r["flag"]["value"]),
+                    "loinc_code": make_compact_anchor(
+                        doc, r["loinc_code"]["span"], r["loinc_code"]["value"],
+                        preferred=_col_window(doc, r["loinc_code"], r["loinc_code"]),
+                    ),
+                    "value": make_compact_anchor(
+                        doc, r["value"]["span"], r["value"]["value"],
+                        preferred=_col_window(doc, r["value"], r["unit"]),
+                    ),
+                    "unit": make_compact_anchor(
+                        doc, r["unit"]["span"], r["unit"]["value"],
+                        preferred=_col_window(doc, r["loinc_code"], r["unit"]),
+                    ),
+                    "ref_low": make_compact_anchor(
+                        doc, r["ref_low"]["span"], r["ref_low"]["value"],
+                        preferred=_col_window(doc, r["unit"], r["ref_low"]),
+                    ),
+                    "ref_high": make_compact_anchor(
+                        doc, r["ref_high"]["span"], r["ref_high"]["value"],
+                        preferred=_col_window(doc, r["unit"], r["ref_high"]),
+                    ),
+                    "flag": make_compact_anchor(
+                        doc, r["flag"]["span"], r["flag"]["value"],
+                        preferred=_col_window(doc, r["ref_low"], r["flag"]),
+                    ),
                 }
                 for r in ext["results"]
             ],
@@ -213,19 +263,52 @@ def extraction_to_model_target(doc: str, ext: dict[str, Any]) -> dict[str, Any]:
     elif dt == "medication_order":
         m = {
             "doc_type": dt,
-            "patient_ref": make_compact_anchor(doc, ext["patient_ref"]["span"], ext["patient_ref"]["value"]),
-            "order_id": make_compact_anchor(doc, ext["order_id"]["span"], ext["order_id"]["value"]),
-            "authored_on": make_compact_anchor(doc, ext["authored_on"]["span"], ext["authored_on"]["value"]),
-            "order_status": make_compact_anchor(doc, ext["order_status"]["span"], ext["order_status"]["value"]),
-            "order_intent": make_compact_anchor(doc, ext["order_intent"]["span"], ext["order_intent"]["value"]),
+            "patient_ref": make_compact_anchor(
+                doc, ext["patient_ref"]["span"], ext["patient_ref"]["value"],
+                preferred=_col_window(doc, ext["patient_ref"], ext["patient_ref"]),
+            ),
+            "order_id": make_compact_anchor(
+                doc, ext["order_id"]["span"], ext["order_id"]["value"],
+                preferred=_col_window(doc, ext["order_id"], ext["order_id"]),
+            ),
+            "authored_on": make_compact_anchor(
+                doc, ext["authored_on"]["span"], ext["authored_on"]["value"],
+                preferred=_col_window(doc, ext["authored_on"], ext["authored_on"]),
+            ),
+            "order_status": make_compact_anchor(
+                doc, ext["order_status"]["span"], ext["order_status"]["value"],
+                preferred=_line_of_span(doc, ext["order_status"]["span"]),
+            ),
+            "order_intent": make_compact_anchor(
+                doc, ext["order_intent"]["span"], ext["order_intent"]["value"],
+                preferred=_line_of_span(doc, ext["order_intent"]["span"]),
+            ),
             "medications": [
                 {
-                    "rxnorm_code": make_compact_anchor(doc, r["rxnorm_code"]["span"], r["rxnorm_code"]["value"]),
-                    "dose": make_compact_anchor(doc, r["dose"]["span"], r["dose"]["value"]),
-                    "unit": make_compact_anchor(doc, r["unit"]["span"], r["unit"]["value"]),
-                    "route": make_compact_anchor(doc, r["route"]["span"], r["route"]["value"]),
-                    "frequency": make_compact_anchor(doc, r["frequency"]["span"], r["frequency"]["value"]),
-                    "period": make_compact_anchor(doc, r["period"]["span"], r["period"]["value"]),
+                    "rxnorm_code": make_compact_anchor(
+                        doc, r["rxnorm_code"]["span"], r["rxnorm_code"]["value"],
+                        preferred=_col_window(doc, r["rxnorm_code"], r["dose"]),
+                    ),
+                    "dose": make_compact_anchor(
+                        doc, r["dose"]["span"], r["dose"]["value"],
+                        preferred=_col_window(doc, r["dose"], r["route"]),
+                    ),
+                    "unit": make_compact_anchor(
+                        doc, r["unit"]["span"], r["unit"]["value"],
+                        preferred=_col_window(doc, r["rxnorm_code"], r["unit"]),
+                    ),
+                    "route": make_compact_anchor(
+                        doc, r["route"]["span"], r["route"]["value"],
+                        preferred=_col_window(doc, r["rxnorm_code"], r["route"]),
+                    ),
+                    "frequency": make_compact_anchor(
+                        doc, r["frequency"]["span"], r["frequency"]["value"],
+                        preferred=_col_window(doc, r["unit"], r["frequency"]),
+                    ),
+                    "period": make_compact_anchor(
+                        doc, r["period"]["span"], r["period"]["value"],
+                        preferred=_col_window(doc, r["rxnorm_code"], r["period"]),
+                    ),
                 }
                 for r in ext["medications"]
             ],
@@ -233,21 +316,36 @@ def extraction_to_model_target(doc: str, ext: dict[str, Any]) -> dict[str, Any]:
     else:
         m = {
             "doc_type": dt,
-            "patient_ref": make_compact_anchor(doc, ext["patient_ref"]["span"], ext["patient_ref"]["value"]),
-            "list_id": make_compact_anchor(doc, ext["list_id"]["span"], ext["list_id"]["value"]),
+            "patient_ref": make_compact_anchor(
+                doc, ext["patient_ref"]["span"], ext["patient_ref"]["value"],
+                preferred=_col_window(doc, ext["patient_ref"], ext["patient_ref"]),
+            ),
+            "list_id": make_compact_anchor(
+                doc, ext["list_id"]["span"], ext["list_id"]["value"],
+                preferred=_col_window(doc, ext["list_id"], ext["list_id"]),
+            ),
             "recorded_date": make_compact_anchor(
-                doc, ext["recorded_date"]["span"], ext["recorded_date"]["value"]
+                doc, ext["recorded_date"]["span"], ext["recorded_date"]["value"],
+                preferred=_line_of_span(doc, ext["recorded_date"]["span"]),
             ),
             "conditions": [
                 {
-                    "icd10_code": make_compact_anchor(doc, r["icd10_code"]["span"], r["icd10_code"]["value"]),
+                    "icd10_code": make_compact_anchor(
+                        doc, r["icd10_code"]["span"], r["icd10_code"]["value"],
+                        preferred=_col_window(doc, r["icd10_code"], r["icd10_code"]),
+                    ),
                     "clinical_status": make_compact_anchor(
-                        doc, r["clinical_status"]["span"], r["clinical_status"]["value"]
+                        doc, r["clinical_status"]["span"], r["clinical_status"]["value"],
+                        preferred=_col_window(doc, r["icd10_code"], r["clinical_status"]),
                     ),
                     "verification_status": make_compact_anchor(
-                        doc, r["verification_status"]["span"], r["verification_status"]["value"]
+                        doc, r["verification_status"]["span"], r["verification_status"]["value"],
+                        preferred=_col_window(doc, r["icd10_code"], r["verification_status"]),
                     ),
-                    "onset_date": make_compact_anchor(doc, r["onset_date"]["span"], r["onset_date"]["value"]),
+                    "onset_date": make_compact_anchor(
+                        doc, r["onset_date"]["span"], r["onset_date"]["value"],
+                        preferred=_col_window(doc, r["icd10_code"], r["onset_date"]),
+                    ),
                 }
                 for r in ext["conditions"]
             ],
