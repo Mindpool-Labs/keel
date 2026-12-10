@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-fhir-validate-request-v1.schema.json",
+  "title": "KeelFhirValidateRequestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "doc_type", "document_text", "extraction"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "doc_type": {
+      "type": "string",
+      "enum": ["lab_result_panel", "medication_order", "problem_list"]
+    },
+    "document_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "extraction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "doc_type",
+            "patient_ref",
+            "panel_id",
+            "collected_at",
+            "observation_status",
+            "results"
+          ],
+          "properties": {
+            "doc_type": { "const": "lab_result_panel" },
+            "patient_ref": { "$ref": "#/$defs/groundedString" },
+            "panel_id": { "$ref": "#/$defs/groundedString" },
+            "collected_at": { "$ref": "#/$defs/groundedString" },
+            "observation_status": { "$ref": "#/$defs/groundedString" },
+            "results": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["loinc_code", "value", "unit", "ref_low", "ref_high", "flag"],
+                "properties": {
+                  "loinc_code": { "$ref": "#/$defs/groundedString" },
+                  "value": { "$ref": "#/$defs/groundedString" },
+                  "unit": { "$ref": "#/$defs/groundedString" },
+                  "ref_low": { "$ref": "#/$defs/groundedString" },
+                  "ref_high": { "$ref": "#/$defs/groundedString" },
+                  "flag": { "$ref": "#/$defs/groundedString" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "doc_type",
+            "patient_ref",
+            "order_id",
+            "authored_on",
+            "order_status",
+            "order_intent",
+            "medications"
+          ],
+          "properties": {
+            "doc_type": { "const": "medication_order" },
+            "patient_ref": { "$ref": "#/$defs/groundedString" },
+            "order_id": { "$ref": "#/$defs/groundedString" },
+            "authored_on": { "$ref": "#/$defs/groundedString" },
+            "order_status": { "$ref": "#/$defs/groundedString" },
+            "order_intent": { "$ref": "#/$defs/groundedString" },
+            "medications": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["rxnorm_code", "dose", "unit", "route", "frequency", "period"],
+                "properties": {
+                  "rxnorm_code": { "$ref": "#/$defs/groundedString" },
+                  "dose": { "$ref": "#/$defs/groundedString" },
+                  "unit": { "$ref": "#/$defs/groundedString" },
+                  "route": { "$ref": "#/$defs/groundedString" },
+                  "frequency": { "$ref": "#/$defs/groundedString" },
+                  "period": { "$ref": "#/$defs/groundedString" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["doc_type", "patient_ref", "list_id", "recorded_date", "conditions"],
+          "properties": {
+            "doc_type": { "const": "problem_list" },
+            "patient_ref": { "$ref": "#/$defs/groundedString" },
+            "list_id": { "$ref": "#/$defs/groundedString" },
+            "recorded_date": { "$ref": "#/$defs/groundedString" },
+            "conditions": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["icd10_code", "clinical_status", "verification_status", "onset_date"],
+                "properties": {
+                  "icd10_code": { "$ref": "#/$defs/groundedString" },
+                  "clinical_status": { "$ref": "#/$defs/groundedString" },
+                  "verification_status": { "$ref": "#/$defs/groundedString" },
+                  "onset_date": { "$ref": "#/$defs/groundedString" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "groundedString": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "span"],
+      "properties": {
+        "value": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "span": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "type": "integer", "minimum": 0 },
+            "end": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    }
+  }
+}

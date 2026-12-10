@@ -302,6 +302,39 @@ impl<B: GeneratorBackend> Service<B> {
                     "max_items_per_section": max_items,
                 })
             }
+            AnyPackManifest::Fhir(fhir_pack) => {
+                let (allowed_doc_types, identifier_policy, max_doc_bytes, max_items) =
+                    if let KeelPolicy::Fhir(pol) = &self.policy {
+                        (
+                            pol.allowed_doc_types.as_slice(),
+                            pol.identifier_policy,
+                            pol.max_document_bytes,
+                            pol.max_items_per_section,
+                        )
+                    } else {
+                        (
+                            fhir_pack.accepted_doc_types(),
+                            fhir_pack.identifier_policy(),
+                            fhir_pack.max_document_bytes(),
+                            fhir_pack.max_items_per_section(),
+                        )
+                    };
+                json!({
+                    "tier": "owned",
+                    "origin": release.base_model(),
+                    "license": release.license(),
+                    "pack_id": release.pack_id(),
+                    "pack_kind": fhir_pack.pack_kind(),
+                    "fhir_version": fhir_pack.fhir_version(),
+                    "terminology_id": fhir_pack.terminology_id(),
+                    "identifier_policy": identifier_policy,
+                    "weights_sha256": release.weights_sha256(),
+                    "acceptance_sha256": self.verified.acceptance_sha256(),
+                    "accepted_doc_types": allowed_doc_types,
+                    "max_document_bytes": max_doc_bytes,
+                    "max_items_per_section": max_items,
+                })
+            }
         }
     }
 }
@@ -435,5 +468,6 @@ pub fn read_policy_for_release(
                     .map_err(|_| "policy_invalid")?;
             Ok(KeelPolicy::Oscal(effective))
         }
+        AnyPackManifest::Fhir(_) => Err("fhir_pipeline_not_wired"),
     }
 }

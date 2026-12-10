@@ -6,6 +6,7 @@
 //! database driver.
 
 pub mod error;
+pub mod fhir;
 pub mod finance;
 pub mod hash;
 pub mod identifier;
@@ -17,6 +18,16 @@ pub mod span;
 pub mod wire;
 
 pub use error::CoreError;
+pub use fhir::{
+    ConditionRow, FhirAbstainReasonCode, FhirBundle, FhirBundleEntry, FhirCodeableConcept,
+    FhirCoding, FhirCondition, FhirDecimal, FhirDecimalError, FhirDocType, FhirDosageInstruction,
+    FhirDoseAndRate, FhirExtractionV1, FhirMedicationRequest, FhirObservation, FhirProvenance,
+    FhirQuantity, FhirReference, FhirReferenceRange, FhirRefuseReasonCode, FhirResource,
+    FhirTiming, FhirTimingRepeat, FhirVerification, GroundedPeriod, IdentifierPolicy,
+    KeelFhirExtractRequestV1, KeelFhirPolicyV1, KeelFhirResponseV1, KeelFhirValidateRequestV1,
+    LabResultPanelExtraction, LabResultRow, MedicationOrderExtraction, MedicationRow,
+    ProblemListExtraction, FHIR_DECIMAL_SCALE,
+};
 pub use finance::{
     BalanceSheetExtraction, FinanceAbstainReasonCode, FinanceDocType, FinanceExtraction,
     FinanceRefuseReasonCode, FinanceVerification, GroundedDate, GroundedDecimal, GroundedText,

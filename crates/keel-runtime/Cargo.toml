@@ -8,6 +8,7 @@ rust-version.workspace = true
 
 [dependencies]
 keel-core.workspace = true
+keel-fhir.workspace = true
 keel-finance.workspace = true
 keel-grammar.workspace = true
 keel-oscal.workspace = true

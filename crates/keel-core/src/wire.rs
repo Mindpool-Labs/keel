@@ -5,8 +5,9 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::fhir::KeelFhirPolicyV1;
 use crate::finance::KeelFinancePolicyV1;
-use crate::limits::{FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, PACK_ID};
+use crate::limits::{FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, HEALTHCARE_FHIR_PACK_ID, PACK_ID};
 use crate::oscal::KeelOscalPolicyV1;
 
 /// Closed set of vertical pack kinds supported by Keel.
@@ -16,6 +17,7 @@ pub enum PackKind {
     SqlWarehouse,
     FinanceExtract,
     GovOscal,
+    HealthcareFhir,
 }
 
 impl PackKind {
@@ -25,6 +27,7 @@ impl PackKind {
             Self::SqlWarehouse => "sql_warehouse",
             Self::FinanceExtract => "finance_extract",
             Self::GovOscal => "gov_oscal",
+            Self::HealthcareFhir => "healthcare_fhir",
         }
     }
 }
@@ -36,6 +39,7 @@ pub fn pack_kind_for_id(pack_id: &str) -> Option<PackKind> {
         PACK_ID => Some(PackKind::SqlWarehouse),
         FINANCE_PACK_ID => Some(PackKind::FinanceExtract),
         GOV_OSCAL_PACK_ID => Some(PackKind::GovOscal),
+        HEALTHCARE_FHIR_PACK_ID => Some(PackKind::HealthcareFhir),
         _ => None,
     }
 }
@@ -46,6 +50,7 @@ pub enum KeelPolicy {
     Sql(KeelPolicyV1),
     Finance(KeelFinancePolicyV1),
     Oscal(KeelOscalPolicyV1),
+    Fhir(KeelFhirPolicyV1),
 }
 
 impl KeelPolicy {
@@ -55,6 +60,7 @@ impl KeelPolicy {
             Self::Sql(_) => PackKind::SqlWarehouse,
             Self::Finance(_) => PackKind::FinanceExtract,
             Self::Oscal(_) => PackKind::GovOscal,
+            Self::Fhir(_) => PackKind::HealthcareFhir,
         }
     }
 }

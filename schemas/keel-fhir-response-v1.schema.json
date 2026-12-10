@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-fhir-response-v1.schema.json",
+  "title": "KeelFhirResponseV1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "schema_version",
+        "doc_type",
+        "fhir_version",
+        "extraction",
+        "fhir_bundle",
+        "verification",
+        "provenance"
+      ],
+      "properties": {
+        "status": { "const": "extract" },
+        "schema_version": { "const": 1 },
+        "doc_type": {
+          "type": "string",
+          "enum": ["lab_result_panel", "medication_order", "problem_list"]
+        },
+        "fhir_version": { "const": "4.0.1" },
+        "extraction": { "type": "object" },
+        "fhir_bundle": { "type": "object" },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_valid",
+            "identifier_scan_passed",
+            "terminology_verified",
+            "units_verified",
+            "bounds_verified",
+            "source_interval_consistent",
+            "enums_grounded",
+            "spans_grounded",
+            "rows_bound",
+            "dates_ordered",
+            "fhir_bundle_valid",
+            "field_count",
+            "item_count"
+          ],
+          "properties": {
+            "schema_valid": { "const": true },
+            "identifier_scan_passed": { "const": true },
+            "terminology_verified": { "const": true },
+            "units_verified": { "const": true },
+            "bounds_verified": { "const": true },
+            "source_interval_consistent": { "const": true },
+            "enums_grounded": { "const": true },
+            "spans_grounded": { "const": true },
+            "rows_bound": { "const": true },
+            "dates_ordered": { "const": true },
+            "fhir_bundle_valid": { "const": true },
+            "field_count": { "type": "integer", "minimum": 1 },
+            "item_count": { "type": "integer", "minimum": 1, "maximum": 4 }
+          }
+        },
+        "score_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "schema_version", "doc_type", "reason_code", "provenance"],
+      "properties": {
+        "status": { "const": "abstain" },
+        "schema_version": { "const": 1 },
+        "doc_type": {
+          "type": "string",
+          "enum": ["lab_result_panel", "medication_order", "problem_list"]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": ["low_confidence", "model_output_malformed", "model_abstained"]
+        },
+        "score_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "schema_version", "doc_type", "reason_code", "provenance"],
+      "properties": {
+        "status": { "const": "refuse" },
+        "schema_version": { "const": 1 },
+        "doc_type": {
+          "type": "string",
+          "enum": ["lab_result_panel", "medication_order", "problem_list"]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "unsupported_document_type",
+            "unsupported_layout",
+            "identifier_detected",
+            "invalid_patient_ref",
+            "invalid_record_id",
+            "unknown_terminology_code",
+            "retired_terminology_code",
+            "non_billable_icd10_code",
+            "duplicate_terminology_code",
+            "invalid_decimal",
+            "unit_mismatch",
+            "route_not_allowed",
+            "invalid_frequency",
+            "invalid_period",
+            "value_out_of_bounds",
+            "reference_range_invalid",
+            "interpretation_mismatch",
+            "dose_out_of_bounds",
+            "daily_dose_exceeded",
+            "entered_in_error_status",
+            "clinical_status_conflict",
+            "invalid_enum",
+            "invalid_date",
+            "invalid_timestamp",
+            "date_order_invalid",
+            "span_out_of_bounds",
+            "span_mismatch",
+            "span_ambiguous",
+            "span_reuse",
+            "row_binding_failed",
+            "multi_record_unsupported",
+            "resource_limit_exceeded"
+          ]
+        },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    }
+  ],
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pack_id",
+        "quantization",
+        "release_sha256",
+        "acceptance_sha256",
+        "fit_sha256",
+        "terminology_sha256"
+      ],
+      "properties": {
+        "pack_id": { "const": "healthcare-fhir-v1" },
+        "quantization": { "type": "string", "enum": ["Q8_0", "Q4_K_M"] },
+        "release_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "acceptance_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "fit_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "terminology_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

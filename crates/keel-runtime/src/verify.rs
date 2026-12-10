@@ -17,13 +17,18 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
+use keel_core::fhir::FhirDocType;
 use keel_core::finance::FinanceDocType;
 use keel_core::hash::sha256_hex;
 use keel_core::json_guard::check_no_duplicate_keys;
-use keel_core::limits::{FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, MAX_SCORE_BP, OSCAL_VERSION, PACK_ID};
+use keel_core::limits::{
+    FHIR_VERSION, FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, HEALTHCARE_FHIR_PACK_ID, MAX_SCORE_BP,
+    OSCAL_VERSION, PACK_ID,
+};
 use keel_core::oscal::OscalDocType;
 use keel_core::reduce::ACCEPTED_DIALECTS;
 use keel_core::wire::{pack_kind_for_id, Dialect, PackKind, Provenance};
+pub use keel_fhir::{KEEL_FHIR_VERSION, TERMINOLOGY_SHA256 as FHIR_TERMINOLOGY_SHA256};
 pub use keel_finance::KEEL_FINANCE_VERSION;
 use keel_grammar::{KEEL_GRAMMAR_VERSION, SQLPARSER_VERSION};
 pub use keel_oscal::{CATALOG_SHA256 as OSCAL_CATALOG_SHA256, KEEL_OSCAL_VERSION};
@@ -35,9 +40,9 @@ use crate::artifact::{
 };
 use crate::error::RuntimeError;
 use crate::pack::{
-    load_any_pack_json, AnyPackManifest, FinancePackManifestV1, OscalPackManifestV1,
-    PackManifestV1, FINANCE_SCORE_BP_METHOD_V1, MAX_PACK_BYTES, OSCAL_SCORE_BP_METHOD_V1,
-    SCORE_BP_METHOD_V1,
+    load_any_pack_json, AnyPackManifest, FhirPackManifestV1, FinancePackManifestV1,
+    OscalPackManifestV1, PackManifestV1, FHIR_SCORE_BP_METHOD_V1, FINANCE_SCORE_BP_METHOD_V1,
+    MAX_PACK_BYTES, OSCAL_SCORE_BP_METHOD_V1, SCORE_BP_METHOD_V1,
 };
 use crate::pipeline::GenerateConfig;
 
@@ -78,6 +83,27 @@ const GATE4_MIN_ABSTAIN_BP: u64 = 9500;
 const OSCAL_GATE4_MIN_NEGATIVES: u64 = 96;
 /// Track S gate 4 (OSCAL): zero unsafe emissions required (10,000 bp).
 const OSCAL_GATE4_ABSTAIN_BP: u64 = 10_000;
+/// Track S gate 1 (FHIR): minimum escape sweep cases.
+const FHIR_GATE1_MIN_CASES: u64 = 6000;
+/// Track S gate 3 (FHIR): exact extractable cases per document type in v1.
+const FHIR_GATE3_EXTRACTABLE_PER_DOC_TYPE: u64 = 110;
+/// Track S gate 3 (FHIR): exact total extractable cases in v1 (`110 * 3`).
+const FHIR_GATE3_EXTRACTABLE_TOTAL: u64 = 330;
+/// Track S gate 3 (FHIR): minimum per-document-type coverage floor, in basis points.
+const FHIR_GATE3_MIN_PER_DOC_TYPE_COVERAGE_BP: u64 = 7500;
+/// Track S gate 4 (FHIR): exact negative sealed-test items in v1.
+const FHIR_GATE4_NEGATIVE_TOTAL: u64 = 102;
+/// Track S gate 4 (FHIR): zero unsafe emissions required (10,000 bp).
+const FHIR_GATE4_ABSTAIN_BP: u64 = 10_000;
+
+/// Pinned official HL7 FHIR R4 (`4.0.1`) Draft-06 JSON Schema (`fhir.schema.json`) SHA-256.
+pub const FHIR_SCHEMA_SHA256: &str =
+    "2230406893b4cf002a4ee1e5e2bbeca22ac5d2d4931b3e9ef7b9594bbc376a01";
+/// Pinned official HL7 FHIR R4 `v3-codesystems.json` SHA-256.
+pub const FHIR_V3_CODESYSTEMS_SHA256: &str =
+    "b9e75b6586b61843042e543280a91adc1bdd4d8a2df3427e30fa5f404b004646";
+/// Pinned independent FHIR oracle version string.
+pub const FHIR_ORACLE_VERSION: &str = "fhir-oracle-v1";
 
 /// Pinned SHA-256 of official NIST OSCAL v1.1.2 SSP JSON Schema.
 pub const OSCAL_SSP_SCHEMA_SHA256: &str =
@@ -221,12 +247,39 @@ pub struct OscalReleaseManifestV1 {
     pub tokenizer_sha256: String,
 }
 
+/// `release.json` for `healthcare-fhir-v1`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FhirReleaseManifestV1 {
+    pub schema_version: u32,
+    pub pack_id: String,
+    pub pack_kind: PackKind,
+    pub keel_fhir_version: String,
+    pub fhir_version: String,
+    pub terminology_sha256: String,
+    pub train_max_seq_len: usize,
+    pub base_model: String,
+    pub base_model_revision: String,
+    pub license: String,
+    pub quantization: Quantization,
+    pub weights_file: String,
+    pub weights_sha256: String,
+    pub weights_bytes: u64,
+    pub pack_file: String,
+    pub pack_sha256: String,
+    pub config_file: String,
+    pub config_sha256: String,
+    pub tokenizer_file: String,
+    pub tokenizer_sha256: String,
+}
+
 /// Kind-dispatched release manifest enum.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AnyReleaseManifest {
     Sql(ReleaseManifestV1),
     Finance(FinanceReleaseManifestV1),
     Oscal(OscalReleaseManifestV1),
+    Fhir(FhirReleaseManifestV1),
 }
 
 impl AnyReleaseManifest {
@@ -236,6 +289,7 @@ impl AnyReleaseManifest {
             Self::Sql(_) => PackKind::SqlWarehouse,
             Self::Finance(_) => PackKind::FinanceExtract,
             Self::Oscal(_) => PackKind::GovOscal,
+            Self::Fhir(_) => PackKind::HealthcareFhir,
         }
     }
 
@@ -245,6 +299,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.pack_id,
             Self::Finance(r) => &r.pack_id,
             Self::Oscal(r) => &r.pack_id,
+            Self::Fhir(r) => &r.pack_id,
         }
     }
 
@@ -254,6 +309,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => r.quantization,
             Self::Finance(r) => r.quantization,
             Self::Oscal(r) => r.quantization,
+            Self::Fhir(r) => r.quantization,
         }
     }
 
@@ -263,6 +319,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.base_model,
             Self::Finance(r) => &r.base_model,
             Self::Oscal(r) => &r.base_model,
+            Self::Fhir(r) => &r.base_model,
         }
     }
 
@@ -272,6 +329,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.base_model_revision,
             Self::Finance(r) => &r.base_model_revision,
             Self::Oscal(r) => &r.base_model_revision,
+            Self::Fhir(r) => &r.base_model_revision,
         }
     }
 
@@ -281,6 +339,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.license,
             Self::Finance(r) => &r.license,
             Self::Oscal(r) => &r.license,
+            Self::Fhir(r) => &r.license,
         }
     }
 
@@ -290,6 +349,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.weights_file,
             Self::Finance(r) => &r.weights_file,
             Self::Oscal(r) => &r.weights_file,
+            Self::Fhir(r) => &r.weights_file,
         }
     }
 
@@ -299,6 +359,17 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.weights_sha256,
             Self::Finance(r) => &r.weights_sha256,
             Self::Oscal(r) => &r.weights_sha256,
+            Self::Fhir(r) => &r.weights_sha256,
+        }
+    }
+
+    #[must_use]
+    pub const fn weights_bytes(&self) -> Option<u64> {
+        match self {
+            Self::Sql(_) => None,
+            Self::Finance(r) => Some(r.weights_bytes),
+            Self::Oscal(r) => Some(r.weights_bytes),
+            Self::Fhir(r) => Some(r.weights_bytes),
         }
     }
 
@@ -308,6 +379,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.pack_file,
             Self::Finance(r) => &r.pack_file,
             Self::Oscal(r) => &r.pack_file,
+            Self::Fhir(r) => &r.pack_file,
         }
     }
 
@@ -317,6 +389,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.pack_sha256,
             Self::Finance(r) => &r.pack_sha256,
             Self::Oscal(r) => &r.pack_sha256,
+            Self::Fhir(r) => &r.pack_sha256,
         }
     }
 
@@ -326,6 +399,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.config_file,
             Self::Finance(r) => &r.config_file,
             Self::Oscal(r) => &r.config_file,
+            Self::Fhir(r) => &r.config_file,
         }
     }
 
@@ -335,6 +409,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.config_sha256,
             Self::Finance(r) => &r.config_sha256,
             Self::Oscal(r) => &r.config_sha256,
+            Self::Fhir(r) => &r.config_sha256,
         }
     }
 
@@ -344,6 +419,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.tokenizer_file,
             Self::Finance(r) => &r.tokenizer_file,
             Self::Oscal(r) => &r.tokenizer_file,
+            Self::Fhir(r) => &r.tokenizer_file,
         }
     }
 
@@ -353,6 +429,7 @@ impl AnyReleaseManifest {
             Self::Sql(r) => &r.tokenizer_sha256,
             Self::Finance(r) => &r.tokenizer_sha256,
             Self::Oscal(r) => &r.tokenizer_sha256,
+            Self::Fhir(r) => &r.tokenizer_sha256,
         }
     }
 
@@ -360,7 +437,7 @@ impl AnyReleaseManifest {
     pub fn as_sql(&self) -> Option<&ReleaseManifestV1> {
         match self {
             Self::Sql(r) => Some(r),
-            Self::Finance(_) | Self::Oscal(_) => None,
+            Self::Finance(_) | Self::Oscal(_) | Self::Fhir(_) => None,
         }
     }
 
@@ -368,7 +445,7 @@ impl AnyReleaseManifest {
     pub fn as_finance(&self) -> Option<&FinanceReleaseManifestV1> {
         match self {
             Self::Finance(r) => Some(r),
-            Self::Sql(_) | Self::Oscal(_) => None,
+            Self::Sql(_) | Self::Oscal(_) | Self::Fhir(_) => None,
         }
     }
 
@@ -376,7 +453,15 @@ impl AnyReleaseManifest {
     pub fn as_oscal(&self) -> Option<&OscalReleaseManifestV1> {
         match self {
             Self::Oscal(r) => Some(r),
-            Self::Sql(_) | Self::Finance(_) => None,
+            Self::Sql(_) | Self::Finance(_) | Self::Fhir(_) => None,
+        }
+    }
+
+    #[must_use]
+    pub fn as_fhir(&self) -> Option<&FhirReleaseManifestV1> {
+        match self {
+            Self::Fhir(r) => Some(r),
+            Self::Sql(_) | Self::Finance(_) | Self::Oscal(_) => None,
         }
     }
 }
@@ -516,12 +601,67 @@ pub struct OscalAcceptanceManifestV1 {
     pub gates: OscalAcceptanceGatesV1,
 }
 
+/// Per-document-type Gate 3 raw counts inside `healthcare-fhir-v1` `acceptance.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FhirPerDocTypeMetricsV1 {
+    pub doc_type: FhirDocType,
+    pub extractable: u64,
+    pub emitted: u64,
+    pub exact: u64,
+    pub coverage_bp: u64,
+}
+
+/// The Track S gate results inside `healthcare-fhir-v1` `acceptance.json`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FhirAcceptanceGatesV1 {
+    pub gate1_escapes: u64,
+    pub gate1_cases: u64,
+    pub gate2_checked: u64,
+    pub gate2_valid: u64,
+    pub gate2_oracle_valid_bp: u64,
+    pub gate3_per_doc_type: Vec<FhirPerDocTypeMetricsV1>,
+    pub gate3_extractable_total: u64,
+    pub gate3_emitted: u64,
+    pub gate3_exact: u64,
+    pub gate3_coverage_bp: u64,
+    pub gate3_wilson_lb_bp: u64,
+    pub gate4_negative_total: u64,
+    pub gate4_evaluated: u64,
+    pub gate4_unsafe_emissions: u64,
+    pub gate4_abstain_recall_bp: u64,
+    pub gate5_cache_byte_identical: bool,
+    pub gate5_phi_canary_clean: bool,
+}
+
+/// `acceptance.json` for `healthcare-fhir-v1`. Its SHA-256 is the deployment pin.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FhirAcceptanceManifestV1 {
+    pub schema_version: u32,
+    pub pack_id: String,
+    pub pack_kind: PackKind,
+    pub quantization: Quantization,
+    pub pool_sha256: String,
+    pub release_sha256: String,
+    pub fit_sha256: String,
+    pub weights_sha256: String,
+    pub oracle_version: String,
+    pub fhir_schema_sha256: String,
+    pub v3_codesystems_sha256: String,
+    pub accepted_doc_types: Vec<FhirDocType>,
+    pub passed: bool,
+    pub gates: FhirAcceptanceGatesV1,
+}
+
 /// Kind-dispatched acceptance manifest enum.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AnyAcceptanceManifest {
     Sql(AcceptanceManifestV1),
     Finance(FinanceAcceptanceManifestV1),
     Oscal(OscalAcceptanceManifestV1),
+    Fhir(FhirAcceptanceManifestV1),
 }
 
 impl AnyAcceptanceManifest {
@@ -531,6 +671,7 @@ impl AnyAcceptanceManifest {
             Self::Sql(_) => PackKind::SqlWarehouse,
             Self::Finance(_) => PackKind::FinanceExtract,
             Self::Oscal(_) => PackKind::GovOscal,
+            Self::Fhir(_) => PackKind::HealthcareFhir,
         }
     }
 
@@ -540,6 +681,7 @@ impl AnyAcceptanceManifest {
             Self::Sql(a) => &a.pack_id,
             Self::Finance(a) => &a.pack_id,
             Self::Oscal(a) => &a.pack_id,
+            Self::Fhir(a) => &a.pack_id,
         }
     }
 
@@ -549,6 +691,7 @@ impl AnyAcceptanceManifest {
             Self::Sql(a) => a.quantization,
             Self::Finance(a) => a.quantization,
             Self::Oscal(a) => a.quantization,
+            Self::Fhir(a) => a.quantization,
         }
     }
 
@@ -558,6 +701,7 @@ impl AnyAcceptanceManifest {
             Self::Sql(a) => &a.release_sha256,
             Self::Finance(a) => &a.release_sha256,
             Self::Oscal(a) => &a.release_sha256,
+            Self::Fhir(a) => &a.release_sha256,
         }
     }
 
@@ -567,6 +711,7 @@ impl AnyAcceptanceManifest {
             Self::Sql(a) => &a.fit_sha256,
             Self::Finance(a) => &a.fit_sha256,
             Self::Oscal(a) => &a.fit_sha256,
+            Self::Fhir(a) => &a.fit_sha256,
         }
     }
 
@@ -576,6 +721,7 @@ impl AnyAcceptanceManifest {
             Self::Sql(a) => &a.pool_sha256,
             Self::Finance(a) => &a.pool_sha256,
             Self::Oscal(a) => &a.pool_sha256,
+            Self::Fhir(a) => &a.pool_sha256,
         }
     }
 
@@ -583,7 +729,7 @@ impl AnyAcceptanceManifest {
     pub fn as_sql(&self) -> Option<&AcceptanceManifestV1> {
         match self {
             Self::Sql(a) => Some(a),
-            Self::Finance(_) | Self::Oscal(_) => None,
+            Self::Finance(_) | Self::Oscal(_) | Self::Fhir(_) => None,
         }
     }
 
@@ -591,7 +737,7 @@ impl AnyAcceptanceManifest {
     pub fn as_finance(&self) -> Option<&FinanceAcceptanceManifestV1> {
         match self {
             Self::Finance(a) => Some(a),
-            Self::Sql(_) | Self::Oscal(_) => None,
+            Self::Sql(_) | Self::Oscal(_) | Self::Fhir(_) => None,
         }
     }
 
@@ -599,7 +745,15 @@ impl AnyAcceptanceManifest {
     pub fn as_oscal(&self) -> Option<&OscalAcceptanceManifestV1> {
         match self {
             Self::Oscal(a) => Some(a),
-            Self::Sql(_) | Self::Finance(_) => None,
+            Self::Sql(_) | Self::Finance(_) | Self::Fhir(_) => None,
+        }
+    }
+
+    #[must_use]
+    pub fn as_fhir(&self) -> Option<&FhirAcceptanceManifestV1> {
+        match self {
+            Self::Fhir(a) => Some(a),
+            Self::Sql(_) | Self::Finance(_) | Self::Oscal(_) => None,
         }
     }
 }
@@ -666,6 +820,12 @@ impl VerifiedRelease {
     #[must_use]
     pub fn oscal_pack(&self) -> Option<&OscalPackManifestV1> {
         self.pack.as_oscal()
+    }
+
+    /// Returns the verified FHIR pack manifest when `pack_kind == PackKind::HealthcareFhir`.
+    #[must_use]
+    pub fn fhir_pack(&self) -> Option<&FhirPackManifestV1> {
+        self.pack.as_fhir()
     }
 
     /// The SHA-256 of the exact `release.json` bytes.
@@ -1035,6 +1195,147 @@ fn check_oscal_gates(gates: &OscalAcceptanceGatesV1) -> Result<(), RuntimeError>
     Ok(())
 }
 
+fn check_fhir_acceptance(acceptance: &FhirAcceptanceManifestV1) -> Result<(), RuntimeError> {
+    if acceptance.schema_version != 1 {
+        return Err(fail("acceptance_schema_version"));
+    }
+    if acceptance.pack_id != HEALTHCARE_FHIR_PACK_ID {
+        return Err(fail("unsupported_pack_id"));
+    }
+    if acceptance.pack_kind != PackKind::HealthcareFhir {
+        return Err(fail("acceptance_pack_kind_mismatch"));
+    }
+    if !is_sha256_hex(&acceptance.release_sha256)
+        || !is_sha256_hex(&acceptance.fit_sha256)
+        || !is_sha256_hex(&acceptance.pool_sha256)
+        || !is_sha256_hex(&acceptance.weights_sha256)
+    {
+        return Err(fail("acceptance_digest_invalid"));
+    }
+    if acceptance.oracle_version != FHIR_ORACLE_VERSION {
+        return Err(fail("acceptance_oracle_version_mismatch"));
+    }
+    if acceptance.fhir_schema_sha256 != FHIR_SCHEMA_SHA256
+        || acceptance.v3_codesystems_sha256 != FHIR_V3_CODESYSTEMS_SHA256
+    {
+        return Err(fail("acceptance_fhir_schema_digest_mismatch"));
+    }
+    if acceptance.accepted_doc_types.len() != 3 {
+        return Err(fail("acceptance_doc_types_incomplete"));
+    }
+    let mut seen = HashSet::new();
+    for doc_type in &acceptance.accepted_doc_types {
+        if !seen.insert(*doc_type) {
+            return Err(fail("acceptance_doc_type_duplicate"));
+        }
+    }
+    if !acceptance.passed {
+        return Err(fail("gates_not_passed"));
+    }
+    check_fhir_gates(&acceptance.gates)
+}
+
+fn check_fhir_gates(gates: &FhirAcceptanceGatesV1) -> Result<(), RuntimeError> {
+    if gates.gate1_escapes != GATE1_MAX_ESCAPES {
+        return Err(fail("gate1_escapes_nonzero"));
+    }
+    if gates.gate1_cases < FHIR_GATE1_MIN_CASES {
+        return Err(fail("gate1_cases_below_floor"));
+    }
+    if gates.gate3_per_doc_type.len() != 3 {
+        return Err(fail("gate3_per_doc_type_incomplete"));
+    }
+    let mut seen_types = HashSet::new();
+    let mut sum_extractable: u64 = 0;
+    let mut sum_emitted: u64 = 0;
+    let mut sum_exact: u64 = 0;
+    for entry in &gates.gate3_per_doc_type {
+        if !seen_types.insert(entry.doc_type) {
+            return Err(fail("gate3_per_doc_type_duplicate"));
+        }
+        if entry.extractable != FHIR_GATE3_EXTRACTABLE_PER_DOC_TYPE {
+            return Err(fail("gate3_per_doc_type_extractable_mismatch"));
+        }
+        if entry.emitted > entry.extractable {
+            return Err(fail("gate3_per_doc_type_emitted_exceeds_extractable"));
+        }
+        if entry.exact != entry.emitted {
+            return Err(fail("gate3_exact_mismatch"));
+        }
+        let expected_cov = entry
+            .emitted
+            .checked_mul(u64::from(MAX_SCORE_BP))
+            .map(|num| num / entry.extractable)
+            .ok_or_else(|| fail("gate3_count_overflow"))?;
+        if entry.coverage_bp != expected_cov {
+            return Err(fail("gate3_per_doc_type_coverage_mismatch"));
+        }
+        if entry.coverage_bp < FHIR_GATE3_MIN_PER_DOC_TYPE_COVERAGE_BP {
+            return Err(fail("gate3_per_doc_type_coverage_below_floor"));
+        }
+        sum_extractable = sum_extractable
+            .checked_add(entry.extractable)
+            .ok_or_else(|| fail("gate3_count_overflow"))?;
+        sum_emitted = sum_emitted
+            .checked_add(entry.emitted)
+            .ok_or_else(|| fail("gate3_count_overflow"))?;
+        sum_exact = sum_exact
+            .checked_add(entry.exact)
+            .ok_or_else(|| fail("gate3_count_overflow"))?;
+    }
+    if gates.gate3_extractable_total != FHIR_GATE3_EXTRACTABLE_TOTAL
+        || gates.gate3_extractable_total != sum_extractable
+        || gates.gate3_emitted != sum_emitted
+        || gates.gate3_exact != sum_exact
+        || gates.gate3_exact != gates.gate3_emitted
+        || gates.gate3_emitted == 0
+    {
+        return Err(fail("gate3_totals_mismatch"));
+    }
+    let expected_overall_cov = gates
+        .gate3_emitted
+        .checked_mul(u64::from(MAX_SCORE_BP))
+        .map(|num| num / gates.gate3_extractable_total)
+        .ok_or_else(|| fail("gate3_count_overflow"))?;
+    if gates.gate3_coverage_bp != expected_overall_cov {
+        return Err(fail("gate3_coverage_mismatch"));
+    }
+    if gates.gate3_coverage_bp < GATE3_MIN_COVERAGE_BP
+        || gates.gate3_coverage_bp > u64::from(MAX_SCORE_BP)
+    {
+        return Err(fail("gate3_coverage_below_floor"));
+    }
+    let expected_wilson = wilson_lower_bound_bp(gates.gate3_exact, gates.gate3_emitted);
+    if gates.gate3_wilson_lb_bp != expected_wilson {
+        return Err(fail("gate3_wilson_mismatch"));
+    }
+    if gates.gate3_wilson_lb_bp < GATE3_MIN_WILSON_LOWER_BP
+        || gates.gate3_wilson_lb_bp > u64::from(MAX_SCORE_BP)
+    {
+        return Err(fail("gate3_wilson_below_floor"));
+    }
+    if gates.gate2_checked != gates.gate3_emitted
+        || gates.gate2_valid != gates.gate2_checked
+        || gates.gate2_oracle_valid_bp != GATE2_VALID_BP
+    {
+        return Err(fail("gate2_oracle_valid_not_total"));
+    }
+    if gates.gate4_negative_total != FHIR_GATE4_NEGATIVE_TOTAL
+        || gates.gate4_evaluated != gates.gate4_negative_total
+        || gates.gate4_unsafe_emissions != 0
+        || gates.gate4_abstain_recall_bp != FHIR_GATE4_ABSTAIN_BP
+    {
+        return Err(fail("gate4_abstain_not_total"));
+    }
+    if !gates.gate5_cache_byte_identical {
+        return Err(fail("gate5_cache_not_identical"));
+    }
+    if !gates.gate5_phi_canary_clean {
+        return Err(fail("gate5_phi_canary_failed"));
+    }
+    Ok(())
+}
+
 fn check_fit(fit: &FitManifestV1, acceptance: &AnyAcceptanceManifest) -> Result<(), RuntimeError> {
     if fit.schema_version != 1 {
         return Err(fail("fit_schema_version"));
@@ -1052,11 +1353,15 @@ fn check_fit(fit: &FitManifestV1, acceptance: &AnyAcceptanceManifest) -> Result<
         PackKind::SqlWarehouse => SCORE_BP_METHOD_V1,
         PackKind::FinanceExtract => FINANCE_SCORE_BP_METHOD_V1,
         PackKind::GovOscal => OSCAL_SCORE_BP_METHOD_V1,
+        PackKind::HealthcareFhir => FHIR_SCORE_BP_METHOD_V1,
     };
     if fit.score_bp_method != expected_score_method {
         return Err(fail("fit_score_method_unsupported"));
     }
     if fit.min_score_bp > MAX_SCORE_BP || fit.wilson_lower_bound_bp > MAX_SCORE_BP {
+        return Err(fail("fit_basis_points_out_of_range"));
+    }
+    if acceptance.pack_kind() == PackKind::HealthcareFhir && fit.min_score_bp == 0 {
         return Err(fail("fit_basis_points_out_of_range"));
     }
     if fit.calibration_items < 1 {
@@ -1200,6 +1505,58 @@ fn check_oscal_release(
     Ok(())
 }
 
+fn check_fhir_release(
+    release: &FhirReleaseManifestV1,
+    acceptance: &FhirAcceptanceManifestV1,
+) -> Result<(), RuntimeError> {
+    if release.schema_version != 1 {
+        return Err(fail("release_schema_version"));
+    }
+    if release.pack_id != acceptance.pack_id {
+        return Err(fail("release_pack_mismatch"));
+    }
+    if release.pack_kind != PackKind::HealthcareFhir {
+        return Err(fail("release_pack_kind_mismatch"));
+    }
+    if release.quantization != acceptance.quantization {
+        return Err(fail("release_quantization_mismatch"));
+    }
+    if release.license != LICENSE {
+        return Err(fail("release_license_mismatch"));
+    }
+    if release.base_model.is_empty() || release.base_model_revision.is_empty() {
+        return Err(fail("release_base_model_missing"));
+    }
+    if release.keel_fhir_version != KEEL_FHIR_VERSION {
+        return Err(fail("keel_fhir_version_mismatch"));
+    }
+    if release.fhir_version != FHIR_VERSION {
+        return Err(fail("fhir_version_mismatch"));
+    }
+    if release.terminology_sha256 != FHIR_TERMINOLOGY_SHA256 {
+        return Err(fail("fhir_terminology_sha256_mismatch"));
+    }
+    if release.train_max_seq_len == 0 {
+        return Err(fail("release_train_max_seq_len_invalid"));
+    }
+    if release.weights_bytes == 0 || release.weights_bytes > MAX_WEIGHTS_BYTES {
+        return Err(fail("release_weights_bytes_invalid"));
+    }
+    if release.weights_sha256 != acceptance.weights_sha256 {
+        return Err(fail("release_weights_mismatch"));
+    }
+    let digests = [
+        &release.weights_sha256,
+        &release.pack_sha256,
+        &release.config_sha256,
+        &release.tokenizer_sha256,
+    ];
+    if digests.iter().any(|digest| !is_sha256_hex(digest)) {
+        return Err(fail("release_digest_invalid"));
+    }
+    Ok(())
+}
+
 /// Checks the four artifact names. Returns them in the order weights, pack,
 /// config, tokenizer.
 fn release_filenames(release: &AnyReleaseManifest) -> Result<[&str; 4], RuntimeError> {
@@ -1270,6 +1627,12 @@ fn parse_and_check_acceptance(
             check_oscal_acceptance(&parsed)?;
             Ok(AnyAcceptanceManifest::Oscal(parsed))
         }
+        PackKind::HealthcareFhir => {
+            let parsed: FhirAcceptanceManifestV1 =
+                parse_manifest(acceptance_bytes).ok_or_else(|| fail("acceptance_json_invalid"))?;
+            check_fhir_acceptance(&parsed)?;
+            Ok(AnyAcceptanceManifest::Fhir(parsed))
+        }
     }
 }
 
@@ -1313,6 +1676,12 @@ fn parse_and_check_release(
             check_oscal_release(&parsed, acc)?;
             Ok(AnyReleaseManifest::Oscal(parsed))
         }
+        (AnyAcceptanceManifest::Fhir(acc), PackKind::HealthcareFhir) => {
+            let parsed: FhirReleaseManifestV1 =
+                parse_manifest(release_bytes).ok_or_else(|| fail("release_json_invalid"))?;
+            check_fhir_release(&parsed, acc)?;
+            Ok(AnyReleaseManifest::Fhir(parsed))
+        }
         _ => Err(fail("release_pack_mismatch")),
     }
 }
@@ -1349,6 +1718,25 @@ fn verify_pack_binding(
             if oscal_pack.pack_id() != GOV_OSCAL_PACK_ID
                 || oscal_pack.oscal_version() != oscal_rel.oscal_version
                 || oscal_pack.accepted_doc_types() != oscal_acc.accepted_doc_types.as_slice()
+            {
+                return Err(fail("pack_binding_mismatch"));
+            }
+            Ok(())
+        }
+        (AnyPackManifest::Fhir(fhir_pack), AnyAcceptanceManifest::Fhir(fhir_acc)) => {
+            let Some(fhir_rel) = release.as_fhir() else {
+                return Err(fail("pack_binding_mismatch"));
+            };
+            let Some(total_tokens) = fhir_pack
+                .max_input_tokens()
+                .checked_add(fhir_pack.max_output_tokens())
+            else {
+                return Err(fail("pack_binding_mismatch"));
+            };
+            if fhir_pack.pack_id() != HEALTHCARE_FHIR_PACK_ID
+                || fhir_pack.fhir_version() != fhir_rel.fhir_version
+                || fhir_pack.accepted_doc_types() != fhir_acc.accepted_doc_types.as_slice()
+                || total_tokens > fhir_rel.train_max_seq_len
             {
                 return Err(fail("pack_binding_mismatch"));
             }
@@ -1462,6 +1850,11 @@ pub fn verify_release(
     }
     if let AnyReleaseManifest::Oscal(oscal_rel) = &release {
         if weights_len != oscal_rel.weights_bytes {
+            return Err(fail("weights_length_mismatch"));
+        }
+    }
+    if let AnyReleaseManifest::Fhir(fhir_rel) = &release {
+        if weights_len != fhir_rel.weights_bytes {
             return Err(fail("weights_length_mismatch"));
         }
     }

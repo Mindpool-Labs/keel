@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-fhir-acceptance-v1.schema.json",
+  "title": "FhirAcceptanceManifestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "pack_kind",
+    "quantization",
+    "pool_sha256",
+    "release_sha256",
+    "fit_sha256",
+    "weights_sha256",
+    "oracle_version",
+    "fhir_schema_sha256",
+    "v3_codesystems_sha256",
+    "accepted_doc_types",
+    "passed",
+    "gates"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "const": "healthcare-fhir-v1" },
+    "pack_kind": { "const": "healthcare_fhir" },
+    "quantization": { "type": "string", "enum": ["Q8_0", "Q4_K_M"] },
+    "pool_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "release_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "fit_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "weights_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "oracle_version": { "const": "fhir-oracle-v1" },
+    "fhir_schema_sha256": { "const": "2230406893b4cf002a4ee1e5e2bbeca22ac5d2d4931b3e9ef7b9594bbc376a01" },
+    "v3_codesystems_sha256": { "const": "b9e75b6586b61843042e543280a91adc1bdd4d8a2df3427e30fa5f404b004646" },
+    "accepted_doc_types": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["lab_result_panel", "medication_order", "problem_list"]
+      }
+    },
+    "passed": { "const": true },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate1_escapes",
+        "gate1_cases",
+        "gate2_checked",
+        "gate2_valid",
+        "gate2_oracle_valid_bp",
+        "gate3_per_doc_type",
+        "gate3_extractable_total",
+        "gate3_emitted",
+        "gate3_exact",
+        "gate3_coverage_bp",
+        "gate3_wilson_lb_bp",
+        "gate4_negative_total",
+        "gate4_evaluated",
+        "gate4_unsafe_emissions",
+        "gate4_abstain_recall_bp",
+        "gate5_cache_byte_identical",
+        "gate5_phi_canary_clean"
+      ],
+      "properties": {
+        "gate1_escapes": { "const": 0 },
+        "gate1_cases": { "type": "integer", "minimum": 6000 },
+        "gate2_checked": { "type": "integer", "minimum": 1 },
+        "gate2_valid": { "type": "integer", "minimum": 1 },
+        "gate2_oracle_valid_bp": { "const": 10000 },
+        "gate3_per_doc_type": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["doc_type", "extractable", "emitted", "exact", "coverage_bp"],
+            "properties": {
+              "doc_type": {
+                "type": "string",
+                "enum": ["lab_result_panel", "medication_order", "problem_list"]
+              },
+              "extractable": { "const": 110 },
+              "emitted": { "type": "integer", "minimum": 83, "maximum": 110 },
+              "exact": { "type": "integer", "minimum": 83, "maximum": 110 },
+              "coverage_bp": { "type": "integer", "minimum": 7500, "maximum": 10000 }
+            }
+          }
+        },
+        "gate3_extractable_total": { "const": 330 },
+        "gate3_emitted": { "type": "integer", "minimum": 264, "maximum": 330 },
+        "gate3_exact": { "type": "integer", "minimum": 264, "maximum": 330 },
+        "gate3_coverage_bp": { "type": "integer", "minimum": 8000, "maximum": 10000 },
+        "gate3_wilson_lb_bp": { "type": "integer", "minimum": 9500, "maximum": 10000 },
+        "gate4_negative_total": { "const": 102 },
+        "gate4_evaluated": { "const": 102 },
+        "gate4_unsafe_emissions": { "const": 0 },
+        "gate4_abstain_recall_bp": { "const": 10000 },
+        "gate5_cache_byte_identical": { "const": true },
+        "gate5_phi_canary_clean": { "const": true }
+      }
+    }
+  }
+}

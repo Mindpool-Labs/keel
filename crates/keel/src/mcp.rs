@@ -42,6 +42,10 @@ const OSCAL_EXTRACT_SCHEMA: &str =
     include_str!("../../../schemas/keel-oscal-extract-request-v1.schema.json");
 const OSCAL_VALIDATE_SCHEMA: &str =
     include_str!("../../../schemas/keel-oscal-validate-request-v1.schema.json");
+const FHIR_EXTRACT_SCHEMA: &str =
+    include_str!("../../../schemas/keel-fhir-extract-request-v1.schema.json");
+const FHIR_VALIDATE_SCHEMA: &str =
+    include_str!("../../../schemas/keel-fhir-validate-request-v1.schema.json");
 
 /// A JSON-RPC error. The message is always a fixed code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -243,6 +247,20 @@ fn tools_list(kind: PackKind) -> Value {
                     "name": "keel_validate_oscal",
                     "description": "Deterministically validate a candidate compliance extraction against NIST SP 800-53 Rev. 5.1.1+u4 and synthesize its OSCAL 1.1.2 fragment without running any model.",
                     "inputSchema": schema_or_object(OSCAL_VALIDATE_SCHEMA),
+                },
+            ]
+        }),
+        PackKind::HealthcareFhir => json!({
+            "tools": [
+                {
+                    "name": "keel_extract_fhir",
+                    "description": "Extract and synthesize a deterministic HL7 FHIR R4 (4.0.1) Bundle from a single-artifact structured clinical record (lab_result_panel, medication_order, problem_list) under the deployment policy.",
+                    "inputSchema": schema_or_object(FHIR_EXTRACT_SCHEMA),
+                },
+                {
+                    "name": "keel_validate_fhir",
+                    "description": "Deterministically validate a candidate clinical extraction against pinned LOINC/RxNorm/ICD-10-CM/UCUM/HL7 rules and synthesize its HL7 FHIR R4 Bundle without running any model.",
+                    "inputSchema": schema_or_object(FHIR_VALIDATE_SCHEMA),
                 },
             ]
         }),

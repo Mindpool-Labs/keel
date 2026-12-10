@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-fhir-extract-request-v1.schema.json",
+  "title": "KeelFhirExtractRequestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "doc_type", "document_text"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "doc_type": {
+      "type": "string",
+      "enum": ["lab_result_panel", "medication_order", "problem_list"]
+    },
+    "document_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  }
+}

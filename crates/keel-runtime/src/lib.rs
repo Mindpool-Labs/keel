@@ -29,8 +29,10 @@ pub use oscal_pipeline::{effective_oscal_policy, generate_oscal, render_oscal_pr
 pub use output::{parse_model_output, score_bp_from_logprobs, ModelRawOutput, ParsedModelOutput};
 pub use pack::{
     load_any_pack, load_any_pack_json, load_pack, load_pack_json, AnyPackManifest,
-    FinancePackManifestV1, OscalPackManifestV1, PackManifestV1, FINANCE_MAX_DOCUMENT_BYTES_LIMIT,
-    FINANCE_MAX_INPUT_TOKENS_LIMIT, FINANCE_MAX_LINE_ITEMS_LIMIT,
+    FhirPackManifestV1, FinancePackManifestV1, OscalPackManifestV1, PackManifestV1,
+    FHIR_MAX_DOCUMENT_BYTES_LIMIT, FHIR_MAX_INPUT_TOKENS_LIMIT, FHIR_MAX_ITEMS_PER_SECTION_LIMIT,
+    FHIR_MAX_OUTPUT_TOKENS_LIMIT, FHIR_PROMPT_FORMAT_V1, FHIR_SCORE_BP_METHOD_V1,
+    FINANCE_MAX_DOCUMENT_BYTES_LIMIT, FINANCE_MAX_INPUT_TOKENS_LIMIT, FINANCE_MAX_LINE_ITEMS_LIMIT,
     FINANCE_MAX_TOTAL_STATEMENT_LINES_LIMIT, FINANCE_PROMPT_FORMAT_V1, FINANCE_SCORE_BP_METHOD_V1,
     MAX_PACK_BYTES, OSCAL_MAX_DOCUMENT_BYTES_LIMIT, OSCAL_MAX_INPUT_TOKENS_LIMIT,
     OSCAL_MAX_ITEMS_PER_SECTION_LIMIT, OSCAL_PROMPT_FORMAT_V1, OSCAL_SCORE_BP_METHOD_V1,
@@ -46,11 +48,13 @@ pub use prefix_cache::{
 pub use prompt::{render_prompt, RenderedPrompt, PROMPT_FORMAT_V1};
 pub use verify::{
     verify_release, wilson_lower_bound_bp, AcceptanceGatesV1, AcceptanceManifestV1,
-    AnyAcceptanceManifest, AnyReleaseManifest, FinanceAcceptanceGatesV1,
+    AnyAcceptanceManifest, AnyReleaseManifest, FhirAcceptanceGatesV1, FhirAcceptanceManifestV1,
+    FhirPerDocTypeMetricsV1, FhirReleaseManifestV1, FinanceAcceptanceGatesV1,
     FinanceAcceptanceManifestV1, FinanceReleaseManifestV1, FitManifestV1, OscalAcceptanceGatesV1,
     OscalAcceptanceManifestV1, OscalPerDocTypeMetricsV1, OscalReleaseManifestV1,
-    OscalSchemaSha256sV1, Quantization, ReleaseManifestV1, VerifiedRelease, KEEL_FINANCE_VERSION,
-    KEEL_OSCAL_VERSION, MAX_CONFIG_BYTES, MAX_MANIFEST_BYTES, MAX_TOKENIZER_BYTES,
-    MAX_WEIGHTS_BYTES, OSCAL_AR_SCHEMA_SHA256, OSCAL_CATALOG_SHA256, OSCAL_POAM_SCHEMA_SHA256,
-    OSCAL_SSP_SCHEMA_SHA256,
+    OscalSchemaSha256sV1, Quantization, ReleaseManifestV1, VerifiedRelease, FHIR_ORACLE_VERSION,
+    FHIR_SCHEMA_SHA256, FHIR_TERMINOLOGY_SHA256, FHIR_V3_CODESYSTEMS_SHA256, KEEL_FHIR_VERSION,
+    KEEL_FINANCE_VERSION, KEEL_OSCAL_VERSION, MAX_CONFIG_BYTES, MAX_MANIFEST_BYTES,
+    MAX_TOKENIZER_BYTES, MAX_WEIGHTS_BYTES, OSCAL_AR_SCHEMA_SHA256, OSCAL_CATALOG_SHA256,
+    OSCAL_POAM_SCHEMA_SHA256, OSCAL_SSP_SCHEMA_SHA256,
 };

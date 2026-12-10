@@ -1,0 +1,1294 @@
+{
+  "schema_version": 1,
+  "terminology_id": "keel-uscdi-core-v1",
+  "fhir_version": "4.0.1",
+  "attribution_notice": "Contains clean-room USCDI core subset referencing LOINC (Regenstrief Institute, Inc., https://loinc.org), RxNorm (U.S. National Library of Medicine, Public Domain), ICD-10-CM FY2025 (CDC/NCHS, U.S. Public Domain), UCUM, and HL7 FHIR R4 v3 CodeSystems (CC0). Excludes AMA CPT and SNOMED CT.",
+  "active_loinc_codes": [
+    {
+      "code": "10839-9",
+      "display": "Troponin I.cardiac [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "ng/mL",
+      "unit_synonyms": [],
+      "min_plausible": "0.0",
+      "max_plausible": "50.0"
+    },
+    {
+      "code": "1742-6",
+      "display": "Alanine aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+      "ucum_unit": "U/L",
+      "unit_synonyms": [],
+      "min_plausible": "1.0",
+      "max_plausible": "5000.0"
+    },
+    {
+      "code": "1751-7",
+      "display": "Albumin [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "g/dL",
+      "unit_synonyms": [],
+      "min_plausible": "1.0",
+      "max_plausible": "7.0"
+    },
+    {
+      "code": "17861-6",
+      "display": "Calcium [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "4.0",
+      "max_plausible": "18.0"
+    },
+    {
+      "code": "19123-9",
+      "display": "Magnesium [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "0.5",
+      "max_plausible": "6.0"
+    },
+    {
+      "code": "1920-8",
+      "display": "Aspartate aminotransferase [Enzymatic activity/volume] in Serum or Plasma",
+      "ucum_unit": "U/L",
+      "unit_synonyms": [],
+      "min_plausible": "1.0",
+      "max_plausible": "5000.0"
+    },
+    {
+      "code": "1975-2",
+      "display": "Bilirubin.total [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "0.0",
+      "max_plausible": "40.0"
+    },
+    {
+      "code": "1988-5",
+      "display": "C reactive protein [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/L",
+      "unit_synonyms": [],
+      "min_plausible": "0.1",
+      "max_plausible": "500.0"
+    },
+    {
+      "code": "1989-3",
+      "display": "25-hydroxyvitamin D3 [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "ng/mL",
+      "unit_synonyms": [],
+      "min_plausible": "2.0",
+      "max_plausible": "200.0"
+    },
+    {
+      "code": "2028-9",
+      "display": "Carbon dioxide, total [Moles/volume] in Serum or Plasma",
+      "ucum_unit": "mmol/L",
+      "unit_synonyms": [],
+      "min_plausible": "5.0",
+      "max_plausible": "50.0"
+    },
+    {
+      "code": "2075-0",
+      "display": "Chloride [Moles/volume] in Serum or Plasma",
+      "ucum_unit": "mmol/L",
+      "unit_synonyms": [],
+      "min_plausible": "60.0",
+      "max_plausible": "140.0"
+    },
+    {
+      "code": "2085-9",
+      "display": "Cholesterol in HDL [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "10.0",
+      "max_plausible": "150.0"
+    },
+    {
+      "code": "2089-1",
+      "display": "Cholesterol in LDL [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "10.0",
+      "max_plausible": "500.0"
+    },
+    {
+      "code": "2093-3",
+      "display": "Cholesterol [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "50.0",
+      "max_plausible": "800.0"
+    },
+    {
+      "code": "2132-9",
+      "display": "Cobalamin (Vitamin B12) [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "pg/mL",
+      "unit_synonyms": [],
+      "min_plausible": "50.0",
+      "max_plausible": "3000.0"
+    },
+    {
+      "code": "2157-6",
+      "display": "Creatine kinase [Enzymatic activity/volume] in Serum or Plasma",
+      "ucum_unit": "U/L",
+      "unit_synonyms": [],
+      "min_plausible": "10.0",
+      "max_plausible": "50000.0"
+    },
+    {
+      "code": "2160-0",
+      "display": "Creatinine [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "0.1",
+      "max_plausible": "30.0"
+    },
+    {
+      "code": "2276-4",
+      "display": "Ferritin [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "ng/mL",
+      "unit_synonyms": [],
+      "min_plausible": "1.0",
+      "max_plausible": "5000.0"
+    },
+    {
+      "code": "2284-8",
+      "display": "Folate [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "ng/mL",
+      "unit_synonyms": [],
+      "min_plausible": "1.0",
+      "max_plausible": "50.0"
+    },
+    {
+      "code": "2345-7",
+      "display": "Glucose [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "15.0",
+      "max_plausible": "1200.0"
+    },
+    {
+      "code": "2498-4",
+      "display": "Iron [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "ug/dL",
+      "unit_synonyms": [],
+      "min_plausible": "10.0",
+      "max_plausible": "400.0"
+    },
+    {
+      "code": "2571-8",
+      "display": "Triglyceride [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "20.0",
+      "max_plausible": "4000.0"
+    },
+    {
+      "code": "2777-1",
+      "display": "Phosphate [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "0.5",
+      "max_plausible": "15.0"
+    },
+    {
+      "code": "2823-3",
+      "display": "Potassium [Moles/volume] in Serum or Plasma",
+      "ucum_unit": "mmol/L",
+      "unit_synonyms": [],
+      "min_plausible": "1.5",
+      "max_plausible": "10.0"
+    },
+    {
+      "code": "2885-2",
+      "display": "Protein [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "g/dL",
+      "unit_synonyms": [],
+      "min_plausible": "2.0",
+      "max_plausible": "14.0"
+    },
+    {
+      "code": "2951-2",
+      "display": "Sodium [Moles/volume] in Serum or Plasma",
+      "ucum_unit": "mmol/L",
+      "unit_synonyms": [],
+      "min_plausible": "100.0",
+      "max_plausible": "190.0"
+    },
+    {
+      "code": "3016-3",
+      "display": "Thyrotropin [Units/volume] in Serum or Plasma",
+      "ucum_unit": "m[IU]/L",
+      "unit_synonyms": [
+        "mIU/L"
+      ],
+      "min_plausible": "0.005",
+      "max_plausible": "200.0"
+    },
+    {
+      "code": "3024-7",
+      "display": "Thyroxine (T4) free [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "ng/dL",
+      "unit_synonyms": [],
+      "min_plausible": "0.1",
+      "max_plausible": "10.0"
+    },
+    {
+      "code": "3040-3",
+      "display": "Lipase [Enzymatic activity/volume] in Serum or Plasma",
+      "ucum_unit": "U/L",
+      "unit_synonyms": [],
+      "min_plausible": "5.0",
+      "max_plausible": "5000.0"
+    },
+    {
+      "code": "3051-0",
+      "display": "Triiodothyronine (T3) Free [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "pg/mL",
+      "unit_synonyms": [],
+      "min_plausible": "0.5",
+      "max_plausible": "30.0"
+    },
+    {
+      "code": "3084-1",
+      "display": "Urate [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "1.0",
+      "max_plausible": "20.0"
+    },
+    {
+      "code": "30934-4",
+      "display": "Natriuretic peptide B [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "pg/mL",
+      "unit_synonyms": [],
+      "min_plausible": "1.0",
+      "max_plausible": "35000.0"
+    },
+    {
+      "code": "3094-0",
+      "display": "Urea nitrogen [Mass/volume] in Serum or Plasma",
+      "ucum_unit": "mg/dL",
+      "unit_synonyms": [],
+      "min_plausible": "1.0",
+      "max_plausible": "250.0"
+    },
+    {
+      "code": "3173-2",
+      "display": "aPTT in Blood by Coagulation assay",
+      "ucum_unit": "s",
+      "unit_synonyms": [],
+      "min_plausible": "15.0",
+      "max_plausible": "180.0"
+    },
+    {
+      "code": "4544-3",
+      "display": "Hematocrit [Volume Fraction] of Blood by Automated count",
+      "ucum_unit": "%",
+      "unit_synonyms": [],
+      "min_plausible": "10.0",
+      "max_plausible": "75.0"
+    },
+    {
+      "code": "4548-4",
+      "display": "Hemoglobin A1c/Hemoglobin.total in Blood",
+      "ucum_unit": "%",
+      "unit_synonyms": [],
+      "min_plausible": "3.0",
+      "max_plausible": "20.0"
+    },
+    {
+      "code": "5902-2",
+      "display": "Prothrombin time (PT)",
+      "ucum_unit": "s",
+      "unit_synonyms": [],
+      "min_plausible": "7.0",
+      "max_plausible": "120.0"
+    },
+    {
+      "code": "6301-6",
+      "display": "INR in Platelet poor plasma by Coagulation assay",
+      "ucum_unit": "{INR}",
+      "unit_synonyms": [
+        "INR"
+      ],
+      "min_plausible": "0.5",
+      "max_plausible": "12.0"
+    },
+    {
+      "code": "6690-2",
+      "display": "Leukocytes [#/volume] in Blood by Automated count",
+      "ucum_unit": "10*3/uL",
+      "unit_synonyms": [
+        "K/uL"
+      ],
+      "min_plausible": "0.1",
+      "max_plausible": "200.0"
+    },
+    {
+      "code": "6768-6",
+      "display": "Alkaline phosphatase [Enzymatic activity/volume] in Serum or Plasma",
+      "ucum_unit": "U/L",
+      "unit_synonyms": [],
+      "min_plausible": "10.0",
+      "max_plausible": "2000.0"
+    },
+    {
+      "code": "718-7",
+      "display": "Hemoglobin [Mass/volume] in Blood",
+      "ucum_unit": "g/dL",
+      "unit_synonyms": [],
+      "min_plausible": "3.0",
+      "max_plausible": "25.0"
+    },
+    {
+      "code": "751-8",
+      "display": "Neutrophils [#/volume] in Blood by Automated count",
+      "ucum_unit": "10*3/uL",
+      "unit_synonyms": [
+        "K/uL"
+      ],
+      "min_plausible": "0.0",
+      "max_plausible": "100.0"
+    },
+    {
+      "code": "777-3",
+      "display": "Platelets [#/volume] in Blood by Automated count",
+      "ucum_unit": "10*3/uL",
+      "unit_synonyms": [
+        "K/uL"
+      ],
+      "min_plausible": "5.0",
+      "max_plausible": "1500.0"
+    },
+    {
+      "code": "785-6",
+      "display": "MCH [Entitic mass] by Automated count",
+      "ucum_unit": "pg",
+      "unit_synonyms": [],
+      "min_plausible": "15.0",
+      "max_plausible": "50.0"
+    },
+    {
+      "code": "786-4",
+      "display": "MCHC [Entitic Mass/volume] in Red Blood Cells by Automated count",
+      "ucum_unit": "g/dL",
+      "unit_synonyms": [],
+      "min_plausible": "20.0",
+      "max_plausible": "45.0"
+    },
+    {
+      "code": "787-2",
+      "display": "MCV [Entitic mean volume] in Red Blood Cells by Automated count",
+      "ucum_unit": "fL",
+      "unit_synonyms": [],
+      "min_plausible": "50.0",
+      "max_plausible": "140.0"
+    },
+    {
+      "code": "788-0",
+      "display": "Erythrocyte [DistWidth] in Blood by Automated count",
+      "ucum_unit": "%",
+      "unit_synonyms": [],
+      "min_plausible": "8.0",
+      "max_plausible": "35.0"
+    },
+    {
+      "code": "789-8",
+      "display": "Erythrocytes [#/volume] in Blood by Automated count",
+      "ucum_unit": "10*6/uL",
+      "unit_synonyms": [],
+      "min_plausible": "1.0",
+      "max_plausible": "10.0"
+    }
+  ],
+  "active_rxnorm_codes": [
+    {
+      "code": "10582",
+      "display": "levothyroxine",
+      "ucum_unit": "ug",
+      "unit_synonyms": [
+        "mcg"
+      ],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "12.5",
+      "max_single": "300",
+      "max_daily": "300"
+    },
+    {
+      "code": "11124",
+      "display": "vancomycin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "125",
+      "max_single": "2000",
+      "max_daily": "4000"
+    },
+    {
+      "code": "11289",
+      "display": "warfarin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "0.5",
+      "max_single": "15",
+      "max_daily": "15"
+    },
+    {
+      "code": "1191",
+      "display": "aspirin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "81",
+      "max_single": "650",
+      "max_daily": "4000"
+    },
+    {
+      "code": "1364430",
+      "display": "apixaban",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "2.5",
+      "max_single": "10",
+      "max_daily": "20"
+    },
+    {
+      "code": "1545653",
+      "display": "empagliflozin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "10",
+      "max_single": "25",
+      "max_daily": "25"
+    },
+    {
+      "code": "161",
+      "display": "acetaminophen",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "325",
+      "max_single": "1000",
+      "max_daily": "4000"
+    },
+    {
+      "code": "17767",
+      "display": "amlodipine",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "2.5",
+      "max_single": "10",
+      "max_daily": "10"
+    },
+    {
+      "code": "18631",
+      "display": "azithromycin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "250",
+      "max_single": "500",
+      "max_daily": "500"
+    },
+    {
+      "code": "1991302",
+      "display": "semaglutide",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO",
+        "SQ"
+      ],
+      "min_single": "0.25",
+      "max_single": "14",
+      "max_daily": "14"
+    },
+    {
+      "code": "20352",
+      "display": "carvedilol",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "3.125",
+      "max_single": "50",
+      "max_daily": "100"
+    },
+    {
+      "code": "2193",
+      "display": "ceftriaxone",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IM",
+        "IV"
+      ],
+      "min_single": "500",
+      "max_single": "2000",
+      "max_daily": "4000"
+    },
+    {
+      "code": "2231",
+      "display": "cephalexin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "250",
+      "max_single": "1000",
+      "max_daily": "4000"
+    },
+    {
+      "code": "25480",
+      "display": "gabapentin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "100",
+      "max_single": "1200",
+      "max_daily": "3600"
+    },
+    {
+      "code": "2551",
+      "display": "ciprofloxacin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "250",
+      "max_single": "750",
+      "max_daily": "1500"
+    },
+    {
+      "code": "26225",
+      "display": "ondansetron",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IM",
+        "IV",
+        "PO"
+      ],
+      "min_single": "4",
+      "max_single": "8",
+      "max_daily": "24"
+    },
+    {
+      "code": "274783",
+      "display": "insulin glargine",
+      "ucum_unit": "[IU]",
+      "unit_synonyms": [
+        "units"
+      ],
+      "allowed_routes": [
+        "SQ"
+      ],
+      "min_single": "2",
+      "max_single": "100",
+      "max_daily": "100"
+    },
+    {
+      "code": "29046",
+      "display": "lisinopril",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "2.5",
+      "max_single": "40",
+      "max_daily": "80"
+    },
+    {
+      "code": "301542",
+      "display": "rosuvastatin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "5",
+      "max_single": "40",
+      "max_daily": "40"
+    },
+    {
+      "code": "321988",
+      "display": "escitalopram",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "5",
+      "max_single": "20",
+      "max_daily": "20"
+    },
+    {
+      "code": "32968",
+      "display": "clopidogrel",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "75",
+      "max_single": "300",
+      "max_daily": "300"
+    },
+    {
+      "code": "3407",
+      "display": "digoxin",
+      "ucum_unit": "ug",
+      "unit_synonyms": [
+        "mcg"
+      ],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "62.5",
+      "max_single": "500",
+      "max_daily": "500"
+    },
+    {
+      "code": "3498",
+      "display": "diphenhydramine",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IM",
+        "IV",
+        "PO",
+        "TOPICAL"
+      ],
+      "min_single": "25",
+      "max_single": "50",
+      "max_daily": "300"
+    },
+    {
+      "code": "3640",
+      "display": "doxycycline",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "50",
+      "max_single": "100",
+      "max_daily": "200"
+    },
+    {
+      "code": "36437",
+      "display": "sertraline",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "25",
+      "max_single": "200",
+      "max_daily": "200"
+    },
+    {
+      "code": "40790",
+      "display": "pantoprazole",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "20",
+      "max_single": "40",
+      "max_daily": "80"
+    },
+    {
+      "code": "41126",
+      "display": "fluticasone",
+      "ucum_unit": "ug",
+      "unit_synonyms": [
+        "mcg"
+      ],
+      "allowed_routes": [
+        "IPINHL",
+        "TOPICAL"
+      ],
+      "min_single": "44",
+      "max_single": "500",
+      "max_daily": "1000"
+    },
+    {
+      "code": "4278",
+      "display": "famotidine",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "10",
+      "max_single": "40",
+      "max_daily": "80"
+    },
+    {
+      "code": "435",
+      "display": "albuterol",
+      "ucum_unit": "ug",
+      "unit_synonyms": [
+        "mcg"
+      ],
+      "allowed_routes": [
+        "IPINHL"
+      ],
+      "min_single": "90",
+      "max_single": "360",
+      "max_daily": "1440"
+    },
+    {
+      "code": "4603",
+      "display": "furosemide",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IM",
+        "IV",
+        "PO"
+      ],
+      "min_single": "10",
+      "max_single": "200",
+      "max_daily": "600"
+    },
+    {
+      "code": "519",
+      "display": "allopurinol",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "50",
+      "max_single": "300",
+      "max_daily": "800"
+    },
+    {
+      "code": "52175",
+      "display": "losartan",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "25",
+      "max_single": "100",
+      "max_daily": "100"
+    },
+    {
+      "code": "5487",
+      "display": "hydrochlorothiazide",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "12.5",
+      "max_single": "50",
+      "max_daily": "50"
+    },
+    {
+      "code": "5492",
+      "display": "hydrocortisone",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO",
+        "TOPICAL"
+      ],
+      "min_single": "5",
+      "max_single": "100",
+      "max_daily": "300"
+    },
+    {
+      "code": "5640",
+      "display": "ibuprofen",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "200",
+      "max_single": "800",
+      "max_daily": "3200"
+    },
+    {
+      "code": "67108",
+      "display": "enoxaparin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "SQ"
+      ],
+      "min_single": "30",
+      "max_single": "150",
+      "max_daily": "300"
+    },
+    {
+      "code": "6809",
+      "display": "metformin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "250",
+      "max_single": "1000",
+      "max_daily": "2550"
+    },
+    {
+      "code": "6918",
+      "display": "metoprolol",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "IV",
+        "PO"
+      ],
+      "min_single": "5",
+      "max_single": "200",
+      "max_daily": "400"
+    },
+    {
+      "code": "69749",
+      "display": "valsartan",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "40",
+      "max_single": "320",
+      "max_daily": "320"
+    },
+    {
+      "code": "723",
+      "display": "amoxicillin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "250",
+      "max_single": "1000",
+      "max_daily": "3000"
+    },
+    {
+      "code": "72625",
+      "display": "duloxetine",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "20",
+      "max_single": "60",
+      "max_daily": "120"
+    },
+    {
+      "code": "7646",
+      "display": "omeprazole",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "10",
+      "max_single": "40",
+      "max_daily": "80"
+    },
+    {
+      "code": "77492",
+      "display": "tamsulosin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "0.4",
+      "max_single": "0.8",
+      "max_daily": "0.8"
+    },
+    {
+      "code": "83367",
+      "display": "atorvastatin",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "10",
+      "max_single": "80",
+      "max_daily": "80"
+    },
+    {
+      "code": "86009",
+      "display": "insulin lispro",
+      "ucum_unit": "[IU]",
+      "unit_synonyms": [
+        "units"
+      ],
+      "allowed_routes": [
+        "IV",
+        "SQ"
+      ],
+      "min_single": "1",
+      "max_single": "50",
+      "max_daily": "150"
+    },
+    {
+      "code": "8640",
+      "display": "prednisone",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "1",
+      "max_single": "80",
+      "max_daily": "80"
+    },
+    {
+      "code": "88249",
+      "display": "montelukast",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "4",
+      "max_single": "10",
+      "max_daily": "10"
+    },
+    {
+      "code": "9997",
+      "display": "spironolactone",
+      "ucum_unit": "mg",
+      "unit_synonyms": [],
+      "allowed_routes": [
+        "PO"
+      ],
+      "min_single": "12.5",
+      "max_single": "200",
+      "max_daily": "400"
+    }
+  ],
+  "retired_rxnorm_codes": [
+    {
+      "code": "1000030",
+      "display": "methenamine mandelate 500 MG / sodium phosphate, monobasic 250 MG Oral Tablet"
+    },
+    {
+      "code": "1000050",
+      "display": "doxepin 10 MG Oral Capsule [Adapin]"
+    },
+    {
+      "code": "1000060",
+      "display": "doxepin 100 MG Oral Capsule [Adapin]"
+    },
+    {
+      "code": "1000120",
+      "display": "medroxyprogesterone acetate 10 MG Oral Tablet [Curretab]"
+    },
+    {
+      "code": "1000130",
+      "display": "medroxyprogesterone acetate 400 MG/ML"
+    },
+    {
+      "code": "104358",
+      "display": "debrisoquin 10 MG Oral Tablet [Declinax]"
+    },
+    {
+      "code": "205875",
+      "display": "glyburide 2.5 MG Oral Tablet [Diabeta]"
+    },
+    {
+      "code": "308056",
+      "display": "alteplase 1 MG/ML Injectable Solution"
+    }
+  ],
+  "active_icd10_codes": [
+    {
+      "code": "D50.9",
+      "display": "Iron deficiency anemia, unspecified"
+    },
+    {
+      "code": "D64.9",
+      "display": "Anemia, unspecified"
+    },
+    {
+      "code": "E03.9",
+      "display": "Hypothyroidism, unspecified"
+    },
+    {
+      "code": "E05.90",
+      "display": "Thyrotoxicosis, unspecified without thyrotoxic crisis or storm"
+    },
+    {
+      "code": "E10.9",
+      "display": "Type 1 diabetes mellitus without complications"
+    },
+    {
+      "code": "E11.22",
+      "display": "Type 2 diabetes mellitus with diabetic chronic kidney disease"
+    },
+    {
+      "code": "E11.65",
+      "display": "Type 2 diabetes mellitus with hyperglycemia"
+    },
+    {
+      "code": "E11.9",
+      "display": "Type 2 diabetes mellitus without complications"
+    },
+    {
+      "code": "E66.9",
+      "display": "Obesity, unspecified"
+    },
+    {
+      "code": "E78.00",
+      "display": "Pure hypercholesterolemia, unspecified"
+    },
+    {
+      "code": "E78.5",
+      "display": "Hyperlipidemia, unspecified"
+    },
+    {
+      "code": "F17.210",
+      "display": "Nicotine dependence, cigarettes, uncomplicated"
+    },
+    {
+      "code": "F32.9",
+      "display": "Major depressive disorder, single episode, unspecified"
+    },
+    {
+      "code": "F41.1",
+      "display": "Generalized anxiety disorder"
+    },
+    {
+      "code": "G43.909",
+      "display": "Migraine, unspecified, not intractable, without status migrainosus"
+    },
+    {
+      "code": "G47.33",
+      "display": "Obstructive sleep apnea (adult) (pediatric)"
+    },
+    {
+      "code": "G89.29",
+      "display": "Other chronic pain"
+    },
+    {
+      "code": "H40.9",
+      "display": "Unspecified glaucoma"
+    },
+    {
+      "code": "I10",
+      "display": "Essential (primary) hypertension"
+    },
+    {
+      "code": "I25.10",
+      "display": "Atherosclerotic heart disease of native coronary artery without angina pectoris"
+    },
+    {
+      "code": "I48.91",
+      "display": "Unspecified atrial fibrillation"
+    },
+    {
+      "code": "I50.22",
+      "display": "Chronic systolic (congestive) heart failure"
+    },
+    {
+      "code": "I50.32",
+      "display": "Chronic diastolic (congestive) heart failure"
+    },
+    {
+      "code": "I50.9",
+      "display": "Heart failure, unspecified"
+    },
+    {
+      "code": "I63.9",
+      "display": "Cerebral infarction, unspecified"
+    },
+    {
+      "code": "J06.9",
+      "display": "Acute upper respiratory infection, unspecified"
+    },
+    {
+      "code": "J18.9",
+      "display": "Pneumonia, unspecified organism"
+    },
+    {
+      "code": "J44.9",
+      "display": "Chronic obstructive pulmonary disease, unspecified"
+    },
+    {
+      "code": "J45.909",
+      "display": "Unspecified asthma, uncomplicated"
+    },
+    {
+      "code": "K21.9",
+      "display": "Gastro-esophageal reflux disease without esophagitis"
+    },
+    {
+      "code": "K58.9",
+      "display": "Irritable bowel syndrome, unspecified"
+    },
+    {
+      "code": "K76.0",
+      "display": "Fatty (change of) liver, not elsewhere classified"
+    },
+    {
+      "code": "L20.9",
+      "display": "Atopic dermatitis, unspecified"
+    },
+    {
+      "code": "L40.0",
+      "display": "Psoriasis vulgaris"
+    },
+    {
+      "code": "M19.90",
+      "display": "Unspecified osteoarthritis, unspecified site"
+    },
+    {
+      "code": "M54.50",
+      "display": "Low back pain, unspecified"
+    },
+    {
+      "code": "M81.0",
+      "display": "Age-related osteoporosis without current pathological fracture"
+    },
+    {
+      "code": "N18.30",
+      "display": "Chronic kidney disease, stage 3 unspecified"
+    },
+    {
+      "code": "N18.31",
+      "display": "Chronic kidney disease, stage 3a"
+    },
+    {
+      "code": "N18.32",
+      "display": "Chronic kidney disease, stage 3b"
+    },
+    {
+      "code": "N18.4",
+      "display": "Chronic kidney disease, stage 4 (severe)"
+    },
+    {
+      "code": "N39.0",
+      "display": "Urinary tract infection, site not specified"
+    },
+    {
+      "code": "R06.02",
+      "display": "Shortness of breath"
+    },
+    {
+      "code": "R07.9",
+      "display": "Chest pain, unspecified"
+    },
+    {
+      "code": "R51.9",
+      "display": "Headache, unspecified"
+    },
+    {
+      "code": "R53.83",
+      "display": "Other fatigue"
+    },
+    {
+      "code": "Z79.01",
+      "display": "Long term (current) use of anticoagulants"
+    },
+    {
+      "code": "Z79.4",
+      "display": "Long term (current) use of insulin"
+    }
+  ],
+  "non_billable_icd10_headers": [
+    {
+      "code": "E03",
+      "display": "Other hypothyroidism"
+    },
+    {
+      "code": "E10",
+      "display": "Type 1 diabetes mellitus"
+    },
+    {
+      "code": "E11",
+      "display": "Type 2 diabetes mellitus"
+    },
+    {
+      "code": "E78",
+      "display": "Disorders of lipoprotein metabolism and other lipidemias"
+    },
+    {
+      "code": "F32",
+      "display": "Depressive episode"
+    },
+    {
+      "code": "I25",
+      "display": "Chronic ischemic heart disease"
+    },
+    {
+      "code": "I48",
+      "display": "Atrial fibrillation and flutter"
+    },
+    {
+      "code": "I50",
+      "display": "Heart failure"
+    },
+    {
+      "code": "J44",
+      "display": "Other chronic obstructive pulmonary disease"
+    },
+    {
+      "code": "J45",
+      "display": "Asthma"
+    },
+    {
+      "code": "M54",
+      "display": "Dorsalgia"
+    },
+    {
+      "code": "N18",
+      "display": "Chronic kidney disease (CKD)"
+    }
+  ]
+}

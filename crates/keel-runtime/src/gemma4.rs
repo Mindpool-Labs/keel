@@ -40,7 +40,7 @@ use keel_core::hash::sha256_hex;
 use serde_json::Value;
 use tokenizers::Tokenizer;
 
-use crate::artifact::{read_artifact, OpenArtifact};
+use crate::artifact::read_artifact;
 use crate::error::RuntimeError;
 use crate::output::ModelRawOutput;
 use crate::pipeline::{GenerationBounds, GeneratorBackend};
@@ -1311,6 +1311,39 @@ fn read_pinned(
     Ok(bytes)
 }
 
+/// Reads `model.gguf` once into an immutable verified byte buffer, enforcing
+/// the pinned byte bound and SHA-256 digest before returning.
+///
+/// The caller parses directly from `Cursor<&[u8]>` over the returned buffer and
+/// drops it immediately after loading tensors, eliminating any post-verification
+/// file-descriptor TOCTOU window.
+fn read_verified_weights_snapshot(
+    dir: &Path,
+    name: &str,
+    max_bytes: u64,
+    expected_sha256: &str,
+    expected_len: Option<u64>,
+) -> Result<Vec<u8>, RuntimeError> {
+    let limit = expected_len.map_or(max_bytes, |len| len.min(max_bytes));
+    let bytes = read_checkpoint(dir, name, limit)?;
+    let actual_len =
+        u64::try_from(bytes.len()).map_err(|_| checkpoint("model.gguf is too large"))?;
+    if actual_len == 0 {
+        return Err(checkpoint("model.gguf is empty"));
+    }
+    if let Some(expected) = expected_len {
+        if actual_len != expected {
+            return Err(checkpoint(
+                "model.gguf does not match its pinned byte length",
+            ));
+        }
+    }
+    if sha256_hex(&bytes) != expected_sha256 {
+        return Err(checkpoint("model.gguf does not match its pinned sha256"));
+    }
+    Ok(bytes)
+}
+
 /// Checks that the tokenizer applies no truncation, padding, or stochastic BPE.
 /// Returns the unknown-token text, which the release names in `model.unk_token`.
 fn check_tokenizer_json(bytes: &[u8]) -> Result<Option<String>, RuntimeError> {
@@ -1642,12 +1675,11 @@ impl Gemma4Backend {
 
     /// Loads the files of a verified release onto `device`.
     ///
-    /// `config.json` and `tokenizer.json` are read into memory, and each is checked
-    /// against its pinned digest before the parser sees it. `model.gguf` is never
-    /// held in memory whole. The loader opens it once, streams it through SHA-256
-    /// with the same handle, rewinds that handle, and parses from it. The device
-    /// identity and length must match before and after the parse. A file that
-    /// changes after verification fails one of these checks.
+    /// `config.json`, `tokenizer.json`, and `model.gguf` are each read once into
+    /// immutable owned byte buffers, checked against their pinned SHA-256 digests,
+    /// and parsed strictly from those verified bytes (`Cursor<&[u8]>` for GGUF).
+    /// The `model.gguf` byte buffer is dropped immediately after tensors are loaded,
+    /// eliminating any path-reopen or live-file-descriptor TOCTOU window.
     ///
     /// # Errors
     ///
@@ -1679,36 +1711,33 @@ impl Gemma4Backend {
                 "tokenizer.json",
             )?,
         };
-        let weights_error =
-            |error: &std::io::Error| checkpoint(format!("model.gguf could not be read: {error}"));
-        let mut weights =
-            OpenArtifact::open(release_dir, release.weights_file(), MAX_WEIGHTS_BYTES)
-                .map_err(|error| weights_error(&error))?;
-        let (weights_sha256, weights_len) = weights
-            .sha256(MAX_WEIGHTS_BYTES)
-            .map_err(|error| weights_error(&error))?;
-        if weights_sha256 != release.weights_sha256() {
-            return Err(checkpoint("model.gguf does not match its pinned sha256"));
-        }
-        weights
-            .confirm(release_dir, release.weights_file())
-            .map_err(|error| weights_error(&error))?;
+        let weights_snapshot = read_verified_weights_snapshot(
+            release_dir,
+            release.weights_file(),
+            MAX_WEIGHTS_BYTES,
+            release.weights_sha256(),
+            release.weights_bytes(),
+        )?;
+        let weights_len = u64::try_from(weights_snapshot.len())
+            .map_err(|_| checkpoint("model.gguf is too large"))?;
+        let weights_sha256 = release.weights_sha256().to_owned();
         let quantization = match release.quantization() {
             crate::verify::Quantization::Q8Zero => Quantization::Q8Zero,
             crate::verify::Quantization::Q4KM => Quantization::Q4KM,
         };
-        let backend = Self::from_parts(
-            &files,
-            weights.file_mut(),
-            weights_len,
-            weights_sha256,
-            quantization,
-            device,
-            cache,
-        )?;
-        weights
-            .confirm(release_dir, release.weights_file())
-            .map_err(|error| weights_error(&error))?;
+        let backend = {
+            let mut cursor = Cursor::new(weights_snapshot.as_slice());
+            Self::from_parts(
+                &files,
+                &mut cursor,
+                weights_len,
+                weights_sha256,
+                quantization,
+                device,
+                cache,
+            )?
+        };
+        drop(weights_snapshot);
         Ok(backend)
     }
 
@@ -2146,5 +2175,75 @@ mod tests {
         assert!(tensor_encoded_bytes("t", &[4, 64], GgmlDType::Q8_0, 1, 32).is_err());
         assert!(tensor_encoded_bytes("t", &[usize::MAX, 2], GgmlDType::F32, 0, 32).is_err());
         assert!(tensor_encoded_bytes("t", &[0, 32], GgmlDType::Q8_0, 0, 32).is_err());
+    }
+
+    #[test]
+    fn verified_gguf_snapshot_is_immune_to_post_verification_file_mutation() -> TestResult {
+        let dir = std::env::temp_dir()
+            .canonicalize()?
+            .join(format!("keel-gguf-snap-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir)?;
+
+        // Build a valid minimal GGUF v3 file containing one F32 tensor [1.25, -2.5, 3.75, 4.0].
+        let expected_vals = [1.25_f32, -2.5_f32, 3.75_f32, 4.0_f32];
+        let mut gguf = Vec::new();
+        gguf.extend_from_slice(b"GGUF");
+        gguf.extend_from_slice(&3_u32.to_le_bytes()); // version 3
+        gguf.extend_from_slice(&1_u64.to_le_bytes()); // 1 tensor
+        gguf.extend_from_slice(&0_u64.to_le_bytes()); // 0 metadata kvs
+                                                      // Tensor info: name "w", 1 dim [4], dtype F32 (0), offset 0
+        gguf.extend_from_slice(&1_u64.to_le_bytes());
+        gguf.push(b'w');
+        gguf.extend_from_slice(&1_u32.to_le_bytes());
+        gguf.extend_from_slice(&4_u64.to_le_bytes());
+        gguf.extend_from_slice(&0_u32.to_le_bytes()); // F32
+        gguf.extend_from_slice(&0_u64.to_le_bytes()); // offset 0
+                                                      // Pad to 32-byte GGUF default alignment
+        while gguf.len() % 32 != 0 {
+            gguf.push(0);
+        }
+        for v in expected_vals {
+            gguf.extend_from_slice(&v.to_le_bytes());
+        }
+
+        let gguf_path = dir.join("model.gguf");
+        std::fs::write(&gguf_path, &gguf)?;
+        let expected_sha = sha256_hex(&gguf);
+        let expected_len = u64::try_from(gguf.len())?;
+
+        // Take immutable verified snapshot.
+        let snapshot = read_verified_weights_snapshot(
+            &dir,
+            "model.gguf",
+            MAX_WEIGHTS_BYTES,
+            &expected_sha,
+            Some(expected_len),
+        )?;
+
+        // Mutate the original file on disk AFTER snapshot verification.
+        let corrupted = vec![0xFF_u8; gguf.len()];
+        std::fs::write(&gguf_path, &corrupted)?;
+
+        // Loading tensors from Cursor<&[u8]> over the immutable snapshot yields the exact
+        // original verified weights, completely unaffected by the on-disk mutation.
+        let mut cursor = Cursor::new(snapshot.as_slice());
+        let content = gguf_file::Content::read(&mut cursor)?;
+        let qtensor = content.tensor(&mut cursor, "w", &Device::Cpu)?;
+        let loaded = qtensor.dequantize(&Device::Cpu)?.to_vec1::<f32>()?;
+        assert_eq!(loaded, expected_vals);
+
+        // Re-reading from disk after mutation fails closed on digest mismatch.
+        assert!(read_verified_weights_snapshot(
+            &dir,
+            "model.gguf",
+            MAX_WEIGHTS_BYTES,
+            &expected_sha,
+            Some(expected_len),
+        )
+        .is_err());
+
+        let _ = std::fs::remove_dir_all(&dir);
+        Ok(())
     }
 }

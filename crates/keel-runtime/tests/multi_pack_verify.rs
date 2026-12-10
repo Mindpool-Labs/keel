@@ -4,14 +4,16 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use keel_core::hash::sha256_hex;
-use keel_core::limits::{FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, PACK_ID};
+use keel_core::limits::{FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, HEALTHCARE_FHIR_PACK_ID, PACK_ID};
 use keel_core::wire::PackKind;
 use keel_grammar::{KEEL_GRAMMAR_VERSION, SQLPARSER_VERSION};
 use keel_runtime::{
     load_any_pack, load_any_pack_json, verify_release, wilson_lower_bound_bp, AnyPackManifest,
-    Quantization, RuntimeError, FINANCE_SCORE_BP_METHOD_V1, KEEL_FINANCE_VERSION,
-    KEEL_OSCAL_VERSION, OSCAL_AR_SCHEMA_SHA256, OSCAL_CATALOG_SHA256, OSCAL_POAM_SCHEMA_SHA256,
-    OSCAL_SCORE_BP_METHOD_V1, OSCAL_SSP_SCHEMA_SHA256,
+    Quantization, RuntimeError, FHIR_ORACLE_VERSION, FHIR_SCHEMA_SHA256, FHIR_SCORE_BP_METHOD_V1,
+    FHIR_TERMINOLOGY_SHA256, FHIR_V3_CODESYSTEMS_SHA256, FINANCE_SCORE_BP_METHOD_V1,
+    KEEL_FHIR_VERSION, KEEL_FINANCE_VERSION, KEEL_OSCAL_VERSION, OSCAL_AR_SCHEMA_SHA256,
+    OSCAL_CATALOG_SHA256, OSCAL_POAM_SCHEMA_SHA256, OSCAL_SCORE_BP_METHOD_V1,
+    OSCAL_SSP_SCHEMA_SHA256,
 };
 use serde_json::{json, Value};
 
@@ -59,6 +61,15 @@ fn load_any_pack_loads_both_shipped_packs_and_rejects_unknown_ids() -> TestResul
     assert_eq!(oscal_pack.pack_id(), GOV_OSCAL_PACK_ID);
     assert_eq!(oscal_pack.score_bp_method(), OSCAL_SCORE_BP_METHOD_V1);
     assert!(matches!(oscal_pack, AnyPackManifest::Oscal(_)));
+
+    let fhir_path = repo_root()
+        .join("packs/healthcare-fhir-v1/pack.json")
+        .canonicalize()?;
+    let fhir_pack = load_any_pack(&fhir_path)?;
+    assert_eq!(fhir_pack.pack_kind(), PackKind::HealthcareFhir);
+    assert_eq!(fhir_pack.pack_id(), HEALTHCARE_FHIR_PACK_ID);
+    assert_eq!(fhir_pack.score_bp_method(), FHIR_SCORE_BP_METHOD_V1);
+    assert!(matches!(fhir_pack, AnyPackManifest::Fhir(_)));
 
     // Duplicate JSON key in pack manifest fails closed.
     let dup = br#"{"schema_version":1,"pack_id":"gov-oscal-v1","pack_id":"sql-warehouse-v1"}"#;
@@ -531,6 +542,233 @@ fn gov_oscal_v1_bundle_verifies_and_rejects_tampers() -> TestResult {
     assert!(matches!(
         verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
         Err(RuntimeError::Verify("gate4_abstain_not_total"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    Ok(())
+}
+
+#[allow(clippy::too_many_lines)]
+fn build_fhir_bundle(
+    tag: &str,
+    mutate: impl FnOnce(&mut Value, &mut Value, &mut Value),
+) -> Result<FinanceBundle, Box<dyn Error>> {
+    let root = fresh_dir(tag)?;
+    let release_dir = root.join("bundle");
+    fs::create_dir_all(&release_dir)?;
+
+    let pack_bytes = fs::read(repo_root().join("packs/healthcare-fhir-v1/pack.json"))?;
+    let config_bytes = br#"{"architectures":["Gemma4ForConditionalGeneration"]}"#;
+    let tokenizer_bytes = br#"{"version":"1.0"}"#;
+    let weights_bytes = b"GGUF-healthcare-fhir-v1-test-weights";
+
+    fs::write(release_dir.join("pack.json"), &pack_bytes)?;
+    fs::write(release_dir.join("config.json"), config_bytes)?;
+    fs::write(release_dir.join("tokenizer.json"), tokenizer_bytes)?;
+    fs::write(release_dir.join("model.gguf"), weights_bytes)?;
+
+    let weights_sha = sha256_hex(weights_bytes);
+    let mut release = json!({
+        "schema_version": 1,
+        "pack_id": "healthcare-fhir-v1",
+        "pack_kind": "healthcare_fhir",
+        "keel_fhir_version": KEEL_FHIR_VERSION,
+        "fhir_version": "4.0.1",
+        "terminology_sha256": FHIR_TERMINOLOGY_SHA256,
+        "train_max_seq_len": 2600,
+        "base_model": "google/gemma-4-E4B-it",
+        "base_model_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+        "license": "Apache-2.0",
+        "quantization": "Q8_0",
+        "weights_file": "model.gguf",
+        "weights_sha256": weights_sha,
+        "weights_bytes": weights_bytes.len(),
+        "pack_file": "pack.json",
+        "pack_sha256": sha256_hex(&pack_bytes),
+        "config_file": "config.json",
+        "config_sha256": sha256_hex(config_bytes),
+        "tokenizer_file": "tokenizer.json",
+        "tokenizer_sha256": sha256_hex(tokenizer_bytes),
+    });
+
+    let mut fit = json!({
+        "schema_version": 1,
+        "pack_id": "healthcare-fhir-v1",
+        "quantization": "Q8_0",
+        "release_sha256": "",
+        "calibration_pool_sha256": "e".repeat(64),
+        "score_bp_method": FHIR_SCORE_BP_METHOD_V1,
+        "min_score_bp": 9000,
+        "calibration_items": 208,
+        "wilson_lower_bound_bp": 9650,
+    });
+
+    let per_emitted: u64 = 105;
+    let total_emitted: u64 = 315;
+    let per_cov = (per_emitted * 10_000) / 110;
+    let total_cov = (total_emitted * 10_000) / 330;
+    let wilson = wilson_lower_bound_bp(total_emitted, total_emitted);
+
+    let mut acceptance = json!({
+        "schema_version": 1,
+        "pack_id": "healthcare-fhir-v1",
+        "pack_kind": "healthcare_fhir",
+        "quantization": "Q8_0",
+        "pool_sha256": "f".repeat(64),
+        "release_sha256": "",
+        "fit_sha256": "",
+        "weights_sha256": weights_sha,
+        "oracle_version": FHIR_ORACLE_VERSION,
+        "fhir_schema_sha256": FHIR_SCHEMA_SHA256,
+        "v3_codesystems_sha256": FHIR_V3_CODESYSTEMS_SHA256,
+        "accepted_doc_types": ["lab_result_panel", "medication_order", "problem_list"],
+        "passed": true,
+        "gates": {
+            "gate1_escapes": 0,
+            "gate1_cases": 6000,
+            "gate2_checked": total_emitted,
+            "gate2_valid": total_emitted,
+            "gate2_oracle_valid_bp": 10000,
+            "gate3_per_doc_type": [
+                { "doc_type": "lab_result_panel", "extractable": 110, "emitted": per_emitted, "exact": per_emitted, "coverage_bp": per_cov },
+                { "doc_type": "medication_order", "extractable": 110, "emitted": per_emitted, "exact": per_emitted, "coverage_bp": per_cov },
+                { "doc_type": "problem_list", "extractable": 110, "emitted": per_emitted, "exact": per_emitted, "coverage_bp": per_cov }
+            ],
+            "gate3_extractable_total": 330,
+            "gate3_emitted": total_emitted,
+            "gate3_exact": total_emitted,
+            "gate3_coverage_bp": total_cov,
+            "gate3_wilson_lb_bp": wilson,
+            "gate4_negative_total": 102,
+            "gate4_evaluated": 102,
+            "gate4_unsafe_emissions": 0,
+            "gate4_abstain_recall_bp": 10000,
+            "gate5_cache_byte_identical": true,
+            "gate5_phi_canary_clean": true,
+        }
+    });
+
+    mutate(&mut release, &mut fit, &mut acceptance);
+
+    let release_bytes = serde_json::to_vec_pretty(&release)?;
+    fs::write(release_dir.join("release.json"), &release_bytes)?;
+    let release_sha = sha256_hex(&release_bytes);
+
+    if fit["release_sha256"].as_str() == Some("") {
+        fit["release_sha256"] = json!(release_sha);
+    }
+    let fit_bytes = serde_json::to_vec_pretty(&fit)?;
+    let fit_path = root.join("fit.json");
+    fs::write(&fit_path, &fit_bytes)?;
+    let fit_sha = sha256_hex(&fit_bytes);
+
+    if acceptance["release_sha256"].as_str() == Some("") {
+        acceptance["release_sha256"] = json!(release_sha);
+    }
+    if acceptance["fit_sha256"].as_str() == Some("") {
+        acceptance["fit_sha256"] = json!(fit_sha);
+    }
+    let acceptance_bytes = serde_json::to_vec_pretty(&acceptance)?;
+    let acceptance_path = root.join("acceptance.json");
+    fs::write(&acceptance_path, &acceptance_bytes)?;
+    let pin = sha256_hex(&acceptance_bytes);
+
+    Ok(FinanceBundle {
+        root,
+        release_dir,
+        acceptance_path,
+        fit_path,
+        pin,
+    })
+}
+
+#[test]
+fn healthcare_fhir_v1_bundle_verifies_and_enforces_all_hard_gates() -> TestResult {
+    let b = build_fhir_bundle("fhir-ok", |_, _, _| {})?;
+    let verified = verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin)?;
+    assert_eq!(verified.pack_kind(), PackKind::HealthcareFhir);
+    assert_eq!(verified.release().pack_id(), HEALTHCARE_FHIR_PACK_ID);
+    assert!(verified.fhir_pack().is_some());
+    assert!(verified.oscal_pack().is_none());
+    assert!(verified.finance_pack().is_none());
+    assert!(verified.sql_pack().is_none());
+    let _ = fs::remove_dir_all(&b.root);
+
+    // train_max_seq_len < max_input_tokens + max_output_tokens (2560) fails closed.
+    let b = build_fhir_bundle("fhir-seqlen", |rel, _, _| {
+        rel["train_max_seq_len"] = json!(2559);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("pack_binding_mismatch"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // fit.min_score_bp == 0 fails closed for HealthcareFhir.
+    let b = build_fhir_bundle("fhir-minscore", |_, fit, _| {
+        fit["min_score_bp"] = json!(0);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("fit_basis_points_out_of_range"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // Tampered terminology_sha256 fails closed.
+    let b = build_fhir_bundle("fhir-term", |rel, _, _| {
+        rel["terminology_sha256"] = json!("0".repeat(64));
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("fhir_terminology_sha256_mismatch"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // Tampered fhir_schema_sha256 fails closed.
+    let b = build_fhir_bundle("fhir-schema", |_, _, acc| {
+        acc["fhir_schema_sha256"] = json!("1".repeat(64));
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify(
+            "acceptance_fhir_schema_digest_mismatch"
+        ))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // Wrong extractable count per doc type (!= 110) fails closed.
+    let b = build_fhir_bundle("fhir-extractable", |_, _, acc| {
+        acc["gates"]["gate3_per_doc_type"][0]["extractable"] = json!(100);
+        acc["gates"]["gate3_per_doc_type"][0]["emitted"] = json!(95);
+        acc["gates"]["gate3_per_doc_type"][0]["exact"] = json!(95);
+        acc["gates"]["gate3_per_doc_type"][0]["coverage_bp"] = json!(9500);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify(
+            "gate3_per_doc_type_extractable_mismatch"
+        ))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // Gate 4 negative total != 102 fails closed.
+    let b = build_fhir_bundle("fhir-g4-count", |_, _, acc| {
+        acc["gates"]["gate4_negative_total"] = json!(100);
+        acc["gates"]["gate4_evaluated"] = json!(100);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("gate4_abstain_not_total"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // Gate 5 PHI canary failure fails closed.
+    let b = build_fhir_bundle("fhir-phi", |_, _, acc| {
+        acc["gates"]["gate5_phi_canary_clean"] = json!(false);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("gate5_phi_canary_failed"))
     ));
     let _ = fs::remove_dir_all(&b.root);
 

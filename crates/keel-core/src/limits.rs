@@ -20,6 +20,12 @@ pub const GOV_OSCAL_PACK_ID: &str = "gov-oscal-v1";
 pub const OSCAL_VERSION: &str = "1.1.2";
 /// Pinned NIST SP 800-53 catalog identifier for `gov-oscal-v1`.
 pub const OSCAL_CATALOG_ID: &str = "nist-800-53-rev5.1.1+u4";
+/// The `healthcare-fhir-v1` pack identifier.
+pub const HEALTHCARE_FHIR_PACK_ID: &str = "healthcare-fhir-v1";
+/// Pinned HL7 FHIR specification version for `healthcare-fhir-v1`.
+pub const FHIR_VERSION: &str = "4.0.1";
+/// Pinned clinical terminology catalog identifier for `healthcare-fhir-v1`.
+pub const FHIR_TERMINOLOGY_ID: &str = "keel-uscdi-core-v1";
 /// Upper bound for `score_bp` (basis points).
 pub const MAX_SCORE_BP: u16 = 10_000;
 

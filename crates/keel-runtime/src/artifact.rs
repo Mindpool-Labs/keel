@@ -205,12 +205,6 @@ impl OpenArtifact {
         Ok(Self { file, opened })
     }
 
-    /// The open handle. The caller rewinds it before it reads.
-    #[cfg(feature = "checkpoint")]
-    pub(crate) fn file_mut(&mut self) -> &mut File {
-        &mut self.file
-    }
-
     /// Reads the handle from its start, at most `max_bytes` long.
     pub(crate) fn read_all(&mut self, max_bytes: u64) -> io::Result<Vec<u8>> {
         self.file.seek(SeekFrom::Start(0))?;
