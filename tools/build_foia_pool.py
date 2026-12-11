@@ -543,7 +543,7 @@ def row_anchor(
     spans = [f["span"] for f in row_fields]
     span = spans[c]
     quote = doc[span["start"]:span["end"]]
-    primary = (c, c + 1) if c < n - 1 else (c - 1, c)
+    primary = (0, c) if c > 0 else (0, 1)
     windows = [primary] + sorted(
         ((lo, hi) for lo in range(0, c + 1) for hi in range(c, n) if hi > lo and (lo, hi) != primary),
         key=lambda w: (-(w[1] - w[0]), w[0]),
