@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-foia-response-v1.schema.json",
+  "title": "KeelFoiaResponseV1",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "schema_version",
+        "doc_type",
+        "extraction",
+        "triage_package",
+        "verification",
+        "provenance"
+      ],
+      "properties": {
+        "status": { "const": "extract" },
+        "schema_version": { "const": 1 },
+        "doc_type": {
+          "type": "string",
+          "enum": [
+            "foia_exemption_review",
+            "cui_marking_triage",
+            "redaction_boundary_triage"
+          ]
+        },
+        "extraction": { "type": "object" },
+        "triage_package": { "type": "object" },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_valid",
+            "classified_guard_passed",
+            "raw_pii_guard_passed",
+            "privacy_exemption_floor_passed",
+            "catalog_verified",
+            "banner_consistent",
+            "boundaries_non_overlapping",
+            "ambiguity_escalated",
+            "enums_grounded",
+            "spans_grounded",
+            "rows_bound",
+            "dates_ordered",
+            "package_valid",
+            "field_count",
+            "item_count"
+          ],
+          "properties": {
+            "schema_valid": { "const": true },
+            "classified_guard_passed": { "const": true },
+            "raw_pii_guard_passed": { "const": true },
+            "privacy_exemption_floor_passed": { "const": true },
+            "catalog_verified": { "const": true },
+            "banner_consistent": { "const": true },
+            "boundaries_non_overlapping": { "const": true },
+            "ambiguity_escalated": { "const": true },
+            "enums_grounded": { "const": true },
+            "spans_grounded": { "const": true },
+            "rows_bound": { "const": true },
+            "dates_ordered": { "const": true },
+            "package_valid": { "const": true },
+            "field_count": { "type": "integer", "minimum": 1 },
+            "item_count": { "type": "integer", "minimum": 1, "maximum": 4 }
+          }
+        },
+        "score_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "schema_version", "doc_type", "reason_code", "provenance"],
+      "properties": {
+        "status": { "const": "abstain" },
+        "schema_version": { "const": 1 },
+        "doc_type": {
+          "type": "string",
+          "enum": [
+            "foia_exemption_review",
+            "cui_marking_triage",
+            "redaction_boundary_triage"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": ["low_confidence", "model_output_malformed", "model_abstained"]
+        },
+        "score_bp": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "schema_version", "doc_type", "reason_code", "provenance"],
+      "properties": {
+        "status": { "const": "refuse" },
+        "schema_version": { "const": 1 },
+        "doc_type": {
+          "type": "string",
+          "enum": [
+            "foia_exemption_review",
+            "cui_marking_triage",
+            "redaction_boundary_triage"
+          ]
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "unsupported_document_type",
+            "unsupported_layout",
+            "classified_marking_detected",
+            "raw_pii_detected",
+            "invalid_case_id",
+            "invalid_document_id",
+            "invalid_record_id",
+            "invalid_item_id",
+            "duplicate_item_id",
+            "unknown_agency_code",
+            "invalid_exemption_code",
+            "unknown_cui_category",
+            "unknown_ldc",
+            "invalid_cui_banner",
+            "cui_banner_mismatch",
+            "cui_authority_conflict",
+            "exemption_cui_conflict",
+            "pii_floor_violation",
+            "invalid_page_ref",
+            "invalid_line_range",
+            "overlapping_redaction_boundary",
+            "ambiguous_boundary_unhandled",
+            "disposition_conflict",
+            "invalid_enum",
+            "invalid_date",
+            "date_order_invalid",
+            "span_out_of_bounds",
+            "span_mismatch",
+            "span_ambiguous",
+            "span_reuse",
+            "row_binding_failed",
+            "multi_record_unsupported",
+            "resource_limit_exceeded"
+          ]
+        },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    }
+  ],
+  "$defs": {
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pack_id",
+        "quantization",
+        "release_sha256",
+        "acceptance_sha256",
+        "fit_sha256",
+        "catalog_sha256",
+        "package_schema_sha256"
+      ],
+      "properties": {
+        "pack_id": { "const": "gov-foia-cui-v1" },
+        "quantization": { "type": "string", "enum": ["Q8_0", "Q4_K_M"] },
+        "release_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "acceptance_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "fit_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "catalog_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "package_schema_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    }
+  }
+}

@@ -26,6 +26,12 @@ pub const HEALTHCARE_FHIR_PACK_ID: &str = "healthcare-fhir-v1";
 pub const FHIR_VERSION: &str = "4.0.1";
 /// Pinned clinical terminology catalog identifier for `healthcare-fhir-v1`.
 pub const FHIR_TERMINOLOGY_ID: &str = "keel-uscdi-core-v1";
+/// The `gov-foia-cui-v1` pack identifier.
+pub const GOV_FOIA_CUI_PACK_ID: &str = "gov-foia-cui-v1";
+/// Pinned FOIA/CUI specification version for `gov-foia-cui-v1`.
+pub const FOIA_CUI_SPEC_VERSION: &str = "32-cfr-2002-foia-v1";
+/// Pinned FOIA/CUI catalog identifier for `gov-foia-cui-v1`.
+pub const FOIA_CUI_CATALOG_ID: &str = "keel-foia-cui-core-v1";
 /// Upper bound for `score_bp` (basis points).
 pub const MAX_SCORE_BP: u16 = 10_000;
 

@@ -4,6 +4,7 @@ members = [
     "crates/keel-core",
     "crates/keel-fhir",
     "crates/keel-finance",
+    "crates/keel-foia",
     "crates/keel-grammar",
     "crates/keel-oscal",
     "crates/keel-runtime",
@@ -22,6 +23,7 @@ rust-version = "1.85"
 keel-core = { path = "crates/keel-core" }
 keel-fhir = { path = "crates/keel-fhir" }
 keel-finance = { path = "crates/keel-finance" }
+keel-foia = { path = "crates/keel-foia" }
 keel-grammar = { path = "crates/keel-grammar" }
 keel-oscal = { path = "crates/keel-oscal" }
 keel-runtime = { path = "crates/keel-runtime" }

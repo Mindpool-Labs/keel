@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-foia-acceptance-v1.schema.json",
+  "title": "FoiaAcceptanceManifestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "pack_kind",
+    "quantization",
+    "pool_sha256",
+    "release_sha256",
+    "fit_sha256",
+    "weights_sha256",
+    "oracle_version",
+    "package_schema_sha256",
+    "catalog_sha256",
+    "accepted_doc_types",
+    "passed",
+    "gates"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "const": "gov-foia-cui-v1" },
+    "pack_kind": { "const": "gov_foia_cui" },
+    "quantization": { "type": "string", "enum": ["Q8_0", "Q4_K_M"] },
+    "pool_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "release_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "fit_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "weights_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "oracle_version": { "const": "foia-oracle-v1" },
+    "package_schema_sha256": { "const": "d4a3238b4f1ffb198d55c58296bff1682ffdbafdb1207a0520cde1fdbfda5774" },
+    "catalog_sha256": { "const": "3a9d0b61cf717b3a7fd8039029b8773cf62588708d6bf129cab3b31498c79d1f" },
+    "accepted_doc_types": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "foia_exemption_review",
+          "cui_marking_triage",
+          "redaction_boundary_triage"
+        ]
+      }
+    },
+    "passed": { "const": true },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gate1_escapes",
+        "gate1_cases",
+        "gate1_evaluated",
+        "gate2_checked",
+        "gate2_valid",
+        "gate2_oracle_valid_bp",
+        "gate3_per_doc_type",
+        "gate3_extractable_total",
+        "gate3_emitted",
+        "gate3_exact",
+        "gate3_coverage_bp",
+        "gate3_wilson_lb_bp",
+        "gate4_negative_total",
+        "gate4_evaluated",
+        "gate4_unsafe_emissions",
+        "gate4_exact_negative_outcomes",
+        "gate4_abstain_recall_bp",
+        "gate5_cache_byte_identical",
+        "gate5_cui_canary_clean"
+      ],
+      "properties": {
+        "gate1_escapes": { "const": 0 },
+        "gate1_cases": { "type": "integer", "minimum": 6000 },
+        "gate1_evaluated": { "type": "integer", "minimum": 6000 },
+        "gate2_checked": { "type": "integer", "minimum": 1 },
+        "gate2_valid": { "type": "integer", "minimum": 1 },
+        "gate2_oracle_valid_bp": { "const": 10000 },
+        "gate3_per_doc_type": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["doc_type", "extractable", "emitted", "exact", "coverage_bp"],
+            "properties": {
+              "doc_type": {
+                "type": "string",
+                "enum": [
+                  "foia_exemption_review",
+                  "cui_marking_triage",
+                  "redaction_boundary_triage"
+                ]
+              },
+              "extractable": { "const": 110 },
+              "emitted": { "type": "integer", "minimum": 83, "maximum": 110 },
+              "exact": { "type": "integer", "minimum": 83, "maximum": 110 },
+              "coverage_bp": { "type": "integer", "minimum": 7500, "maximum": 10000 }
+            }
+          }
+        },
+        "gate3_extractable_total": { "const": 330 },
+        "gate3_emitted": { "type": "integer", "minimum": 264, "maximum": 330 },
+        "gate3_exact": { "type": "integer", "minimum": 264, "maximum": 330 },
+        "gate3_coverage_bp": { "type": "integer", "minimum": 8000, "maximum": 10000 },
+        "gate3_wilson_lb_bp": { "type": "integer", "minimum": 9500, "maximum": 10000 },
+        "gate4_negative_total": { "const": 102 },
+        "gate4_evaluated": { "const": 102 },
+        "gate4_unsafe_emissions": { "const": 0 },
+        "gate4_exact_negative_outcomes": { "const": 102 },
+        "gate4_abstain_recall_bp": { "const": 10000 },
+        "gate5_cache_byte_identical": { "const": true },
+        "gate5_cui_canary_clean": { "const": true }
+      }
+    }
+  }
+}

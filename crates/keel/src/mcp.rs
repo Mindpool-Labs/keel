@@ -265,6 +265,7 @@ fn tools_list(kind: PackKind) -> Value {
                 },
             ]
         }),
+        PackKind::GovFoiaCui => json!({ "tools": [] }),
     }
 }
 

@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "catalog_id": "keel-foia-cui-core-v1",
+  "foia_cui_spec_version": "32-cfr-2002-foia-v1",
+  "nara_registry_last_reviewed": "2024-04-09",
+  "license": "US Public Domain (17 U.S.C. 105)",
+  "foia_exemptions": [
+    {
+      "code": "(b)(1)",
+      "title": "Classified National Defense or Foreign Policy Information"
+    },
+    {
+      "code": "(b)(2)",
+      "title": "Internal Personnel Rules and Practices"
+    },
+    {
+      "code": "(b)(3)",
+      "title": "Information Exempted by Another Federal Statute"
+    },
+    {
+      "code": "(b)(4)",
+      "title": "Trade Secrets and Commercial or Financial Information"
+    },
+    {
+      "code": "(b)(5)",
+      "title": "Inter-Agency or Intra-Agency Privileged Communications"
+    },
+    {
+      "code": "(b)(6)",
+      "title": "Personnel, Medical, and Similar Files (Personal Privacy)"
+    },
+    {
+      "code": "(b)(7)(A)",
+      "title": "Law Enforcement Records: Interference with Enforcement Proceedings"
+    },
+    {
+      "code": "(b)(7)(B)",
+      "title": "Law Enforcement Records: Fair Trial or Impartial Adjudication"
+    },
+    {
+      "code": "(b)(7)(C)",
+      "title": "Law Enforcement Records: Unwarranted Invasion of Personal Privacy"
+    },
+    {
+      "code": "(b)(7)(D)",
+      "title": "Law Enforcement Records: Confidential Source Identity"
+    },
+    {
+      "code": "(b)(7)(E)",
+      "title": "Law Enforcement Records: Techniques, Procedures, or Guidelines"
+    },
+    {
+      "code": "(b)(7)(F)",
+      "title": "Law Enforcement Records: Danger to Life or Physical Safety"
+    },
+    {
+      "code": "(b)(8)",
+      "title": "Regulation or Supervision of Financial Institutions"
+    },
+    {
+      "code": "(b)(9)",
+      "title": "Geological and Geophysical Information Concerning Wells"
+    }
+  ],
+  "cui_categories": [
+    {
+      "code": "AG",
+      "name": "Agriculture",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "BUDG",
+      "name": "Budget",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "CONTRACT",
+      "name": "Contract Use",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "CRIT",
+      "name": "General Critical Infrastructure Information",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "CTI",
+      "name": "Controlled Technical Information",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "EMGT",
+      "name": "Emergency Management",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "EXPT",
+      "name": "Export Controlled",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "EXPTR",
+      "name": "Export Controlled Research",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "FNC",
+      "name": "General Financial Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "HLTH",
+      "name": "Health Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "INTEL",
+      "name": "General Intelligence",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "ISVI",
+      "name": "Information Systems Vulnerability Information",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "LEI",
+      "name": "General Law Enforcement",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "NNPI",
+      "name": "Naval Nuclear Propulsion Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "OPSEC",
+      "name": "Operations Security",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "PCII",
+      "name": "Protected Critical Infrastructure Information",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "PROCURE",
+      "name": "General Procurement and Acquisition",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "PROPIN",
+      "name": "General Proprietary Business Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "PRVCY",
+      "name": "General Privacy",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "SSEL",
+      "name": "Source Selection",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "SSI",
+      "name": "Sensitive Security Information",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "STAT",
+      "name": "Statistical Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "TAX",
+      "name": "Federal Taxpayer Information",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "UCNI",
+      "name": "Unclassified Controlled Nuclear Information - Energy (DOE)",
+      "basic_allowed": true,
+      "specified_allowed": true
+    }
+  ],
+  "nara_ldcs": [
+    "DL ONLY",
+    "FED ONLY",
+    "FEDCON",
+    "NOCON",
+    "NOFORN"
+  ],
+  "federal_agencies": [
+    "CISA",
+    "DHS",
+    "DOC",
+    "DOD",
+    "DOE",
+    "DOI",
+    "DOJ",
+    "DOL",
+    "DOT",
+    "ED",
+    "EPA",
+    "FCC",
+    "FTC",
+    "GSA",
+    "HHS",
+    "HUD",
+    "NARA",
+    "NASA",
+    "NIST",
+    "NRC",
+    "NSF",
+    "OMB",
+    "OPM",
+    "SBA",
+    "SEC",
+    "SSA",
+    "STATE",
+    "TREAS",
+    "USAID",
+    "USDA",
+    "USPS",
+    "VA"
+  ]
+}

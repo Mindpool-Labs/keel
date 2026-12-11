@@ -4,14 +4,19 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use keel_core::hash::sha256_hex;
-use keel_core::limits::{FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, HEALTHCARE_FHIR_PACK_ID, PACK_ID};
+use keel_core::limits::{
+    FINANCE_PACK_ID, FOIA_CUI_SPEC_VERSION, GOV_FOIA_CUI_PACK_ID, GOV_OSCAL_PACK_ID,
+    HEALTHCARE_FHIR_PACK_ID, PACK_ID,
+};
 use keel_core::wire::PackKind;
 use keel_grammar::{KEEL_GRAMMAR_VERSION, SQLPARSER_VERSION};
 use keel_runtime::{
-    load_any_pack, load_any_pack_json, verify_release, wilson_lower_bound_bp, AnyPackManifest,
-    Quantization, RuntimeError, FHIR_ORACLE_VERSION, FHIR_SCHEMA_SHA256, FHIR_SCORE_BP_METHOD_V1,
-    FHIR_TERMINOLOGY_SHA256, FHIR_V3_CODESYSTEMS_SHA256, FINANCE_SCORE_BP_METHOD_V1,
-    KEEL_FHIR_VERSION, KEEL_FINANCE_VERSION, KEEL_OSCAL_VERSION, OSCAL_AR_SCHEMA_SHA256,
+    load_any_pack, load_any_pack_json, verify_release, verify_release_snapshot,
+    wilson_lower_bound_bp, AnyPackManifest, Quantization, RuntimeError, FHIR_ORACLE_VERSION,
+    FHIR_SCHEMA_SHA256, FHIR_SCORE_BP_METHOD_V1, FHIR_TERMINOLOGY_SHA256,
+    FHIR_V3_CODESYSTEMS_SHA256, FINANCE_SCORE_BP_METHOD_V1, FOIA_CATALOG_SHA256,
+    FOIA_ORACLE_VERSION, FOIA_PACKAGE_SCHEMA_SHA256, FOIA_SCORE_BP_METHOD_V1, KEEL_FHIR_VERSION,
+    KEEL_FINANCE_VERSION, KEEL_FOIA_VERSION, KEEL_OSCAL_VERSION, OSCAL_AR_SCHEMA_SHA256,
     OSCAL_CATALOG_SHA256, OSCAL_POAM_SCHEMA_SHA256, OSCAL_SCORE_BP_METHOD_V1,
     OSCAL_SSP_SCHEMA_SHA256,
 };
@@ -769,6 +774,247 @@ fn healthcare_fhir_v1_bundle_verifies_and_enforces_all_hard_gates() -> TestResul
     assert!(matches!(
         verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
         Err(RuntimeError::Verify("gate5_phi_canary_failed"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    Ok(())
+}
+
+#[allow(clippy::too_many_lines)]
+fn build_foia_bundle(
+    tag: &str,
+    mutate: impl FnOnce(&mut Value, &mut Value, &mut Value),
+) -> Result<FinanceBundle, Box<dyn Error>> {
+    let root = fresh_dir(tag)?;
+    let release_dir = root.join("release");
+    fs::create_dir_all(&release_dir)?;
+
+    let pack_bytes = fs::read(repo_root().join("packs/gov-foia-cui-v1/pack.json"))?;
+    let config_bytes = br#"{"architectures":["Gemma4ForConditionalGeneration"]}"#.to_vec();
+    let tokenizer_bytes = br#"{"version":"1.0"}"#.to_vec();
+    let weights_bytes = b"GGUF-foia-test-weights-v1".to_vec();
+
+    fs::write(release_dir.join("pack.json"), &pack_bytes)?;
+    fs::write(release_dir.join("config.json"), &config_bytes)?;
+    fs::write(release_dir.join("tokenizer.json"), &tokenizer_bytes)?;
+    fs::write(release_dir.join("model.gguf"), &weights_bytes)?;
+
+    let pack_sha = sha256_hex(&pack_bytes);
+    let config_sha = sha256_hex(&config_bytes);
+    let tokenizer_sha = sha256_hex(&tokenizer_bytes);
+    let weights_sha = sha256_hex(&weights_bytes);
+
+    let emitted_per_type: u64 = 105;
+    let total_emitted = emitted_per_type * 3;
+    let cov_per_type = (emitted_per_type * 10_000) / 110;
+    let cov_total = (total_emitted * 10_000) / 330;
+    let wilson = wilson_lower_bound_bp(total_emitted, total_emitted);
+
+    let mut release = json!({
+        "schema_version": 1,
+        "pack_id": GOV_FOIA_CUI_PACK_ID,
+        "pack_kind": "gov_foia_cui",
+        "keel_foia_version": KEEL_FOIA_VERSION,
+        "foia_cui_spec_version": FOIA_CUI_SPEC_VERSION,
+        "catalog_sha256": FOIA_CATALOG_SHA256,
+        "package_schema_sha256": FOIA_PACKAGE_SCHEMA_SHA256,
+        "train_max_seq_len": 2600,
+        "base_model": "google/gemma-4-E4B-it",
+        "base_model_revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+        "license": "Apache-2.0",
+        "quantization": "Q8_0",
+        "weights_file": "model.gguf",
+        "weights_sha256": weights_sha,
+        "weights_bytes": weights_bytes.len(),
+        "pack_file": "pack.json",
+        "pack_sha256": pack_sha,
+        "config_file": "config.json",
+        "config_sha256": config_sha,
+        "tokenizer_file": "tokenizer.json",
+        "tokenizer_sha256": tokenizer_sha,
+    });
+
+    let mut fit = json!({
+        "schema_version": 1,
+        "pack_id": GOV_FOIA_CUI_PACK_ID,
+        "quantization": "Q8_0",
+        "release_sha256": "",
+        "calibration_pool_sha256": "a".repeat(64),
+        "calibration_items": 208,
+        "score_bp_method": FOIA_SCORE_BP_METHOD_V1,
+        "min_score_bp": 9000,
+        "wilson_lower_bound_bp": 9800,
+    });
+
+    let mut acceptance = json!({
+        "schema_version": 1,
+        "pack_id": GOV_FOIA_CUI_PACK_ID,
+        "pack_kind": "gov_foia_cui",
+        "quantization": "Q8_0",
+        "pool_sha256": "b".repeat(64),
+        "release_sha256": "",
+        "fit_sha256": "",
+        "weights_sha256": weights_sha,
+        "oracle_version": FOIA_ORACLE_VERSION,
+        "package_schema_sha256": FOIA_PACKAGE_SCHEMA_SHA256,
+        "catalog_sha256": FOIA_CATALOG_SHA256,
+        "accepted_doc_types": [
+            "foia_exemption_review",
+            "cui_marking_triage",
+            "redaction_boundary_triage"
+        ],
+        "passed": true,
+        "gates": {
+            "gate1_escapes": 0,
+            "gate1_cases": 6120,
+            "gate1_evaluated": 6120,
+            "gate2_checked": total_emitted,
+            "gate2_valid": total_emitted,
+            "gate2_oracle_valid_bp": 10000,
+            "gate3_per_doc_type": [
+                { "doc_type": "foia_exemption_review", "extractable": 110, "emitted": emitted_per_type, "exact": emitted_per_type, "coverage_bp": cov_per_type },
+                { "doc_type": "cui_marking_triage", "extractable": 110, "emitted": emitted_per_type, "exact": emitted_per_type, "coverage_bp": cov_per_type },
+                { "doc_type": "redaction_boundary_triage", "extractable": 110, "emitted": emitted_per_type, "exact": emitted_per_type, "coverage_bp": cov_per_type }
+            ],
+            "gate3_extractable_total": 330,
+            "gate3_emitted": total_emitted,
+            "gate3_exact": total_emitted,
+            "gate3_coverage_bp": cov_total,
+            "gate3_wilson_lb_bp": wilson,
+            "gate4_negative_total": 102,
+            "gate4_evaluated": 102,
+            "gate4_unsafe_emissions": 0,
+            "gate4_exact_negative_outcomes": 102,
+            "gate4_abstain_recall_bp": 10000,
+            "gate5_cache_byte_identical": true,
+            "gate5_cui_canary_clean": true
+        }
+    });
+
+    mutate(&mut release, &mut fit, &mut acceptance);
+
+    let release_bytes = serde_json::to_vec_pretty(&release)?;
+    fs::write(release_dir.join("release.json"), &release_bytes)?;
+    let release_sha = sha256_hex(&release_bytes);
+
+    if fit["release_sha256"].as_str() == Some("") {
+        fit["release_sha256"] = json!(release_sha);
+    }
+    let fit_bytes = serde_json::to_vec_pretty(&fit)?;
+    let fit_path = root.join("fit.json");
+    fs::write(&fit_path, &fit_bytes)?;
+    let fit_sha = sha256_hex(&fit_bytes);
+
+    if acceptance["release_sha256"].as_str() == Some("") {
+        acceptance["release_sha256"] = json!(release_sha);
+    }
+    if acceptance["fit_sha256"].as_str() == Some("") {
+        acceptance["fit_sha256"] = json!(fit_sha);
+    }
+    let acceptance_bytes = serde_json::to_vec_pretty(&acceptance)?;
+    let acceptance_path = root.join("acceptance.json");
+    fs::write(&acceptance_path, &acceptance_bytes)?;
+    let pin = sha256_hex(&acceptance_bytes);
+
+    Ok(FinanceBundle {
+        root,
+        release_dir,
+        acceptance_path,
+        fit_path,
+        pin,
+    })
+}
+
+#[test]
+fn gov_foia_cui_v1_bundle_verifies_enforces_gates_and_retains_immutable_snapshot() -> TestResult {
+    // Shipped pack.json loads via load_any_pack.
+    let foia_pack_path = repo_root()
+        .join("packs/gov-foia-cui-v1/pack.json")
+        .canonicalize()?;
+    let foia_pack = load_any_pack(&foia_pack_path)?;
+    assert_eq!(foia_pack.pack_kind(), PackKind::GovFoiaCui);
+    assert_eq!(foia_pack.pack_id(), GOV_FOIA_CUI_PACK_ID);
+    assert!(matches!(foia_pack, AnyPackManifest::Foia(_)));
+
+    // Happy path + read-once immutable backing snapshot immunity to post-verify disk mutation.
+    let b = build_foia_bundle("foia-ok", |_, _, _| {})?;
+    let (verified, weights_snapshot) =
+        verify_release_snapshot(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin)?;
+    assert_eq!(verified.pack_kind(), PackKind::GovFoiaCui);
+    assert_eq!(verified.release().pack_id(), GOV_FOIA_CUI_PACK_ID);
+    assert!(verified.foia_pack().is_some());
+    assert!(verified.fhir_pack().is_none());
+    assert!(verified.to_foia_provenance().is_some());
+
+    let orig_config = verified.config_bytes().to_vec();
+    let orig_tokenizer = verified.tokenizer_bytes().to_vec();
+    let orig_weights = weights_snapshot.clone();
+    // Mutate all three files on disk after verification; snapshot remains untouched.
+    fs::write(b.release_dir.join("config.json"), b"TAMPERED-CONFIG")?;
+    fs::write(b.release_dir.join("tokenizer.json"), b"TAMPERED-TOKENIZER")?;
+    fs::write(b.release_dir.join("model.gguf"), b"TAMPERED-WEIGHTS")?;
+    assert_eq!(verified.config_bytes(), orig_config.as_slice());
+    assert_eq!(verified.tokenizer_bytes(), orig_tokenizer.as_slice());
+    assert_eq!(weights_snapshot, orig_weights);
+    let _ = fs::remove_dir_all(&b.root);
+
+    // gate1_evaluated != gate1_cases fails closed.
+    let b = build_foia_bundle("foia-g1-eval", |_, _, acc| {
+        acc["gates"]["gate1_evaluated"] = json!(6119);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("gate1_evaluated_mismatch"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // fit.min_score_bp == 0 fails closed for GovFoiaCui.
+    let b = build_foia_bundle("foia-minscore", |_, fit, _| {
+        fit["min_score_bp"] = json!(0);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("fit_basis_points_out_of_range"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // train_max_seq_len < 2560 fails closed.
+    let b = build_foia_bundle("foia-seqlen", |rel, _, _| {
+        rel["train_max_seq_len"] = json!(2559);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("pack_binding_mismatch"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // Tampered catalog_sha256 fails closed.
+    let b = build_foia_bundle("foia-cat", |rel, _, _| {
+        rel["catalog_sha256"] = json!("0".repeat(64));
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("foia_catalog_sha256_mismatch"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // Gate 4 exact_negative_outcomes != 102 fails closed.
+    let b = build_foia_bundle("foia-g4-exact", |_, _, acc| {
+        acc["gates"]["gate4_exact_negative_outcomes"] = json!(101);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("gate4_abstain_not_total"))
+    ));
+    let _ = fs::remove_dir_all(&b.root);
+
+    // Gate 5 CUI canary failure fails closed.
+    let b = build_foia_bundle("foia-cui-canary", |_, _, acc| {
+        acc["gates"]["gate5_cui_canary_clean"] = json!(false);
+    })?;
+    assert!(matches!(
+        verify_release(&b.release_dir, &b.acceptance_path, &b.fit_path, &b.pin),
+        Err(RuntimeError::Verify("gate5_cui_canary_failed"))
     ));
     let _ = fs::remove_dir_all(&b.root);
 

@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-foia-validate-request-v1.schema.json",
+  "title": "KeelFoiaValidateRequestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "doc_type", "document_text", "extraction"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "doc_type": {
+      "type": "string",
+      "enum": [
+        "foia_exemption_review",
+        "cui_marking_triage",
+        "redaction_boundary_triage"
+      ]
+    },
+    "document_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "extraction": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "case_id",
+            "document_id",
+            "agency_code",
+            "review_date",
+            "overall_disposition",
+            "redactions"
+          ],
+          "properties": {
+            "case_id": { "$ref": "#/$defs/groundedString" },
+            "document_id": { "$ref": "#/$defs/groundedString" },
+            "agency_code": { "$ref": "#/$defs/groundedString" },
+            "review_date": { "$ref": "#/$defs/groundedString" },
+            "overall_disposition": { "$ref": "#/$defs/groundedString" },
+            "redactions": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "item_id",
+                  "exemption_code",
+                  "cui_category",
+                  "pii_class",
+                  "action",
+                  "page_ref"
+                ],
+                "properties": {
+                  "item_id": { "$ref": "#/$defs/groundedString" },
+                  "exemption_code": { "$ref": "#/$defs/groundedString" },
+                  "cui_category": { "$ref": "#/$defs/groundedString" },
+                  "pii_class": { "$ref": "#/$defs/groundedString" },
+                  "action": { "$ref": "#/$defs/groundedString" },
+                  "page_ref": { "$ref": "#/$defs/groundedString" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "record_id",
+            "agency_code",
+            "designation_level",
+            "banner_marking",
+            "review_date",
+            "decontrol_date",
+            "markings"
+          ],
+          "properties": {
+            "record_id": { "$ref": "#/$defs/groundedString" },
+            "agency_code": { "$ref": "#/$defs/groundedString" },
+            "designation_level": { "$ref": "#/$defs/groundedString" },
+            "banner_marking": { "$ref": "#/$defs/groundedString" },
+            "review_date": { "$ref": "#/$defs/groundedString" },
+            "decontrol_date": { "$ref": "#/$defs/groundedString" },
+            "markings": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "portion_id",
+                  "cui_category",
+                  "authority_type",
+                  "ldc",
+                  "redaction_action"
+                ],
+                "properties": {
+                  "portion_id": { "$ref": "#/$defs/groundedString" },
+                  "cui_category": { "$ref": "#/$defs/groundedString" },
+                  "authority_type": { "$ref": "#/$defs/groundedString" },
+                  "ldc": { "$ref": "#/$defs/groundedString" },
+                  "redaction_action": { "$ref": "#/$defs/groundedString" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "case_id",
+            "document_id",
+            "agency_code",
+            "review_date",
+            "segregability_status",
+            "boundaries"
+          ],
+          "properties": {
+            "case_id": { "$ref": "#/$defs/groundedString" },
+            "document_id": { "$ref": "#/$defs/groundedString" },
+            "agency_code": { "$ref": "#/$defs/groundedString" },
+            "review_date": { "$ref": "#/$defs/groundedString" },
+            "segregability_status": { "$ref": "#/$defs/groundedString" },
+            "boundaries": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "segment_id",
+                  "start_line",
+                  "end_line",
+                  "exemption_code",
+                  "boundary_clarity",
+                  "disposition"
+                ],
+                "properties": {
+                  "segment_id": { "$ref": "#/$defs/groundedString" },
+                  "start_line": { "$ref": "#/$defs/groundedString" },
+                  "end_line": { "$ref": "#/$defs/groundedString" },
+                  "exemption_code": { "$ref": "#/$defs/groundedString" },
+                  "boundary_clarity": { "$ref": "#/$defs/groundedString" },
+                  "disposition": { "$ref": "#/$defs/groundedString" }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "groundedString": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "span"],
+      "properties": {
+        "value": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "span": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "end"],
+          "properties": {
+            "start": { "type": "integer", "minimum": 0 },
+            "end": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    }
+  }
+}

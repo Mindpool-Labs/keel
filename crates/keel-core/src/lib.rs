@@ -8,6 +8,7 @@
 pub mod error;
 pub mod fhir;
 pub mod finance;
+pub mod foia;
 pub mod hash;
 pub mod identifier;
 pub mod json_guard;
@@ -34,6 +35,15 @@ pub use finance::{
     IncomeStatementExtraction, InvoiceExtraction, InvoiceLineItem, KeelFinanceExtractRequestV1,
     KeelFinancePolicyV1, KeelFinanceResponseV1, KeelFinanceValidateRequestV1, RoundingMode,
     StatementLine,
+};
+pub use foia::{
+    CuiMarkingPackageEntry, CuiMarkingRow, CuiMarkingTriageExtraction, CuiMarkingTriagePackage,
+    FoiaAbstainReasonCode, FoiaCuiTriagePackageV1, FoiaDocType, FoiaExemptionReviewExtraction,
+    FoiaExemptionReviewPackage, FoiaExtractionV1, FoiaPiiFloorPolicy, FoiaProvenance,
+    FoiaRedactionPackageEntry, FoiaRedactionRow, FoiaRefuseReasonCode, FoiaVerification,
+    KeelFoiaExtractRequestV1, KeelFoiaPolicyV1, KeelFoiaResponseV1, KeelFoiaValidateRequestV1,
+    RedactionBoundaryPackageEntry, RedactionBoundaryRow, RedactionBoundaryTriageExtraction,
+    RedactionBoundaryTriagePackage, FOIA_AUTHORITY_FRAMEWORK_V1,
 };
 pub use json_guard::{check_no_duplicate_keys, from_slice_strict, JsonGuardError};
 pub use oscal::{

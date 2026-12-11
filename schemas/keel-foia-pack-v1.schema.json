@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mindpool.io/schemas/keel-foia-pack-v1.schema.json",
+  "title": "FoiaPackManifestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "pack_id",
+    "pack_kind",
+    "foia_cui_spec_version",
+    "catalog_id",
+    "accepted_doc_types",
+    "pii_floor_policy",
+    "prompt_format",
+    "score_bp_method",
+    "max_document_bytes",
+    "max_items_per_section",
+    "max_input_tokens",
+    "max_output_tokens",
+    "temperature",
+    "system_prompt",
+    "system_prompt_sha256"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "pack_id": { "const": "gov-foia-cui-v1" },
+    "pack_kind": { "const": "gov_foia_cui" },
+    "foia_cui_spec_version": { "const": "32-cfr-2002-foia-v1" },
+    "catalog_id": { "const": "keel-foia-cui-core-v1" },
+    "accepted_doc_types": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "foia_exemption_review",
+          "cui_marking_triage",
+          "redaction_boundary_triage"
+        ]
+      }
+    },
+    "pii_floor_policy": { "const": "strict_no_raw_pii_no_classified" },
+    "prompt_format": { "const": "keel-foia-json-v1" },
+    "score_bp_method": { "const": "non_quote_token_logprob_exp_v1" },
+    "max_document_bytes": { "type": "integer", "minimum": 1, "maximum": 4096 },
+    "max_items_per_section": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "max_input_tokens": { "type": "integer", "minimum": 1, "maximum": 1280 },
+    "max_output_tokens": { "type": "integer", "minimum": 1, "maximum": 1280 },
+    "temperature": { "const": 0.0 },
+    "system_prompt": { "type": "string", "minLength": 1 },
+    "system_prompt_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

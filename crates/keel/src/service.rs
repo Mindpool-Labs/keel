@@ -317,6 +317,7 @@ impl<B: GeneratorBackend> Service<B> {
 
     /// The content-free OIPS supply metadata for this release.
     #[must_use]
+    #[allow(clippy::too_many_lines)]
     pub fn metadata(&self) -> Value {
         let release = self.verified.release();
         match self.verified.pack() {
@@ -399,6 +400,39 @@ impl<B: GeneratorBackend> Service<B> {
                     "fhir_version": fhir_pack.fhir_version(),
                     "terminology_id": fhir_pack.terminology_id(),
                     "identifier_policy": identifier_policy,
+                    "weights_sha256": release.weights_sha256(),
+                    "acceptance_sha256": self.verified.acceptance_sha256(),
+                    "accepted_doc_types": allowed_doc_types,
+                    "max_document_bytes": max_doc_bytes,
+                    "max_items_per_section": max_items,
+                })
+            }
+            AnyPackManifest::Foia(foia_pack) => {
+                let (allowed_doc_types, pii_floor_policy, max_doc_bytes, max_items) =
+                    if let KeelPolicy::Foia(pol) = &self.policy {
+                        (
+                            pol.allowed_doc_types.as_slice(),
+                            pol.pii_floor_policy,
+                            pol.max_document_bytes,
+                            pol.max_items_per_section,
+                        )
+                    } else {
+                        (
+                            foia_pack.accepted_doc_types(),
+                            foia_pack.pii_floor_policy(),
+                            foia_pack.max_document_bytes(),
+                            foia_pack.max_items_per_section(),
+                        )
+                    };
+                json!({
+                    "tier": "owned",
+                    "origin": release.base_model(),
+                    "license": release.license(),
+                    "pack_id": release.pack_id(),
+                    "pack_kind": foia_pack.pack_kind(),
+                    "foia_cui_spec_version": foia_pack.foia_cui_spec_version(),
+                    "catalog_id": foia_pack.catalog_id(),
+                    "pii_floor_policy": pii_floor_policy,
                     "weights_sha256": release.weights_sha256(),
                     "acceptance_sha256": self.verified.acceptance_sha256(),
                     "accepted_doc_types": allowed_doc_types,
@@ -552,5 +586,6 @@ pub fn read_policy_for_release(
                     .map_err(|_| "policy_invalid")?;
             Ok(KeelPolicy::Fhir(effective))
         }
+        AnyPackManifest::Foia(_) => Err("foia_pipeline_not_wired"),
     }
 }

@@ -7,7 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::fhir::KeelFhirPolicyV1;
 use crate::finance::KeelFinancePolicyV1;
-use crate::limits::{FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, HEALTHCARE_FHIR_PACK_ID, PACK_ID};
+use crate::foia::KeelFoiaPolicyV1;
+use crate::limits::{
+    FINANCE_PACK_ID, GOV_FOIA_CUI_PACK_ID, GOV_OSCAL_PACK_ID, HEALTHCARE_FHIR_PACK_ID, PACK_ID,
+};
 use crate::oscal::KeelOscalPolicyV1;
 
 /// Closed set of vertical pack kinds supported by Keel.
@@ -18,6 +21,7 @@ pub enum PackKind {
     FinanceExtract,
     GovOscal,
     HealthcareFhir,
+    GovFoiaCui,
 }
 
 impl PackKind {
@@ -28,6 +32,7 @@ impl PackKind {
             Self::FinanceExtract => "finance_extract",
             Self::GovOscal => "gov_oscal",
             Self::HealthcareFhir => "healthcare_fhir",
+            Self::GovFoiaCui => "gov_foia_cui",
         }
     }
 }
@@ -40,6 +45,7 @@ pub fn pack_kind_for_id(pack_id: &str) -> Option<PackKind> {
         FINANCE_PACK_ID => Some(PackKind::FinanceExtract),
         GOV_OSCAL_PACK_ID => Some(PackKind::GovOscal),
         HEALTHCARE_FHIR_PACK_ID => Some(PackKind::HealthcareFhir),
+        GOV_FOIA_CUI_PACK_ID => Some(PackKind::GovFoiaCui),
         _ => None,
     }
 }
@@ -51,6 +57,7 @@ pub enum KeelPolicy {
     Finance(KeelFinancePolicyV1),
     Oscal(KeelOscalPolicyV1),
     Fhir(KeelFhirPolicyV1),
+    Foia(KeelFoiaPolicyV1),
 }
 
 impl KeelPolicy {
@@ -61,6 +68,7 @@ impl KeelPolicy {
             Self::Finance(_) => PackKind::FinanceExtract,
             Self::Oscal(_) => PackKind::GovOscal,
             Self::Fhir(_) => PackKind::HealthcareFhir,
+            Self::Foia(_) => PackKind::GovFoiaCui,
         }
     }
 }

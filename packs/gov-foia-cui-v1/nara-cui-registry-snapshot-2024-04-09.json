@@ -1,0 +1,152 @@
+{
+  "source_name": "NARA CUI Registry Category Marking List",
+  "source_url": "https://www.archives.gov/cui/registry/category-marking-list",
+  "source_license": "US Public Domain (17 U.S.C. 105)",
+  "last_reviewed": "2024-04-09",
+  "categories": [
+    {
+      "code": "AG",
+      "name": "Agriculture",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "BUDG",
+      "name": "Budget",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "CONTRACT",
+      "name": "Contract Use",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "CRIT",
+      "name": "General Critical Infrastructure Information",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "CTI",
+      "name": "Controlled Technical Information",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "EMGT",
+      "name": "Emergency Management",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "EXPT",
+      "name": "Export Controlled",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "EXPTR",
+      "name": "Export Controlled Research",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "FNC",
+      "name": "General Financial Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "HLTH",
+      "name": "Health Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "INTEL",
+      "name": "General Intelligence",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "ISVI",
+      "name": "Information Systems Vulnerability Information",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "LEI",
+      "name": "General Law Enforcement",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "NNPI",
+      "name": "Naval Nuclear Propulsion Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "OPSEC",
+      "name": "Operations Security",
+      "basic_allowed": true,
+      "specified_allowed": false
+    },
+    {
+      "code": "PCII",
+      "name": "Protected Critical Infrastructure Information",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "PROCURE",
+      "name": "General Procurement and Acquisition",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "PROPIN",
+      "name": "General Proprietary Business Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "PRVCY",
+      "name": "General Privacy",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "SSEL",
+      "name": "Source Selection",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "SSI",
+      "name": "Sensitive Security Information",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "STAT",
+      "name": "Statistical Information",
+      "basic_allowed": true,
+      "specified_allowed": true
+    },
+    {
+      "code": "TAX",
+      "name": "Federal Taxpayer Information",
+      "basic_allowed": false,
+      "specified_allowed": true
+    },
+    {
+      "code": "UCNI",
+      "name": "Unclassified Controlled Nuclear Information - Energy (DOE)",
+      "basic_allowed": true,
+      "specified_allowed": true
+    }
+  ]
+}

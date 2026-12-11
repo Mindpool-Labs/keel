@@ -27,6 +27,44 @@ if [ -z "$cargo_pin" ] || [ "$cargo_pin" != "$const_pin" ]; then
   exit 1
 fi
 
+# 3c. Enforce zero serde_json arbitrary_precision anywhere in workspace Cargo.toml or Cargo.lock
+if grep -q 'arbitrary_precision' Cargo.toml Cargo.lock; then
+  echo "ERROR: serde_json arbitrary_precision is forbidden in workspace Cargo.toml/Cargo.lock"
+  exit 1
+fi
+
+# 3d. Enforce keel-foia version pin, digests, #![forbid(unsafe_code)], and float ban
+foia_cargo_ver=$(sed -nE 's/^version[[:space:]]*=[[:space:]]*"([^"]+)".*/\1/p' crates/keel-foia/Cargo.toml | head -n1)
+foia_const_ver=$(sed -nE 's/^pub const KEEL_FOIA_VERSION: &str = "([^"]+)";.*/\1/p' crates/keel-foia/src/lib.rs)
+if [ -z "$foia_cargo_ver" ] || [ "$foia_cargo_ver" != "$foia_const_ver" ]; then
+  echo "ERROR: keel_foia::KEEL_FOIA_VERSION ('$foia_const_ver') must match crates/keel-foia/Cargo.toml ('$foia_cargo_ver')"
+  exit 1
+fi
+
+if ! grep -q '#!\[forbid(unsafe_code)\]' crates/keel-foia/src/lib.rs; then
+  echo "ERROR: crates/keel-foia/src/lib.rs must enforce #![forbid(unsafe_code)]"
+  exit 1
+fi
+
+if ! grep -qE 'disallowed-types\s*=\s*\["f32",\s*"f64"\]' crates/keel-foia/clippy.toml; then
+  echo "ERROR: crates/keel-foia/clippy.toml must set disallowed-types = [\"f32\", \"f64\"]"
+  exit 1
+fi
+
+foia_cat_actual=$(shasum -a 256 packs/gov-foia-cui-v1/catalog-v1.json | awk '{print $1}')
+foia_cat_const=$(python3 -c 'import re; s=open("crates/keel-foia/src/catalog_data.rs").read(); m=re.search(r"pub const CATALOG_SHA256: &str =\s*\"([0-9a-f]{64})\";", s); print(m.group(1) if m else "")')
+if [ -z "$foia_cat_const" ] || [ "$foia_cat_actual" != "$foia_cat_const" ]; then
+  echo "ERROR: keel_foia::CATALOG_SHA256 ('$foia_cat_const') must match packs/gov-foia-cui-v1/catalog-v1.json ('$foia_cat_actual')"
+  exit 1
+fi
+
+foia_schema_actual=$(shasum -a 256 schemas/keel-foia-triage-package-v1.schema.json | awk '{print $1}')
+foia_schema_const=$(python3 -c 'import re; s=open("crates/keel-foia/src/catalog_data.rs").read(); m=re.search(r"pub const PACKAGE_SCHEMA_SHA256: &str =\s*\"([0-9a-f]{64})\";", s); print(m.group(1) if m else "")')
+if [ -z "$foia_schema_const" ] || [ "$foia_schema_actual" != "$foia_schema_const" ]; then
+  echo "ERROR: keel_foia::PACKAGE_SCHEMA_SHA256 ('$foia_schema_const') must match schemas/keel-foia-triage-package-v1.schema.json ('$foia_schema_actual')"
+  exit 1
+fi
+
 # 4. Validate all JSON schemas parse cleanly
 python3 -c '
 import glob, json, sys
