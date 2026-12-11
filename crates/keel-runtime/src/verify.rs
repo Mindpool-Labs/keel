@@ -1046,6 +1046,15 @@ impl VerifiedRelease {
         })
     }
 
+    /// The FOIA/CUI generation config for a verified `gov-foia-cui-v1` release.
+    #[must_use]
+    pub fn to_foia_generate_config(&self) -> Option<crate::foia_pipeline::FoiaGenerateConfig> {
+        Some(crate::foia_pipeline::FoiaGenerateConfig {
+            min_score_bp: self.fit.min_score_bp,
+            provenance: self.to_foia_provenance()?,
+        })
+    }
+
     /// The generation config for this release. It carries the fit threshold
     /// and the provenance pins that every response repeats.
     #[must_use]

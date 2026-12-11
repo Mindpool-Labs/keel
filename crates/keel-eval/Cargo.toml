@@ -26,6 +26,11 @@ name = "keel-track-s-fhir"
 path = "src/bin/keel-track-s-fhir.rs"
 required-features = ["checkpoint"]
 
+[[bin]]
+name = "keel-track-s-foia"
+path = "src/bin/keel-track-s-foia.rs"
+required-features = ["checkpoint"]
+
 [features]
 default = []
 checkpoint = ["dep:keel-runtime", "keel-runtime/checkpoint"]
@@ -39,6 +44,7 @@ duckdb.workspace = true
 keel-core.workspace = true
 keel-fhir.workspace = true
 keel-finance.workspace = true
+keel-foia.workspace = true
 keel-grammar.workspace = true
 keel-oscal.workspace = true
 keel-runtime = { workspace = true, optional = true }

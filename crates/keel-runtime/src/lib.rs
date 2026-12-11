@@ -9,6 +9,7 @@ mod artifact;
 pub mod error;
 pub mod fhir_pipeline;
 pub mod finance_pipeline;
+pub mod foia_pipeline;
 pub mod oscal_pipeline;
 pub mod output;
 pub mod pack;
@@ -28,6 +29,9 @@ pub use fhir_pipeline::{
 pub use finance_pipeline::{
     build_non_quote_byte_mask, effective_finance_policy, generate_finance, render_finance_prompt,
     score_bp_non_quote,
+};
+pub use foia_pipeline::{
+    effective_foia_policy, generate_foia, render_foia_prompt, FoiaGenerateConfig,
 };
 pub use oscal_pipeline::{effective_oscal_policy, generate_oscal, render_oscal_prompt};
 pub use output::{parse_model_output, score_bp_from_logprobs, ModelRawOutput, ParsedModelOutput};

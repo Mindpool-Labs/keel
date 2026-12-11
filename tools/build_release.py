@@ -42,7 +42,10 @@ PACK_ID = "sql-warehouse-v1"
 FINANCE_PACK_ID = "finance-extract-v1"
 GOV_OSCAL_PACK_ID = "gov-oscal-v1"
 HEALTHCARE_FHIR_PACK_ID = "healthcare-fhir-v1"
-SUPPORTED_PACK_IDS = (PACK_ID, FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, HEALTHCARE_FHIR_PACK_ID)
+GOV_FOIA_CUI_PACK_ID = "gov-foia-cui-v1"
+FOIA_CUI_SPEC_VERSION = "32-cfr-2002-foia-v1"
+SUPPORTED_PACK_IDS = (PACK_ID, FINANCE_PACK_ID, GOV_OSCAL_PACK_ID, HEALTHCARE_FHIR_PACK_ID,
+                      GOV_FOIA_CUI_PACK_ID)
 F32_FILE = "model-f32.gguf"
 WEIGHTS_FILE = "model.gguf"
 MAX_CONFIG_BYTES = 1 << 20
@@ -945,6 +948,78 @@ def fhir_repo_versions(repo_root):
     return version, match.group(1)
 
 
+def foia_repo_versions(repo_root):
+    """The keel-foia crate version, pinned CATALOG_SHA256, and pinned PACKAGE_SCHEMA_SHA256.
+
+    Each pinned digest must equal the SHA-256 of the raw checked-in file bytes.
+    """
+    manifest_path = os.path.join(repo_root, "crates", "keel-foia", "Cargo.toml")
+    require(os.path.isfile(manifest_path), "crates/keel-foia/Cargo.toml is missing")
+    with open(manifest_path, "rb") as handle:
+        crate = tomllib.load(handle)
+    version = crate.get("package", {}).get("version")
+    require(isinstance(version, str) and version, "keel-foia version is missing")
+    with open(os.path.join(repo_root, "crates", "keel-foia", "src", "lib.rs"), encoding="utf-8") as handle:
+        lib_source = handle.read()
+    match = re.search(r'pub const KEEL_FOIA_VERSION:\s*&str\s*=\s*"([^"]+)";', lib_source)
+    require(match is not None and match.group(1) == version,
+            "KEEL_FOIA_VERSION does not match crates/keel-foia/Cargo.toml")
+    catalog_source = os.path.join(repo_root, "crates", "keel-foia", "src", "catalog_data.rs")
+    with open(catalog_source, encoding="utf-8") as handle:
+        source = handle.read()
+    pinned = {}
+    for name, rel_path in (
+        ("CATALOG_SHA256", ("packs", "gov-foia-cui-v1", "catalog-v1.json")),
+        ("PACKAGE_SCHEMA_SHA256", ("schemas", "keel-foia-triage-package-v1.schema.json")),
+    ):
+        match = re.search(rf'pub const {name}:\s*&str\s*=\s*"([0-9a-f]{{64}})";', source)
+        require(match is not None, f"{name} is missing from keel-foia")
+        actual = sha256_file(os.path.join(repo_root, *rel_path))
+        require(actual == match.group(1), f"{name} does not match raw {'/'.join(rel_path)} bytes")
+        pinned[name] = match.group(1)
+    return version, pinned["CATALOG_SHA256"], pinned["PACKAGE_SCHEMA_SHA256"]
+
+
+def verify_foia_golden_token_budget(repo_root, base_model_dir, pack, train_max_seq_len):
+    """Assert every FOIA golden positive (including 4-row vectors) fits max_input/max_output tokens."""
+    max_in = int(pack["max_input_tokens"])
+    max_out = int(pack["max_output_tokens"])
+    require(
+        max_in + max_out <= train_max_seq_len,
+        f"train_max_seq_len ({train_max_seq_len}) < max_input_tokens + max_output_tokens ({max_in + max_out})",
+    )
+    vectors_path = os.path.join(repo_root, "schemas", "foia-golden-vectors-v1.json")
+    require(os.path.isfile(vectors_path), "schemas/foia-golden-vectors-v1.json is missing")
+    with open(vectors_path, encoding="utf-8") as handle:
+        vectors = json.load(handle)
+    try:
+        from tokenizers import Tokenizer
+    except ImportError:
+        return
+    sys.path.insert(0, os.path.join(repo_root, "tools"))
+    from build_foia_pool import extraction_to_model_target as foia_model_target
+    tok = Tokenizer.from_file(os.path.join(base_model_dir, "tokenizer.json"))
+    for vec in vectors.get("positive_vectors", []):
+        ext = json.loads(vec["expected_extraction_json"])
+        target = foia_model_target(vec["doc_type"], vec["document_text"], ext)
+        payload = json.dumps(
+            {
+                "doc_type": vec["doc_type"],
+                "document_text": vec["document_text"],
+                "prompt_format": pack["prompt_format"],
+            },
+            separators=(",", ":"),
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        prompt_text = f"<|turn>system\n{pack['system_prompt']}<turn|>\n<|turn>user\n{payload}<turn|>\n<|turn>model\n"
+        target_text = json.dumps(target, separators=(",", ":"), ensure_ascii=False)
+        n_in = len(tok.encode(prompt_text, add_special_tokens=True).ids)
+        n_out = len(tok.encode(target_text, add_special_tokens=False).ids)
+        require(n_in <= max_in, f"golden vector {vec['case_id']} input tokens {n_in} > {max_in}")
+        require(n_out <= max_out, f"golden vector {vec['case_id']} output tokens {n_out} > {max_out}")
+
+
 def verify_fhir_golden_token_budget(repo_root, base_model_dir, pack, train_max_seq_len):
     """Assert largest 4-row FHIR golden vectors fit strictly inside max_input_tokens and max_output_tokens."""
     max_in = int(pack["max_input_tokens"])
@@ -1055,6 +1130,33 @@ def write_release(quant, quant_dir, base_model, base_revision, pack_bytes, confi
             "tokenizer_file": "tokenizer.json",
             "tokenizer_sha256": sha256_bytes(tokenizer_bytes),
         }
+    elif pack_id == GOV_FOIA_CUI_PACK_ID:
+        require(isinstance(train_max_seq_len, int) and not isinstance(train_max_seq_len, bool)
+                and train_max_seq_len >= 2560,
+                "train_max_seq_len must be >= 2560 for gov-foia-cui-v1")
+        release = {
+            "schema_version": RELEASE_FORMAT_VERSION,
+            "pack_id": pack_id,
+            "pack_kind": "gov_foia_cui",
+            "keel_foia_version": versions[0],
+            "foia_cui_spec_version": FOIA_CUI_SPEC_VERSION,
+            "catalog_sha256": versions[1],
+            "package_schema_sha256": versions[2],
+            "train_max_seq_len": train_max_seq_len,
+            "base_model": base_model,
+            "base_model_revision": base_revision,
+            "license": LICENSE,
+            "quantization": quant,
+            "weights_file": WEIGHTS_FILE,
+            "weights_sha256": sha256_file(weights_path),
+            "weights_bytes": os.path.getsize(weights_path),
+            "pack_file": "pack.json",
+            "pack_sha256": sha256_bytes(pack_bytes),
+            "config_file": "config.json",
+            "config_sha256": sha256_bytes(config_bytes),
+            "tokenizer_file": "tokenizer.json",
+            "tokenizer_sha256": sha256_bytes(tokenizer_bytes),
+        }
     else:
         release = {
             "schema_version": RELEASE_FORMAT_VERSION,
@@ -1109,6 +1211,22 @@ def build(args):
             train_max_seq_len = adapter_cfg.get("train_max_seq_len")
         require(isinstance(train_max_seq_len, int), "train_max_seq_len is required for healthcare-fhir-v1")
         verify_fhir_golden_token_budget(repo_root, args.base_model_dir, pack, train_max_seq_len)
+    elif pack_id == GOV_FOIA_CUI_PACK_ID:
+        require(pack.get("pack_kind") == "gov_foia_cui"
+                and pack.get("foia_cui_spec_version") == FOIA_CUI_SPEC_VERSION,
+                "pack.json is not a gov-foia-cui-v1 pack")
+        versions = foia_repo_versions(repo_root)
+        adapter_cfg, _ = read_json_file(
+            os.path.join(args.adapter_dir, "adapter_config.json"),
+            MAX_CONFIG_BYTES,
+            "adapter_config.json",
+        )
+        require(adapter_cfg.get("pack_id") == GOV_FOIA_CUI_PACK_ID,
+                "adapter_config.json was not trained for gov-foia-cui-v1")
+        if train_max_seq_len is None:
+            train_max_seq_len = adapter_cfg.get("train_max_seq_len")
+        require(isinstance(train_max_seq_len, int), "train_max_seq_len is required for gov-foia-cui-v1")
+        verify_foia_golden_token_budget(repo_root, args.base_model_dir, pack, train_max_seq_len)
     elif args.keel_grammar_version and args.sqlparser_version:
         versions = (args.keel_grammar_version, args.sqlparser_version)
     else:

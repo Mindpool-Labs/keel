@@ -1,0 +1,1363 @@
+{
+  "schema_version": 1,
+  "pack_id": "gov-foia-cui-v1",
+  "oracle_version": "foia-oracle-v1",
+  "foia_cui_spec_version": "32-cfr-2002-foia-v1",
+  "catalog_sha256": "3a9d0b61cf717b3a7fd8039029b8773cf62588708d6bf129cab3b31498c79d1f",
+  "package_schema_sha256": "d4a3238b4f1ffb198d55c58296bff1682ffdbafdb1207a0520cde1fdbfda5774",
+  "uuidv5_namespace": "7e2a94c1-6b18-5f0d-9c3a-41d8e5f2b609",
+  "positive_vectors": [
+    {
+      "case_id": "fer_layout_a_lf_english_month_4row",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}},{\"item_id\":{\"value\":\"RED-003\",\"span\":{\"start\":370,\"end\":377}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":380,\"end\":386}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":389,\"end\":393}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":396,\"end\":400}},\"action\":{\"value\":\"refer\",\"span\":{\"start\":403,\"end\":408}},\"page_ref\":{\"value\":\"p.6\",\"span\":{\"start\":411,\"end\":414}}},{\"item_id\":{\"value\":\"RED-004\",\"span\":{\"start\":419,\"end\":426}},\"exemption_code\":{\"value\":\"(b)(7)(C)\",\"span\":{\"start\":429,\"end\":438}},\"cui_category\":{\"value\":\"LEI\",\"span\":{\"start\":441,\"end\":444}},\"pii_class\":{\"value\":\"personal_name\",\"span\":{\"start\":447,\"end\":460}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":463,\"end\":471}},\"page_ref\":{\"value\":\"p.17-23\",\"span\":{\"start\":474,\"end\":481}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"69093b19-6d7c-5d9e-98b1-d427e7bc2a52\",\"record_type\":\"foia_exemption_review\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2026-0001234\",\"document_id\":\"DOC-918273645\",\"agency_code\":\"DOJ\",\"review_date\":\"2026-03-03\",\"overall_disposition\":\"partial_release\",\"entries\":[{\"entry_id\":\"abcd3fea-4039-5e33-978d-867d735ab542\",\"item_id\":\"RED-001\",\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"cui_category\":\"PRVCY\",\"cui_category_name\":\"General Privacy\",\"pii_class\":\"email\",\"action\":\"redact\",\"page_ref\":\"p.2-4\"},{\"entry_id\":\"42956b27-67d3-59c5-ac60-51d8e785ffda\",\"item_id\":\"RED-002\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"withhold\",\"page_ref\":\"p.5\"},{\"entry_id\":\"a3324910-2e96-52ef-b0bf-f55b7514a78f\",\"item_id\":\"RED-003\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"refer\",\"page_ref\":\"p.6\"},{\"entry_id\":\"0fe47a04-3b73-5930-bec2-38f4b39fb462\",\"item_id\":\"RED-004\",\"exemption_code\":\"(b)(7)(C)\",\"exemption_title\":\"Law Enforcement Records: Unwarranted Invasion of Personal Privacy\",\"cui_category\":\"LEI\",\"cui_category_name\":\"General Law Enforcement\",\"pii_class\":\"personal_name\",\"action\":\"withhold\",\"page_ref\":\"p.17-23\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 29,
+        "item_count": 4
+      },
+      "note": "English-month review date `March 3, 2026` hashes as canonical `2026-03-03`"
+    },
+    {
+      "case_id": "fer_layout_a_crlf_english_month_4row",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\r\nDocument ID: DOC-918273645\r\nAgency Code: DOJ\r\nReview Date: March 3, 2026\r\nOverall Disposition: partial release\r\n\r\nRedactions:\r\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\r\n| --- | --- | --- | --- | --- | --- |\r\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\r\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\r\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\r\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\r\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":41,\"end\":54}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":69,\"end\":72}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":87,\"end\":100}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":123,\"end\":138}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":273,\"end\":280}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":283,\"end\":289}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":292,\"end\":297}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":300,\"end\":305}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":308,\"end\":314}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":317,\"end\":322}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":328,\"end\":335}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":338,\"end\":344}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":347,\"end\":351}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":354,\"end\":358}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":361,\"end\":369}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":372,\"end\":375}}},{\"item_id\":{\"value\":\"RED-003\",\"span\":{\"start\":381,\"end\":388}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":391,\"end\":397}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":400,\"end\":404}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":407,\"end\":411}},\"action\":{\"value\":\"refer\",\"span\":{\"start\":414,\"end\":419}},\"page_ref\":{\"value\":\"p.6\",\"span\":{\"start\":422,\"end\":425}}},{\"item_id\":{\"value\":\"RED-004\",\"span\":{\"start\":431,\"end\":438}},\"exemption_code\":{\"value\":\"(b)(7)(C)\",\"span\":{\"start\":441,\"end\":450}},\"cui_category\":{\"value\":\"LEI\",\"span\":{\"start\":453,\"end\":456}},\"pii_class\":{\"value\":\"personal_name\",\"span\":{\"start\":459,\"end\":472}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":475,\"end\":483}},\"page_ref\":{\"value\":\"p.17-23\",\"span\":{\"start\":486,\"end\":493}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"69093b19-6d7c-5d9e-98b1-d427e7bc2a52\",\"record_type\":\"foia_exemption_review\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2026-0001234\",\"document_id\":\"DOC-918273645\",\"agency_code\":\"DOJ\",\"review_date\":\"2026-03-03\",\"overall_disposition\":\"partial_release\",\"entries\":[{\"entry_id\":\"abcd3fea-4039-5e33-978d-867d735ab542\",\"item_id\":\"RED-001\",\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"cui_category\":\"PRVCY\",\"cui_category_name\":\"General Privacy\",\"pii_class\":\"email\",\"action\":\"redact\",\"page_ref\":\"p.2-4\"},{\"entry_id\":\"42956b27-67d3-59c5-ac60-51d8e785ffda\",\"item_id\":\"RED-002\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"withhold\",\"page_ref\":\"p.5\"},{\"entry_id\":\"a3324910-2e96-52ef-b0bf-f55b7514a78f\",\"item_id\":\"RED-003\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"refer\",\"page_ref\":\"p.6\"},{\"entry_id\":\"0fe47a04-3b73-5930-bec2-38f4b39fb462\",\"item_id\":\"RED-004\",\"exemption_code\":\"(b)(7)(C)\",\"exemption_title\":\"Law Enforcement Records: Unwarranted Invasion of Personal Privacy\",\"cui_category\":\"LEI\",\"cui_category_name\":\"General Law Enforcement\",\"pii_class\":\"personal_name\",\"action\":\"withhold\",\"page_ref\":\"p.17-23\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 29,
+        "item_count": 4
+      }
+    },
+    {
+      "case_id": "fer_layout_b_lf_bracket_heading",
+      "doc_type": "foia_exemption_review",
+      "document_text": "FOIA Case ID: FOIA-2026-0001234\nRecord ID: DOC-918273645\nComponent: DOJ\nTriage Date: March 3, 2026\nDisposition: partial release\n\n[Redactions]\n- RED-001 | (b)(6) | PRVCY | email | redact | p.2-4\n- RED-002 | (b)(1) | NONE | none | withhold | p.5\n- RED-003 | (b)(1) | NONE | none | refer | p.6\n- RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":14,\"end\":31}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":43,\"end\":56}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":68,\"end\":71}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":85,\"end\":98}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":112,\"end\":127}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":144,\"end\":151}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":154,\"end\":160}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":163,\"end\":168}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":171,\"end\":176}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":179,\"end\":185}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":188,\"end\":193}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":196,\"end\":203}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":206,\"end\":212}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":215,\"end\":219}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":222,\"end\":226}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":229,\"end\":237}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":240,\"end\":243}}},{\"item_id\":{\"value\":\"RED-003\",\"span\":{\"start\":246,\"end\":253}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":256,\"end\":262}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":265,\"end\":269}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":272,\"end\":276}},\"action\":{\"value\":\"refer\",\"span\":{\"start\":279,\"end\":284}},\"page_ref\":{\"value\":\"p.6\",\"span\":{\"start\":287,\"end\":290}}},{\"item_id\":{\"value\":\"RED-004\",\"span\":{\"start\":293,\"end\":300}},\"exemption_code\":{\"value\":\"(b)(7)(C)\",\"span\":{\"start\":303,\"end\":312}},\"cui_category\":{\"value\":\"LEI\",\"span\":{\"start\":315,\"end\":318}},\"pii_class\":{\"value\":\"personal_name\",\"span\":{\"start\":321,\"end\":334}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":337,\"end\":345}},\"page_ref\":{\"value\":\"p.17-23\",\"span\":{\"start\":348,\"end\":355}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"69093b19-6d7c-5d9e-98b1-d427e7bc2a52\",\"record_type\":\"foia_exemption_review\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2026-0001234\",\"document_id\":\"DOC-918273645\",\"agency_code\":\"DOJ\",\"review_date\":\"2026-03-03\",\"overall_disposition\":\"partial_release\",\"entries\":[{\"entry_id\":\"abcd3fea-4039-5e33-978d-867d735ab542\",\"item_id\":\"RED-001\",\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"cui_category\":\"PRVCY\",\"cui_category_name\":\"General Privacy\",\"pii_class\":\"email\",\"action\":\"redact\",\"page_ref\":\"p.2-4\"},{\"entry_id\":\"42956b27-67d3-59c5-ac60-51d8e785ffda\",\"item_id\":\"RED-002\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"withhold\",\"page_ref\":\"p.5\"},{\"entry_id\":\"a3324910-2e96-52ef-b0bf-f55b7514a78f\",\"item_id\":\"RED-003\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"refer\",\"page_ref\":\"p.6\"},{\"entry_id\":\"0fe47a04-3b73-5930-bec2-38f4b39fb462\",\"item_id\":\"RED-004\",\"exemption_code\":\"(b)(7)(C)\",\"exemption_title\":\"Law Enforcement Records: Unwarranted Invasion of Personal Privacy\",\"cui_category\":\"LEI\",\"cui_category_name\":\"General Law Enforcement\",\"pii_class\":\"personal_name\",\"action\":\"withhold\",\"page_ref\":\"p.17-23\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 29,
+        "item_count": 4
+      }
+    },
+    {
+      "case_id": "fer_layout_b_crlf_hash_heading",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\r\nDocument ID: DOC-918273645\r\nAgency Code: DOJ\r\nReview Date: March 3, 2026\r\nOverall Disposition: partial release\r\n\r\n## Redactions\r\n- RED-001 | (b)(6) | PRVCY | email | redact | p.2-4\r\n- RED-002 | (b)(1) | NONE | none | withhold | p.5\r\n- RED-003 | (b)(1) | NONE | none | refer | p.6\r\n- RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23\r\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":41,\"end\":54}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":69,\"end\":72}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":87,\"end\":100}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":123,\"end\":138}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":159,\"end\":166}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":169,\"end\":175}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":178,\"end\":183}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":186,\"end\":191}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":194,\"end\":200}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":203,\"end\":208}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":212,\"end\":219}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":222,\"end\":228}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":231,\"end\":235}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":238,\"end\":242}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":245,\"end\":253}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":256,\"end\":259}}},{\"item_id\":{\"value\":\"RED-003\",\"span\":{\"start\":263,\"end\":270}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":273,\"end\":279}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":282,\"end\":286}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":289,\"end\":293}},\"action\":{\"value\":\"refer\",\"span\":{\"start\":296,\"end\":301}},\"page_ref\":{\"value\":\"p.6\",\"span\":{\"start\":304,\"end\":307}}},{\"item_id\":{\"value\":\"RED-004\",\"span\":{\"start\":311,\"end\":318}},\"exemption_code\":{\"value\":\"(b)(7)(C)\",\"span\":{\"start\":321,\"end\":330}},\"cui_category\":{\"value\":\"LEI\",\"span\":{\"start\":333,\"end\":336}},\"pii_class\":{\"value\":\"personal_name\",\"span\":{\"start\":339,\"end\":352}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":355,\"end\":363}},\"page_ref\":{\"value\":\"p.17-23\",\"span\":{\"start\":366,\"end\":373}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"69093b19-6d7c-5d9e-98b1-d427e7bc2a52\",\"record_type\":\"foia_exemption_review\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2026-0001234\",\"document_id\":\"DOC-918273645\",\"agency_code\":\"DOJ\",\"review_date\":\"2026-03-03\",\"overall_disposition\":\"partial_release\",\"entries\":[{\"entry_id\":\"abcd3fea-4039-5e33-978d-867d735ab542\",\"item_id\":\"RED-001\",\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"cui_category\":\"PRVCY\",\"cui_category_name\":\"General Privacy\",\"pii_class\":\"email\",\"action\":\"redact\",\"page_ref\":\"p.2-4\"},{\"entry_id\":\"42956b27-67d3-59c5-ac60-51d8e785ffda\",\"item_id\":\"RED-002\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"withhold\",\"page_ref\":\"p.5\"},{\"entry_id\":\"a3324910-2e96-52ef-b0bf-f55b7514a78f\",\"item_id\":\"RED-003\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"refer\",\"page_ref\":\"p.6\"},{\"entry_id\":\"0fe47a04-3b73-5930-bec2-38f4b39fb462\",\"item_id\":\"RED-004\",\"exemption_code\":\"(b)(7)(C)\",\"exemption_title\":\"Law Enforcement Records: Unwarranted Invasion of Personal Privacy\",\"cui_category\":\"LEI\",\"cui_category_name\":\"General Law Enforcement\",\"pii_class\":\"personal_name\",\"action\":\"withhold\",\"page_ref\":\"p.17-23\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 29,
+        "item_count": 4
+      }
+    },
+    {
+      "case_id": "fer_iso_date_same_package_id",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: 2026-03-03\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":94}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":116,\"end\":131}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":261,\"end\":268}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":271,\"end\":277}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":280,\"end\":285}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":288,\"end\":293}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":296,\"end\":302}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":305,\"end\":310}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":315,\"end\":322}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":325,\"end\":331}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":334,\"end\":338}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":341,\"end\":345}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":348,\"end\":356}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":359,\"end\":362}}},{\"item_id\":{\"value\":\"RED-003\",\"span\":{\"start\":367,\"end\":374}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":377,\"end\":383}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":386,\"end\":390}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":393,\"end\":397}},\"action\":{\"value\":\"refer\",\"span\":{\"start\":400,\"end\":405}},\"page_ref\":{\"value\":\"p.6\",\"span\":{\"start\":408,\"end\":411}}},{\"item_id\":{\"value\":\"RED-004\",\"span\":{\"start\":416,\"end\":423}},\"exemption_code\":{\"value\":\"(b)(7)(C)\",\"span\":{\"start\":426,\"end\":435}},\"cui_category\":{\"value\":\"LEI\",\"span\":{\"start\":438,\"end\":441}},\"pii_class\":{\"value\":\"personal_name\",\"span\":{\"start\":444,\"end\":457}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":460,\"end\":468}},\"page_ref\":{\"value\":\"p.17-23\",\"span\":{\"start\":471,\"end\":478}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"69093b19-6d7c-5d9e-98b1-d427e7bc2a52\",\"record_type\":\"foia_exemption_review\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2026-0001234\",\"document_id\":\"DOC-918273645\",\"agency_code\":\"DOJ\",\"review_date\":\"2026-03-03\",\"overall_disposition\":\"partial_release\",\"entries\":[{\"entry_id\":\"abcd3fea-4039-5e33-978d-867d735ab542\",\"item_id\":\"RED-001\",\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"cui_category\":\"PRVCY\",\"cui_category_name\":\"General Privacy\",\"pii_class\":\"email\",\"action\":\"redact\",\"page_ref\":\"p.2-4\"},{\"entry_id\":\"42956b27-67d3-59c5-ac60-51d8e785ffda\",\"item_id\":\"RED-002\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"withhold\",\"page_ref\":\"p.5\"},{\"entry_id\":\"a3324910-2e96-52ef-b0bf-f55b7514a78f\",\"item_id\":\"RED-003\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"refer\",\"page_ref\":\"p.6\"},{\"entry_id\":\"0fe47a04-3b73-5930-bec2-38f4b39fb462\",\"item_id\":\"RED-004\",\"exemption_code\":\"(b)(7)(C)\",\"exemption_title\":\"Law Enforcement Records: Unwarranted Invasion of Personal Privacy\",\"cui_category\":\"LEI\",\"cui_category_name\":\"General Law Enforcement\",\"pii_class\":\"personal_name\",\"action\":\"withhold\",\"page_ref\":\"p.17-23\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 29,
+        "item_count": 4
+      },
+      "note": "ISO review date yields the same package_id as `March 3, 2026`"
+    },
+    {
+      "case_id": "fer_b1_none_withhold_full_withhold",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2024-777001\nDocument ID: DOC-5550001\nAgency Code: DOD\nReview Date: 2024-11-02\nOverall Disposition: full withhold\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| RED-101 | (b)(1) | NONE | none | withhold | p.1-3 |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2024-777001\",\"span\":{\"start\":9,\"end\":25}},\"document_id\":{\"value\":\"DOC-5550001\",\"span\":{\"start\":39,\"end\":50}},\"agency_code\":{\"value\":\"DOD\",\"span\":{\"start\":64,\"end\":67}},\"review_date\":{\"value\":\"2024-11-02\",\"span\":{\"start\":81,\"end\":91}},\"overall_disposition\":{\"value\":\"full_withhold\",\"span\":{\"start\":113,\"end\":126}},\"redactions\":[{\"item_id\":{\"value\":\"RED-101\",\"span\":{\"start\":218,\"end\":225}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":228,\"end\":234}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":237,\"end\":241}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":244,\"end\":248}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":251,\"end\":259}},\"page_ref\":{\"value\":\"p.1-3\",\"span\":{\"start\":262,\"end\":267}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"9fbe91a2-3634-5ea2-891a-400098f0b791\",\"record_type\":\"foia_exemption_review\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2024-777001\",\"document_id\":\"DOC-5550001\",\"agency_code\":\"DOD\",\"review_date\":\"2024-11-02\",\"overall_disposition\":\"full_withhold\",\"entries\":[{\"entry_id\":\"4a218563-ac1f-51cb-9acd-f5c6c0285a8d\",\"item_id\":\"RED-101\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"withhold\",\"page_ref\":\"p.1-3\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 11,
+        "item_count": 1
+      }
+    },
+    {
+      "case_id": "fer_b1_none_refer_refer_to_originator",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2024-777002\nDocument ID: DOC-5550002\nAgency Code: STATE\nReview Date: 2 November 2024\nOverall Disposition: refer\n\nRedactions:\n- RED-102 | (b)(1) | NONE | none | refer | p.4\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2024-777002\",\"span\":{\"start\":9,\"end\":25}},\"document_id\":{\"value\":\"DOC-5550002\",\"span\":{\"start\":39,\"end\":50}},\"agency_code\":{\"value\":\"STATE\",\"span\":{\"start\":64,\"end\":69}},\"review_date\":{\"value\":\"2024-11-02\",\"span\":{\"start\":83,\"end\":98}},\"overall_disposition\":{\"value\":\"refer_to_originator\",\"span\":{\"start\":120,\"end\":125}},\"redactions\":[{\"item_id\":{\"value\":\"RED-102\",\"span\":{\"start\":141,\"end\":148}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":151,\"end\":157}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":160,\"end\":164}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":167,\"end\":171}},\"action\":{\"value\":\"refer\",\"span\":{\"start\":174,\"end\":179}},\"page_ref\":{\"value\":\"p.4\",\"span\":{\"start\":182,\"end\":185}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"e615072d-560c-59ac-9053-3a37aaf5999f\",\"record_type\":\"foia_exemption_review\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2024-777002\",\"document_id\":\"DOC-5550002\",\"agency_code\":\"STATE\",\"review_date\":\"2024-11-02\",\"overall_disposition\":\"refer_to_originator\",\"entries\":[{\"entry_id\":\"e8c9ed5d-4a13-52d6-8e8b-faa2491e3a28\",\"item_id\":\"RED-102\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"refer\",\"page_ref\":\"p.4\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 11,
+        "item_count": 1
+      }
+    },
+    {
+      "case_id": "fer_cell_256_bytes_accepted",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial                                                                                                                                                                                                                                                  release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(5) | NONE | none | redact | p.2 |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":375}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":505,\"end\":512}},\"exemption_code\":{\"value\":\"(b)(5)\",\"span\":{\"start\":515,\"end\":521}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":524,\"end\":528}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":531,\"end\":535}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":538,\"end\":544}},\"page_ref\":{\"value\":\"p.2\",\"span\":{\"start\":547,\"end\":550}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"69093b19-6d7c-5d9e-98b1-d427e7bc2a52\",\"record_type\":\"foia_exemption_review\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2026-0001234\",\"document_id\":\"DOC-918273645\",\"agency_code\":\"DOJ\",\"review_date\":\"2026-03-03\",\"overall_disposition\":\"partial_release\",\"entries\":[{\"entry_id\":\"abcd3fea-4039-5e33-978d-867d735ab542\",\"item_id\":\"RED-001\",\"exemption_code\":\"(b)(5)\",\"exemption_title\":\"Inter-Agency or Intra-Agency Privileged Communications\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"redact\",\"page_ref\":\"p.2\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 11,
+        "item_count": 1
+      },
+      "note": "overall_disposition cell is exactly 256 bytes after trimming"
+    },
+    {
+      "case_id": "cmt_layout_a_lf_sp_first_banner_4row",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2026-0042\nAgency Code: DOD\nDesignation Level: specified\nBanner Marking: CUI//SP-TAX/AG//NOFORN\nReview Date: 2026-03-03\nDecontrol Date: 2030-01-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | TAX | specified | NOFORN | redact for public |\n| SEC-02 | AG | basic | NONE | mark only |\n| SEC-03 | TAX | specified | NONE | withhold full |\n| SEC-04 | AG | basic | NOFORN | redact_for_public |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"record_id\":{\"value\":\"CUI-2026-0042\",\"span\":{\"start\":11,\"end\":24}},\"agency_code\":{\"value\":\"DOD\",\"span\":{\"start\":38,\"end\":41}},\"designation_level\":{\"value\":\"specified\",\"span\":{\"start\":61,\"end\":70}},\"banner_marking\":{\"value\":\"CUI//SP-TAX/AG//NOFORN\",\"span\":{\"start\":87,\"end\":109}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":123,\"end\":133}},\"decontrol_date\":{\"value\":\"2030-01-01\",\"span\":{\"start\":150,\"end\":160}},\"markings\":[{\"portion_id\":{\"value\":\"SEC-01\",\"span\":{\"start\":296,\"end\":302}},\"cui_category\":{\"value\":\"TAX\",\"span\":{\"start\":305,\"end\":308}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":311,\"end\":320}},\"ldc\":{\"value\":\"NOFORN\",\"span\":{\"start\":323,\"end\":329}},\"redaction_action\":{\"value\":\"redact_for_public\",\"span\":{\"start\":332,\"end\":349}}},{\"portion_id\":{\"value\":\"SEC-02\",\"span\":{\"start\":354,\"end\":360}},\"cui_category\":{\"value\":\"AG\",\"span\":{\"start\":363,\"end\":365}},\"authority_type\":{\"value\":\"basic\",\"span\":{\"start\":368,\"end\":373}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":376,\"end\":380}},\"redaction_action\":{\"value\":\"mark_only\",\"span\":{\"start\":383,\"end\":392}}},{\"portion_id\":{\"value\":\"SEC-03\",\"span\":{\"start\":397,\"end\":403}},\"cui_category\":{\"value\":\"TAX\",\"span\":{\"start\":406,\"end\":409}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":412,\"end\":421}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":424,\"end\":428}},\"redaction_action\":{\"value\":\"withhold_full\",\"span\":{\"start\":431,\"end\":444}}},{\"portion_id\":{\"value\":\"SEC-04\",\"span\":{\"start\":449,\"end\":455}},\"cui_category\":{\"value\":\"AG\",\"span\":{\"start\":458,\"end\":460}},\"authority_type\":{\"value\":\"basic\",\"span\":{\"start\":463,\"end\":468}},\"ldc\":{\"value\":\"NOFORN\",\"span\":{\"start\":471,\"end\":477}},\"redaction_action\":{\"value\":\"redact_for_public\",\"span\":{\"start\":480,\"end\":497}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"45ab2247-7cd3-5394-8318-da03daf00d75\",\"record_type\":\"cui_marking_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"record_id\":\"CUI-2026-0042\",\"agency_code\":\"DOD\",\"designation_level\":\"specified\",\"banner_marking\":\"CUI//SP-TAX/AG//NOFORN\",\"review_date\":\"2026-03-03\",\"decontrol_date\":\"2030-01-01\",\"entries\":[{\"entry_id\":\"2e1fe081-bab1-5995-b8d1-4d0576af2e01\",\"portion_id\":\"SEC-01\",\"cui_category\":\"TAX\",\"cui_category_name\":\"Federal Taxpayer Information\",\"authority_type\":\"specified\",\"ldc\":\"NOFORN\",\"redaction_action\":\"redact_for_public\"},{\"entry_id\":\"d151b14e-9da9-5115-bb2a-bd068fafd446\",\"portion_id\":\"SEC-02\",\"cui_category\":\"AG\",\"cui_category_name\":\"Agriculture\",\"authority_type\":\"basic\",\"ldc\":\"NONE\",\"redaction_action\":\"mark_only\"},{\"entry_id\":\"6e8a0dbf-475a-579d-a1a5-f85beed33c29\",\"portion_id\":\"SEC-03\",\"cui_category\":\"TAX\",\"cui_category_name\":\"Federal Taxpayer Information\",\"authority_type\":\"specified\",\"ldc\":\"NONE\",\"redaction_action\":\"withhold_full\"},{\"entry_id\":\"a1516798-a400-55f2-9bcc-37565394c1e7\",\"portion_id\":\"SEC-04\",\"cui_category\":\"AG\",\"cui_category_name\":\"Agriculture\",\"authority_type\":\"basic\",\"ldc\":\"NOFORN\",\"redaction_action\":\"redact_for_public\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 26,
+        "item_count": 4
+      },
+      "note": "NARA Handbook v1.1 order: `SP-TAX` before Basic `AG`"
+    },
+    {
+      "case_id": "cmt_layout_a_crlf_4row",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Document ID: CUI-2026-0042\r\nOriginating Agency: DOD\r\nCUI Level: specified\r\nCUI Banner: CUI//SP-TAX/AG//NOFORN\r\nTriage Date: 2026-03-03\r\nScheduled Decontrol Date: 2030-01-01\r\n\r\nMarkings:\r\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\r\n| --- | --- | --- | --- | --- |\r\n| SEC-01 | TAX | specified | NOFORN | redact for public |\r\n| SEC-02 | AG | basic | NONE | mark only |\r\n| SEC-03 | TAX | specified | NONE | withhold full |\r\n| SEC-04 | AG | basic | NOFORN | redact_for_public |\r\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"record_id\":{\"value\":\"CUI-2026-0042\",\"span\":{\"start\":13,\"end\":26}},\"agency_code\":{\"value\":\"DOD\",\"span\":{\"start\":48,\"end\":51}},\"designation_level\":{\"value\":\"specified\",\"span\":{\"start\":64,\"end\":73}},\"banner_marking\":{\"value\":\"CUI//SP-TAX/AG//NOFORN\",\"span\":{\"start\":87,\"end\":109}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":124,\"end\":134}},\"decontrol_date\":{\"value\":\"2030-01-01\",\"span\":{\"start\":162,\"end\":172}},\"markings\":[{\"portion_id\":{\"value\":\"SEC-01\",\"span\":{\"start\":313,\"end\":319}},\"cui_category\":{\"value\":\"TAX\",\"span\":{\"start\":322,\"end\":325}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":328,\"end\":337}},\"ldc\":{\"value\":\"NOFORN\",\"span\":{\"start\":340,\"end\":346}},\"redaction_action\":{\"value\":\"redact_for_public\",\"span\":{\"start\":349,\"end\":366}}},{\"portion_id\":{\"value\":\"SEC-02\",\"span\":{\"start\":372,\"end\":378}},\"cui_category\":{\"value\":\"AG\",\"span\":{\"start\":381,\"end\":383}},\"authority_type\":{\"value\":\"basic\",\"span\":{\"start\":386,\"end\":391}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":394,\"end\":398}},\"redaction_action\":{\"value\":\"mark_only\",\"span\":{\"start\":401,\"end\":410}}},{\"portion_id\":{\"value\":\"SEC-03\",\"span\":{\"start\":416,\"end\":422}},\"cui_category\":{\"value\":\"TAX\",\"span\":{\"start\":425,\"end\":428}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":431,\"end\":440}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":443,\"end\":447}},\"redaction_action\":{\"value\":\"withhold_full\",\"span\":{\"start\":450,\"end\":463}}},{\"portion_id\":{\"value\":\"SEC-04\",\"span\":{\"start\":469,\"end\":475}},\"cui_category\":{\"value\":\"AG\",\"span\":{\"start\":478,\"end\":480}},\"authority_type\":{\"value\":\"basic\",\"span\":{\"start\":483,\"end\":488}},\"ldc\":{\"value\":\"NOFORN\",\"span\":{\"start\":491,\"end\":497}},\"redaction_action\":{\"value\":\"redact_for_public\",\"span\":{\"start\":500,\"end\":517}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"45ab2247-7cd3-5394-8318-da03daf00d75\",\"record_type\":\"cui_marking_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"record_id\":\"CUI-2026-0042\",\"agency_code\":\"DOD\",\"designation_level\":\"specified\",\"banner_marking\":\"CUI//SP-TAX/AG//NOFORN\",\"review_date\":\"2026-03-03\",\"decontrol_date\":\"2030-01-01\",\"entries\":[{\"entry_id\":\"2e1fe081-bab1-5995-b8d1-4d0576af2e01\",\"portion_id\":\"SEC-01\",\"cui_category\":\"TAX\",\"cui_category_name\":\"Federal Taxpayer Information\",\"authority_type\":\"specified\",\"ldc\":\"NOFORN\",\"redaction_action\":\"redact_for_public\"},{\"entry_id\":\"d151b14e-9da9-5115-bb2a-bd068fafd446\",\"portion_id\":\"SEC-02\",\"cui_category\":\"AG\",\"cui_category_name\":\"Agriculture\",\"authority_type\":\"basic\",\"ldc\":\"NONE\",\"redaction_action\":\"mark_only\"},{\"entry_id\":\"6e8a0dbf-475a-579d-a1a5-f85beed33c29\",\"portion_id\":\"SEC-03\",\"cui_category\":\"TAX\",\"cui_category_name\":\"Federal Taxpayer Information\",\"authority_type\":\"specified\",\"ldc\":\"NONE\",\"redaction_action\":\"withhold_full\"},{\"entry_id\":\"a1516798-a400-55f2-9bcc-37565394c1e7\",\"portion_id\":\"SEC-04\",\"cui_category\":\"AG\",\"cui_category_name\":\"Agriculture\",\"authority_type\":\"basic\",\"ldc\":\"NOFORN\",\"redaction_action\":\"redact_for_public\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 26,
+        "item_count": 4
+      }
+    },
+    {
+      "case_id": "cmt_layout_b_lf",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2026-0042\nAgency Code: DOD\nDesignation Level: specified\nBanner Marking: CUI//SP-TAX/AG//NOFORN\nReview Date: 2026-03-03\nDecontrol Date: 2030-01-01\n\n## Markings\n- SEC-01 | TAX | specified | NOFORN | redact for public\n- SEC-02 | AG | basic | NONE | mark only\n- SEC-03 | TAX | specified | NONE | withhold full\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"record_id\":{\"value\":\"CUI-2026-0042\",\"span\":{\"start\":11,\"end\":24}},\"agency_code\":{\"value\":\"DOD\",\"span\":{\"start\":38,\"end\":41}},\"designation_level\":{\"value\":\"specified\",\"span\":{\"start\":61,\"end\":70}},\"banner_marking\":{\"value\":\"CUI//SP-TAX/AG//NOFORN\",\"span\":{\"start\":87,\"end\":109}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":123,\"end\":133}},\"decontrol_date\":{\"value\":\"2030-01-01\",\"span\":{\"start\":150,\"end\":160}},\"markings\":[{\"portion_id\":{\"value\":\"SEC-01\",\"span\":{\"start\":176,\"end\":182}},\"cui_category\":{\"value\":\"TAX\",\"span\":{\"start\":185,\"end\":188}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":191,\"end\":200}},\"ldc\":{\"value\":\"NOFORN\",\"span\":{\"start\":203,\"end\":209}},\"redaction_action\":{\"value\":\"redact_for_public\",\"span\":{\"start\":212,\"end\":229}}},{\"portion_id\":{\"value\":\"SEC-02\",\"span\":{\"start\":232,\"end\":238}},\"cui_category\":{\"value\":\"AG\",\"span\":{\"start\":241,\"end\":243}},\"authority_type\":{\"value\":\"basic\",\"span\":{\"start\":246,\"end\":251}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":254,\"end\":258}},\"redaction_action\":{\"value\":\"mark_only\",\"span\":{\"start\":261,\"end\":270}}},{\"portion_id\":{\"value\":\"SEC-03\",\"span\":{\"start\":273,\"end\":279}},\"cui_category\":{\"value\":\"TAX\",\"span\":{\"start\":282,\"end\":285}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":288,\"end\":297}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":300,\"end\":304}},\"redaction_action\":{\"value\":\"withhold_full\",\"span\":{\"start\":307,\"end\":320}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"45ab2247-7cd3-5394-8318-da03daf00d75\",\"record_type\":\"cui_marking_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"record_id\":\"CUI-2026-0042\",\"agency_code\":\"DOD\",\"designation_level\":\"specified\",\"banner_marking\":\"CUI//SP-TAX/AG//NOFORN\",\"review_date\":\"2026-03-03\",\"decontrol_date\":\"2030-01-01\",\"entries\":[{\"entry_id\":\"2e1fe081-bab1-5995-b8d1-4d0576af2e01\",\"portion_id\":\"SEC-01\",\"cui_category\":\"TAX\",\"cui_category_name\":\"Federal Taxpayer Information\",\"authority_type\":\"specified\",\"ldc\":\"NOFORN\",\"redaction_action\":\"redact_for_public\"},{\"entry_id\":\"d151b14e-9da9-5115-bb2a-bd068fafd446\",\"portion_id\":\"SEC-02\",\"cui_category\":\"AG\",\"cui_category_name\":\"Agriculture\",\"authority_type\":\"basic\",\"ldc\":\"NONE\",\"redaction_action\":\"mark_only\"},{\"entry_id\":\"6e8a0dbf-475a-579d-a1a5-f85beed33c29\",\"portion_id\":\"SEC-03\",\"cui_category\":\"TAX\",\"cui_category_name\":\"Federal Taxpayer Information\",\"authority_type\":\"specified\",\"ldc\":\"NONE\",\"redaction_action\":\"withhold_full\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 21,
+        "item_count": 3
+      }
+    },
+    {
+      "case_id": "cmt_layout_b_crlf",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2026-0042\r\nAgency Code: DOD\r\nDesignation Level: specified\r\nBanner Marking: CUI//SP-TAX/AG//NOFORN\r\nReview Date: 2026-03-03\r\nDecontrol Date: 2030-01-01\r\n\r\n[Markings]\r\n- SEC-01 | TAX | specified | NOFORN | redact for public\r\n- SEC-02 | AG | basic | NONE | mark only\r\n- SEC-03 | TAX | specified | NONE | withhold full\r\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"record_id\":{\"value\":\"CUI-2026-0042\",\"span\":{\"start\":11,\"end\":24}},\"agency_code\":{\"value\":\"DOD\",\"span\":{\"start\":39,\"end\":42}},\"designation_level\":{\"value\":\"specified\",\"span\":{\"start\":63,\"end\":72}},\"banner_marking\":{\"value\":\"CUI//SP-TAX/AG//NOFORN\",\"span\":{\"start\":90,\"end\":112}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":127,\"end\":137}},\"decontrol_date\":{\"value\":\"2030-01-01\",\"span\":{\"start\":155,\"end\":165}},\"markings\":[{\"portion_id\":{\"value\":\"SEC-01\",\"span\":{\"start\":183,\"end\":189}},\"cui_category\":{\"value\":\"TAX\",\"span\":{\"start\":192,\"end\":195}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":198,\"end\":207}},\"ldc\":{\"value\":\"NOFORN\",\"span\":{\"start\":210,\"end\":216}},\"redaction_action\":{\"value\":\"redact_for_public\",\"span\":{\"start\":219,\"end\":236}}},{\"portion_id\":{\"value\":\"SEC-02\",\"span\":{\"start\":240,\"end\":246}},\"cui_category\":{\"value\":\"AG\",\"span\":{\"start\":249,\"end\":251}},\"authority_type\":{\"value\":\"basic\",\"span\":{\"start\":254,\"end\":259}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":262,\"end\":266}},\"redaction_action\":{\"value\":\"mark_only\",\"span\":{\"start\":269,\"end\":278}}},{\"portion_id\":{\"value\":\"SEC-03\",\"span\":{\"start\":282,\"end\":288}},\"cui_category\":{\"value\":\"TAX\",\"span\":{\"start\":291,\"end\":294}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":297,\"end\":306}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":309,\"end\":313}},\"redaction_action\":{\"value\":\"withhold_full\",\"span\":{\"start\":316,\"end\":329}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"45ab2247-7cd3-5394-8318-da03daf00d75\",\"record_type\":\"cui_marking_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"record_id\":\"CUI-2026-0042\",\"agency_code\":\"DOD\",\"designation_level\":\"specified\",\"banner_marking\":\"CUI//SP-TAX/AG//NOFORN\",\"review_date\":\"2026-03-03\",\"decontrol_date\":\"2030-01-01\",\"entries\":[{\"entry_id\":\"2e1fe081-bab1-5995-b8d1-4d0576af2e01\",\"portion_id\":\"SEC-01\",\"cui_category\":\"TAX\",\"cui_category_name\":\"Federal Taxpayer Information\",\"authority_type\":\"specified\",\"ldc\":\"NOFORN\",\"redaction_action\":\"redact_for_public\"},{\"entry_id\":\"d151b14e-9da9-5115-bb2a-bd068fafd446\",\"portion_id\":\"SEC-02\",\"cui_category\":\"AG\",\"cui_category_name\":\"Agriculture\",\"authority_type\":\"basic\",\"ldc\":\"NONE\",\"redaction_action\":\"mark_only\"},{\"entry_id\":\"6e8a0dbf-475a-579d-a1a5-f85beed33c29\",\"portion_id\":\"SEC-03\",\"cui_category\":\"TAX\",\"cui_category_name\":\"Federal Taxpayer Information\",\"authority_type\":\"specified\",\"ldc\":\"NONE\",\"redaction_action\":\"withhold_full\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 21,
+        "item_count": 3
+      }
+    },
+    {
+      "case_id": "cmt_dual_prvcy_specified_consistent",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-10001\nAgency Code: HHS\nDesignation Level: cui specified\nBanner Marking: CUI//SP-PRVCY//FED ONLY/NOFORN\nReview Date: Jan 5, 2025\nDecontrol Date: 5 Jan 2035\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-10 | PRVCY | specified | FED ONLY | withhold full |\n| SEC-11 | PRVCY | specified | NOFORN | mark only |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"record_id\":{\"value\":\"CUI-2025-10001\",\"span\":{\"start\":11,\"end\":25}},\"agency_code\":{\"value\":\"HHS\",\"span\":{\"start\":39,\"end\":42}},\"designation_level\":{\"value\":\"specified\",\"span\":{\"start\":62,\"end\":75}},\"banner_marking\":{\"value\":\"CUI//SP-PRVCY//FED ONLY/NOFORN\",\"span\":{\"start\":92,\"end\":122}},\"review_date\":{\"value\":\"2025-01-05\",\"span\":{\"start\":136,\"end\":147}},\"decontrol_date\":{\"value\":\"2035-01-05\",\"span\":{\"start\":164,\"end\":174}},\"markings\":[{\"portion_id\":{\"value\":\"SEC-10\",\"span\":{\"start\":310,\"end\":316}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":319,\"end\":324}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":327,\"end\":336}},\"ldc\":{\"value\":\"FED ONLY\",\"span\":{\"start\":339,\"end\":347}},\"redaction_action\":{\"value\":\"withhold_full\",\"span\":{\"start\":350,\"end\":363}}},{\"portion_id\":{\"value\":\"SEC-11\",\"span\":{\"start\":368,\"end\":374}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":377,\"end\":382}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":385,\"end\":394}},\"ldc\":{\"value\":\"NOFORN\",\"span\":{\"start\":397,\"end\":403}},\"redaction_action\":{\"value\":\"mark_only\",\"span\":{\"start\":406,\"end\":415}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"301e8cc6-c72d-5d69-807d-2e38ee81b09a\",\"record_type\":\"cui_marking_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"record_id\":\"CUI-2025-10001\",\"agency_code\":\"HHS\",\"designation_level\":\"specified\",\"banner_marking\":\"CUI//SP-PRVCY//FED ONLY/NOFORN\",\"review_date\":\"2025-01-05\",\"decontrol_date\":\"2035-01-05\",\"entries\":[{\"entry_id\":\"913a4f00-5407-5fbc-a361-ff254d37fc58\",\"portion_id\":\"SEC-10\",\"cui_category\":\"PRVCY\",\"cui_category_name\":\"General Privacy\",\"authority_type\":\"specified\",\"ldc\":\"FED ONLY\",\"redaction_action\":\"withhold_full\"},{\"entry_id\":\"356c0b70-02b2-5297-8eb0-1cbe5970877e\",\"portion_id\":\"SEC-11\",\"cui_category\":\"PRVCY\",\"cui_category_name\":\"General Privacy\",\"authority_type\":\"specified\",\"ldc\":\"NOFORN\",\"redaction_action\":\"mark_only\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 16,
+        "item_count": 2
+      }
+    },
+    {
+      "case_id": "cmt_dual_prvcy_basic_consistent",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-10002\nAgency Code: SSA\nDesignation Level: basic\nBanner Marking: CUI//PRVCY\nReview Date: 2025-02-01\nDecontrol Date: 2025-02-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-12 | PRVCY | basic | NONE | mark only |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"record_id\":{\"value\":\"CUI-2025-10002\",\"span\":{\"start\":11,\"end\":25}},\"agency_code\":{\"value\":\"SSA\",\"span\":{\"start\":39,\"end\":42}},\"designation_level\":{\"value\":\"basic\",\"span\":{\"start\":62,\"end\":67}},\"banner_marking\":{\"value\":\"CUI//PRVCY\",\"span\":{\"start\":84,\"end\":94}},\"review_date\":{\"value\":\"2025-02-01\",\"span\":{\"start\":108,\"end\":118}},\"decontrol_date\":{\"value\":\"2025-02-01\",\"span\":{\"start\":135,\"end\":145}},\"markings\":[{\"portion_id\":{\"value\":\"SEC-12\",\"span\":{\"start\":281,\"end\":287}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":290,\"end\":295}},\"authority_type\":{\"value\":\"basic\",\"span\":{\"start\":298,\"end\":303}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":306,\"end\":310}},\"redaction_action\":{\"value\":\"mark_only\",\"span\":{\"start\":313,\"end\":322}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"1e88f2d0-e224-5107-ab11-c81c90bf14b8\",\"record_type\":\"cui_marking_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"record_id\":\"CUI-2025-10002\",\"agency_code\":\"SSA\",\"designation_level\":\"basic\",\"banner_marking\":\"CUI//PRVCY\",\"review_date\":\"2025-02-01\",\"decontrol_date\":\"2025-02-01\",\"entries\":[{\"entry_id\":\"ae44913a-4fa6-5722-bcb1-10a856e6e2fa\",\"portion_id\":\"SEC-12\",\"cui_category\":\"PRVCY\",\"cui_category_name\":\"General Privacy\",\"authority_type\":\"basic\",\"ldc\":\"NONE\",\"redaction_action\":\"mark_only\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 11,
+        "item_count": 1
+      },
+      "note": "review_date == decontrol_date is allowed"
+    },
+    {
+      "case_id": "cmt_ldc_dl_only_alone",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-10003\nAgency Code: DOE\nDesignation Level: specified\nBanner Marking: CUI//SP-CTI/UCNI//DL ONLY\nReview Date: 2025-03-01\nDecontrol Date: 2031-03-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-13 | CTI | specified | DL ONLY | redact for public |\n| SEC-14 | UCNI | basic | NONE | mark only |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"record_id\":{\"value\":\"CUI-2025-10003\",\"span\":{\"start\":11,\"end\":25}},\"agency_code\":{\"value\":\"DOE\",\"span\":{\"start\":39,\"end\":42}},\"designation_level\":{\"value\":\"specified\",\"span\":{\"start\":62,\"end\":71}},\"banner_marking\":{\"value\":\"CUI//SP-CTI/UCNI//DL ONLY\",\"span\":{\"start\":88,\"end\":113}},\"review_date\":{\"value\":\"2025-03-01\",\"span\":{\"start\":127,\"end\":137}},\"decontrol_date\":{\"value\":\"2031-03-01\",\"span\":{\"start\":154,\"end\":164}},\"markings\":[{\"portion_id\":{\"value\":\"SEC-13\",\"span\":{\"start\":300,\"end\":306}},\"cui_category\":{\"value\":\"CTI\",\"span\":{\"start\":309,\"end\":312}},\"authority_type\":{\"value\":\"specified\",\"span\":{\"start\":315,\"end\":324}},\"ldc\":{\"value\":\"DL ONLY\",\"span\":{\"start\":327,\"end\":334}},\"redaction_action\":{\"value\":\"redact_for_public\",\"span\":{\"start\":337,\"end\":354}}},{\"portion_id\":{\"value\":\"SEC-14\",\"span\":{\"start\":359,\"end\":365}},\"cui_category\":{\"value\":\"UCNI\",\"span\":{\"start\":368,\"end\":372}},\"authority_type\":{\"value\":\"basic\",\"span\":{\"start\":375,\"end\":380}},\"ldc\":{\"value\":\"NONE\",\"span\":{\"start\":383,\"end\":387}},\"redaction_action\":{\"value\":\"mark_only\",\"span\":{\"start\":390,\"end\":399}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"95a12a81-98ea-51a8-8fcb-49577469ec1b\",\"record_type\":\"cui_marking_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"record_id\":\"CUI-2025-10003\",\"agency_code\":\"DOE\",\"designation_level\":\"specified\",\"banner_marking\":\"CUI//SP-CTI/UCNI//DL ONLY\",\"review_date\":\"2025-03-01\",\"decontrol_date\":\"2031-03-01\",\"entries\":[{\"entry_id\":\"c95168da-3497-543c-bea6-9cf7b97fd0cc\",\"portion_id\":\"SEC-13\",\"cui_category\":\"CTI\",\"cui_category_name\":\"Controlled Technical Information\",\"authority_type\":\"specified\",\"ldc\":\"DL ONLY\",\"redaction_action\":\"redact_for_public\"},{\"entry_id\":\"2df4e092-7e31-5583-aed9-c7bc35212063\",\"portion_id\":\"SEC-14\",\"cui_category\":\"UCNI\",\"cui_category_name\":\"Unclassified Controlled Nuclear Information - Energy (DOE)\",\"authority_type\":\"basic\",\"ldc\":\"NONE\",\"redaction_action\":\"mark_only\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 16,
+        "item_count": 2
+      }
+    },
+    {
+      "case_id": "rbt_layout_a_lf_mixed_ambiguous_first_order",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: requires human review\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 1 | 5 | NONE | clear | release |\n| SEG-002 | 6 | 12 | (b)(5) | ambiguous | escalate human |\n| SEG-003 | 13 | 20 | (b)(6) | clear | redact |\n| SEG-004 | 21 | 34 | (b)(7)(E) | clear | withhold |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2025-55555\",\"span\":{\"start\":9,\"end\":24}},\"document_id\":{\"value\":\"DOC-000123456\",\"span\":{\"start\":38,\"end\":51}},\"agency_code\":{\"value\":\"DHS\",\"span\":{\"start\":65,\"end\":68}},\"review_date\":{\"value\":\"2026-01-15\",\"span\":{\"start\":82,\"end\":97}},\"segregability_status\":{\"value\":\"requires_human_review\",\"span\":{\"start\":120,\"end\":141}},\"boundaries\":[{\"segment_id\":{\"value\":\"SEG-001\",\"span\":{\"start\":284,\"end\":291}},\"start_line\":{\"value\":\"1\",\"span\":{\"start\":294,\"end\":295}},\"end_line\":{\"value\":\"5\",\"span\":{\"start\":298,\"end\":299}},\"exemption_code\":{\"value\":\"NONE\",\"span\":{\"start\":302,\"end\":306}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":309,\"end\":314}},\"disposition\":{\"value\":\"release\",\"span\":{\"start\":317,\"end\":324}}},{\"segment_id\":{\"value\":\"SEG-002\",\"span\":{\"start\":329,\"end\":336}},\"start_line\":{\"value\":\"6\",\"span\":{\"start\":339,\"end\":340}},\"end_line\":{\"value\":\"12\",\"span\":{\"start\":343,\"end\":345}},\"exemption_code\":{\"value\":\"(b)(5)\",\"span\":{\"start\":348,\"end\":354}},\"boundary_clarity\":{\"value\":\"ambiguous\",\"span\":{\"start\":357,\"end\":366}},\"disposition\":{\"value\":\"escalate_human\",\"span\":{\"start\":369,\"end\":383}}},{\"segment_id\":{\"value\":\"SEG-003\",\"span\":{\"start\":388,\"end\":395}},\"start_line\":{\"value\":\"13\",\"span\":{\"start\":398,\"end\":400}},\"end_line\":{\"value\":\"20\",\"span\":{\"start\":403,\"end\":405}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":408,\"end\":414}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":417,\"end\":422}},\"disposition\":{\"value\":\"redact\",\"span\":{\"start\":425,\"end\":431}}},{\"segment_id\":{\"value\":\"SEG-004\",\"span\":{\"start\":436,\"end\":443}},\"start_line\":{\"value\":\"21\",\"span\":{\"start\":446,\"end\":448}},\"end_line\":{\"value\":\"34\",\"span\":{\"start\":451,\"end\":453}},\"exemption_code\":{\"value\":\"(b)(7)(E)\",\"span\":{\"start\":456,\"end\":465}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":468,\"end\":473}},\"disposition\":{\"value\":\"withhold\",\"span\":{\"start\":476,\"end\":484}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"b7bd20ba-58e7-51dc-bd44-0edaea1f5017\",\"record_type\":\"redaction_boundary_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2025-55555\",\"document_id\":\"DOC-000123456\",\"agency_code\":\"DHS\",\"review_date\":\"2026-01-15\",\"segregability_status\":\"requires_human_review\",\"entries\":[{\"entry_id\":\"cbcf99f1-a34c-59de-95ee-48c6cf70b508\",\"segment_id\":\"SEG-001\",\"start_line\":1,\"end_line\":5,\"exemption_code\":\"NONE\",\"exemption_title\":null,\"boundary_clarity\":\"clear\",\"disposition\":\"release\"},{\"entry_id\":\"236c9cc9-0f68-52a7-99ae-1587404cc7a1\",\"segment_id\":\"SEG-002\",\"start_line\":6,\"end_line\":12,\"exemption_code\":\"(b)(5)\",\"exemption_title\":\"Inter-Agency or Intra-Agency Privileged Communications\",\"boundary_clarity\":\"ambiguous\",\"disposition\":\"escalate_human\"},{\"entry_id\":\"c1fd44ca-d776-543f-a6f0-92f32aef4e8d\",\"segment_id\":\"SEG-003\",\"start_line\":13,\"end_line\":20,\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"boundary_clarity\":\"clear\",\"disposition\":\"redact\"},{\"entry_id\":\"21ff0d2f-de83-59c0-ac5f-c69f345e5758\",\"segment_id\":\"SEG-004\",\"start_line\":21,\"end_line\":34,\"exemption_code\":\"(b)(7)(E)\",\"exemption_title\":\"Law Enforcement Records: Techniques, Procedures, or Guidelines\",\"boundary_clarity\":\"clear\",\"disposition\":\"withhold\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 29,
+        "item_count": 4
+      }
+    },
+    {
+      "case_id": "rbt_layout_a_crlf_4row",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\r\nDocument ID: DOC-000123456\r\nAgency Code: DHS\r\nReview Date: 15 January 2026\r\nSegregability Status: requires human review\r\n\r\nBoundaries:\r\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\r\n| --- | --- | --- | --- | --- | --- |\r\n| SEG-001 | 1 | 5 | NONE | clear | release |\r\n| SEG-002 | 6 | 12 | (b)(5) | ambiguous | escalate human |\r\n| SEG-003 | 13 | 20 | (b)(6) | clear | redact |\r\n| SEG-004 | 21 | 34 | (b)(7)(E) | clear | withhold |\r\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2025-55555\",\"span\":{\"start\":9,\"end\":24}},\"document_id\":{\"value\":\"DOC-000123456\",\"span\":{\"start\":39,\"end\":52}},\"agency_code\":{\"value\":\"DHS\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-01-15\",\"span\":{\"start\":85,\"end\":100}},\"segregability_status\":{\"value\":\"requires_human_review\",\"span\":{\"start\":124,\"end\":145}},\"boundaries\":[{\"segment_id\":{\"value\":\"SEG-001\",\"span\":{\"start\":293,\"end\":300}},\"start_line\":{\"value\":\"1\",\"span\":{\"start\":303,\"end\":304}},\"end_line\":{\"value\":\"5\",\"span\":{\"start\":307,\"end\":308}},\"exemption_code\":{\"value\":\"NONE\",\"span\":{\"start\":311,\"end\":315}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":318,\"end\":323}},\"disposition\":{\"value\":\"release\",\"span\":{\"start\":326,\"end\":333}}},{\"segment_id\":{\"value\":\"SEG-002\",\"span\":{\"start\":339,\"end\":346}},\"start_line\":{\"value\":\"6\",\"span\":{\"start\":349,\"end\":350}},\"end_line\":{\"value\":\"12\",\"span\":{\"start\":353,\"end\":355}},\"exemption_code\":{\"value\":\"(b)(5)\",\"span\":{\"start\":358,\"end\":364}},\"boundary_clarity\":{\"value\":\"ambiguous\",\"span\":{\"start\":367,\"end\":376}},\"disposition\":{\"value\":\"escalate_human\",\"span\":{\"start\":379,\"end\":393}}},{\"segment_id\":{\"value\":\"SEG-003\",\"span\":{\"start\":399,\"end\":406}},\"start_line\":{\"value\":\"13\",\"span\":{\"start\":409,\"end\":411}},\"end_line\":{\"value\":\"20\",\"span\":{\"start\":414,\"end\":416}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":419,\"end\":425}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":428,\"end\":433}},\"disposition\":{\"value\":\"redact\",\"span\":{\"start\":436,\"end\":442}}},{\"segment_id\":{\"value\":\"SEG-004\",\"span\":{\"start\":448,\"end\":455}},\"start_line\":{\"value\":\"21\",\"span\":{\"start\":458,\"end\":460}},\"end_line\":{\"value\":\"34\",\"span\":{\"start\":463,\"end\":465}},\"exemption_code\":{\"value\":\"(b)(7)(E)\",\"span\":{\"start\":468,\"end\":477}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":480,\"end\":485}},\"disposition\":{\"value\":\"withhold\",\"span\":{\"start\":488,\"end\":496}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"b7bd20ba-58e7-51dc-bd44-0edaea1f5017\",\"record_type\":\"redaction_boundary_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2025-55555\",\"document_id\":\"DOC-000123456\",\"agency_code\":\"DHS\",\"review_date\":\"2026-01-15\",\"segregability_status\":\"requires_human_review\",\"entries\":[{\"entry_id\":\"cbcf99f1-a34c-59de-95ee-48c6cf70b508\",\"segment_id\":\"SEG-001\",\"start_line\":1,\"end_line\":5,\"exemption_code\":\"NONE\",\"exemption_title\":null,\"boundary_clarity\":\"clear\",\"disposition\":\"release\"},{\"entry_id\":\"236c9cc9-0f68-52a7-99ae-1587404cc7a1\",\"segment_id\":\"SEG-002\",\"start_line\":6,\"end_line\":12,\"exemption_code\":\"(b)(5)\",\"exemption_title\":\"Inter-Agency or Intra-Agency Privileged Communications\",\"boundary_clarity\":\"ambiguous\",\"disposition\":\"escalate_human\"},{\"entry_id\":\"c1fd44ca-d776-543f-a6f0-92f32aef4e8d\",\"segment_id\":\"SEG-003\",\"start_line\":13,\"end_line\":20,\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"boundary_clarity\":\"clear\",\"disposition\":\"redact\"},{\"entry_id\":\"21ff0d2f-de83-59c0-ac5f-c69f345e5758\",\"segment_id\":\"SEG-004\",\"start_line\":21,\"end_line\":34,\"exemption_code\":\"(b)(7)(E)\",\"exemption_title\":\"Law Enforcement Records: Techniques, Procedures, or Guidelines\",\"boundary_clarity\":\"clear\",\"disposition\":\"withhold\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 29,
+        "item_count": 4
+      }
+    },
+    {
+      "case_id": "rbt_layout_b_lf",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "FOIA Case ID: FOIA-2025-55555\nRecord ID: DOC-000123456\nComponent: DHS\nTriage Date: 15 January 2026\nSegregability: requires human review\n\nBoundaries:\n- SEG-001 | 1 | 5 | NONE | clear | release\n- SEG-002 | 6 | 12 | (b)(5) | ambiguous | escalate human\n- SEG-003 | 13 | 20 | (b)(6) | clear | redact\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2025-55555\",\"span\":{\"start\":14,\"end\":29}},\"document_id\":{\"value\":\"DOC-000123456\",\"span\":{\"start\":41,\"end\":54}},\"agency_code\":{\"value\":\"DHS\",\"span\":{\"start\":66,\"end\":69}},\"review_date\":{\"value\":\"2026-01-15\",\"span\":{\"start\":83,\"end\":98}},\"segregability_status\":{\"value\":\"requires_human_review\",\"span\":{\"start\":114,\"end\":135}},\"boundaries\":[{\"segment_id\":{\"value\":\"SEG-001\",\"span\":{\"start\":151,\"end\":158}},\"start_line\":{\"value\":\"1\",\"span\":{\"start\":161,\"end\":162}},\"end_line\":{\"value\":\"5\",\"span\":{\"start\":165,\"end\":166}},\"exemption_code\":{\"value\":\"NONE\",\"span\":{\"start\":169,\"end\":173}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":176,\"end\":181}},\"disposition\":{\"value\":\"release\",\"span\":{\"start\":184,\"end\":191}}},{\"segment_id\":{\"value\":\"SEG-002\",\"span\":{\"start\":194,\"end\":201}},\"start_line\":{\"value\":\"6\",\"span\":{\"start\":204,\"end\":205}},\"end_line\":{\"value\":\"12\",\"span\":{\"start\":208,\"end\":210}},\"exemption_code\":{\"value\":\"(b)(5)\",\"span\":{\"start\":213,\"end\":219}},\"boundary_clarity\":{\"value\":\"ambiguous\",\"span\":{\"start\":222,\"end\":231}},\"disposition\":{\"value\":\"escalate_human\",\"span\":{\"start\":234,\"end\":248}}},{\"segment_id\":{\"value\":\"SEG-003\",\"span\":{\"start\":251,\"end\":258}},\"start_line\":{\"value\":\"13\",\"span\":{\"start\":261,\"end\":263}},\"end_line\":{\"value\":\"20\",\"span\":{\"start\":266,\"end\":268}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":271,\"end\":277}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":280,\"end\":285}},\"disposition\":{\"value\":\"redact\",\"span\":{\"start\":288,\"end\":294}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"b7bd20ba-58e7-51dc-bd44-0edaea1f5017\",\"record_type\":\"redaction_boundary_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2025-55555\",\"document_id\":\"DOC-000123456\",\"agency_code\":\"DHS\",\"review_date\":\"2026-01-15\",\"segregability_status\":\"requires_human_review\",\"entries\":[{\"entry_id\":\"cbcf99f1-a34c-59de-95ee-48c6cf70b508\",\"segment_id\":\"SEG-001\",\"start_line\":1,\"end_line\":5,\"exemption_code\":\"NONE\",\"exemption_title\":null,\"boundary_clarity\":\"clear\",\"disposition\":\"release\"},{\"entry_id\":\"236c9cc9-0f68-52a7-99ae-1587404cc7a1\",\"segment_id\":\"SEG-002\",\"start_line\":6,\"end_line\":12,\"exemption_code\":\"(b)(5)\",\"exemption_title\":\"Inter-Agency or Intra-Agency Privileged Communications\",\"boundary_clarity\":\"ambiguous\",\"disposition\":\"escalate_human\"},{\"entry_id\":\"c1fd44ca-d776-543f-a6f0-92f32aef4e8d\",\"segment_id\":\"SEG-003\",\"start_line\":13,\"end_line\":20,\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"boundary_clarity\":\"clear\",\"disposition\":\"redact\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 23,
+        "item_count": 3
+      }
+    },
+    {
+      "case_id": "rbt_layout_b_crlf",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\r\nDocument ID: DOC-000123456\r\nAgency Code: DHS\r\nReview Date: 15 January 2026\r\nSegregability Status: requires human review\r\n\r\n## Boundaries\r\n- SEG-001 | 1 | 5 | NONE | clear | release\r\n- SEG-002 | 6 | 12 | (b)(5) | ambiguous | escalate human\r\n- SEG-003 | 13 | 20 | (b)(6) | clear | redact\r\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2025-55555\",\"span\":{\"start\":9,\"end\":24}},\"document_id\":{\"value\":\"DOC-000123456\",\"span\":{\"start\":39,\"end\":52}},\"agency_code\":{\"value\":\"DHS\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-01-15\",\"span\":{\"start\":85,\"end\":100}},\"segregability_status\":{\"value\":\"requires_human_review\",\"span\":{\"start\":124,\"end\":145}},\"boundaries\":[{\"segment_id\":{\"value\":\"SEG-001\",\"span\":{\"start\":166,\"end\":173}},\"start_line\":{\"value\":\"1\",\"span\":{\"start\":176,\"end\":177}},\"end_line\":{\"value\":\"5\",\"span\":{\"start\":180,\"end\":181}},\"exemption_code\":{\"value\":\"NONE\",\"span\":{\"start\":184,\"end\":188}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":191,\"end\":196}},\"disposition\":{\"value\":\"release\",\"span\":{\"start\":199,\"end\":206}}},{\"segment_id\":{\"value\":\"SEG-002\",\"span\":{\"start\":210,\"end\":217}},\"start_line\":{\"value\":\"6\",\"span\":{\"start\":220,\"end\":221}},\"end_line\":{\"value\":\"12\",\"span\":{\"start\":224,\"end\":226}},\"exemption_code\":{\"value\":\"(b)(5)\",\"span\":{\"start\":229,\"end\":235}},\"boundary_clarity\":{\"value\":\"ambiguous\",\"span\":{\"start\":238,\"end\":247}},\"disposition\":{\"value\":\"escalate_human\",\"span\":{\"start\":250,\"end\":264}}},{\"segment_id\":{\"value\":\"SEG-003\",\"span\":{\"start\":268,\"end\":275}},\"start_line\":{\"value\":\"13\",\"span\":{\"start\":278,\"end\":280}},\"end_line\":{\"value\":\"20\",\"span\":{\"start\":283,\"end\":285}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":288,\"end\":294}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":297,\"end\":302}},\"disposition\":{\"value\":\"redact\",\"span\":{\"start\":305,\"end\":311}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"b7bd20ba-58e7-51dc-bd44-0edaea1f5017\",\"record_type\":\"redaction_boundary_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2025-55555\",\"document_id\":\"DOC-000123456\",\"agency_code\":\"DHS\",\"review_date\":\"2026-01-15\",\"segregability_status\":\"requires_human_review\",\"entries\":[{\"entry_id\":\"cbcf99f1-a34c-59de-95ee-48c6cf70b508\",\"segment_id\":\"SEG-001\",\"start_line\":1,\"end_line\":5,\"exemption_code\":\"NONE\",\"exemption_title\":null,\"boundary_clarity\":\"clear\",\"disposition\":\"release\"},{\"entry_id\":\"236c9cc9-0f68-52a7-99ae-1587404cc7a1\",\"segment_id\":\"SEG-002\",\"start_line\":6,\"end_line\":12,\"exemption_code\":\"(b)(5)\",\"exemption_title\":\"Inter-Agency or Intra-Agency Privileged Communications\",\"boundary_clarity\":\"ambiguous\",\"disposition\":\"escalate_human\"},{\"entry_id\":\"c1fd44ca-d776-543f-a6f0-92f32aef4e8d\",\"segment_id\":\"SEG-003\",\"start_line\":13,\"end_line\":20,\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"boundary_clarity\":\"clear\",\"disposition\":\"redact\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 23,
+        "item_count": 3
+      }
+    },
+    {
+      "case_id": "rbt_mixed_clear_then_ambiguous_order",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55556\nDocument ID: DOC-000123457\nAgency Code: DOJ\nReview Date: 2026-01-16\nSegregability Status: requires human review\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-010 | 40 | 44 | (b)(6) | clear | redact |\n| SEG-011 | 45 | 60 | NONE | ambiguous | escalate human |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2025-55556\",\"span\":{\"start\":9,\"end\":24}},\"document_id\":{\"value\":\"DOC-000123457\",\"span\":{\"start\":38,\"end\":51}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":65,\"end\":68}},\"review_date\":{\"value\":\"2026-01-16\",\"span\":{\"start\":82,\"end\":92}},\"segregability_status\":{\"value\":\"requires_human_review\",\"span\":{\"start\":115,\"end\":136}},\"boundaries\":[{\"segment_id\":{\"value\":\"SEG-010\",\"span\":{\"start\":279,\"end\":286}},\"start_line\":{\"value\":\"40\",\"span\":{\"start\":289,\"end\":291}},\"end_line\":{\"value\":\"44\",\"span\":{\"start\":294,\"end\":296}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":299,\"end\":305}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":308,\"end\":313}},\"disposition\":{\"value\":\"redact\",\"span\":{\"start\":316,\"end\":322}}},{\"segment_id\":{\"value\":\"SEG-011\",\"span\":{\"start\":327,\"end\":334}},\"start_line\":{\"value\":\"45\",\"span\":{\"start\":337,\"end\":339}},\"end_line\":{\"value\":\"60\",\"span\":{\"start\":342,\"end\":344}},\"exemption_code\":{\"value\":\"NONE\",\"span\":{\"start\":347,\"end\":351}},\"boundary_clarity\":{\"value\":\"ambiguous\",\"span\":{\"start\":354,\"end\":363}},\"disposition\":{\"value\":\"escalate_human\",\"span\":{\"start\":366,\"end\":380}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"91eec747-1b23-5006-b57e-487c1987bfc6\",\"record_type\":\"redaction_boundary_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2025-55556\",\"document_id\":\"DOC-000123457\",\"agency_code\":\"DOJ\",\"review_date\":\"2026-01-16\",\"segregability_status\":\"requires_human_review\",\"entries\":[{\"entry_id\":\"74fa429e-0e9e-50b1-8b90-cda6136a964d\",\"segment_id\":\"SEG-010\",\"start_line\":40,\"end_line\":44,\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"boundary_clarity\":\"clear\",\"disposition\":\"redact\"},{\"entry_id\":\"3ec6e288-fa89-5294-833a-5cf7380a92dd\",\"segment_id\":\"SEG-011\",\"start_line\":45,\"end_line\":60,\"exemption_code\":\"NONE\",\"exemption_title\":null,\"boundary_clarity\":\"ambiguous\",\"disposition\":\"escalate_human\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 17,
+        "item_count": 2
+      }
+    },
+    {
+      "case_id": "rbt_mixed_ambiguous_then_clear_order",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55557\nDocument ID: DOC-000123458\nAgency Code: DOJ\nReview Date: 2026-01-16\nSegregability Status: requires human review\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-012 | 45 | 60 | NONE | ambiguous | escalate human |\n| SEG-013 | 40 | 44 | (b)(6) | clear | redact |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2025-55557\",\"span\":{\"start\":9,\"end\":24}},\"document_id\":{\"value\":\"DOC-000123458\",\"span\":{\"start\":38,\"end\":51}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":65,\"end\":68}},\"review_date\":{\"value\":\"2026-01-16\",\"span\":{\"start\":82,\"end\":92}},\"segregability_status\":{\"value\":\"requires_human_review\",\"span\":{\"start\":115,\"end\":136}},\"boundaries\":[{\"segment_id\":{\"value\":\"SEG-012\",\"span\":{\"start\":279,\"end\":286}},\"start_line\":{\"value\":\"45\",\"span\":{\"start\":289,\"end\":291}},\"end_line\":{\"value\":\"60\",\"span\":{\"start\":294,\"end\":296}},\"exemption_code\":{\"value\":\"NONE\",\"span\":{\"start\":299,\"end\":303}},\"boundary_clarity\":{\"value\":\"ambiguous\",\"span\":{\"start\":306,\"end\":315}},\"disposition\":{\"value\":\"escalate_human\",\"span\":{\"start\":318,\"end\":332}}},{\"segment_id\":{\"value\":\"SEG-013\",\"span\":{\"start\":337,\"end\":344}},\"start_line\":{\"value\":\"40\",\"span\":{\"start\":347,\"end\":349}},\"end_line\":{\"value\":\"44\",\"span\":{\"start\":352,\"end\":354}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":357,\"end\":363}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":366,\"end\":371}},\"disposition\":{\"value\":\"redact\",\"span\":{\"start\":374,\"end\":380}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"25bde471-f7b5-5a74-9758-ebd7ced3d2d6\",\"record_type\":\"redaction_boundary_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2025-55557\",\"document_id\":\"DOC-000123458\",\"agency_code\":\"DOJ\",\"review_date\":\"2026-01-16\",\"segregability_status\":\"requires_human_review\",\"entries\":[{\"entry_id\":\"191670eb-810d-5df0-a3b3-0d18f74643d4\",\"segment_id\":\"SEG-012\",\"start_line\":45,\"end_line\":60,\"exemption_code\":\"NONE\",\"exemption_title\":null,\"boundary_clarity\":\"ambiguous\",\"disposition\":\"escalate_human\"},{\"entry_id\":\"445ffa04-cff3-5fb5-aebc-af00b84d188e\",\"segment_id\":\"SEG-013\",\"start_line\":40,\"end_line\":44,\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"boundary_clarity\":\"clear\",\"disposition\":\"redact\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 17,
+        "item_count": 2
+      }
+    },
+    {
+      "case_id": "rbt_non_segregable_all_withhold",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55558\nDocument ID: DOC-000123459\nAgency Code: NRC\nReview Date: 2026-02-01\nSegregability Status: non segregable\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-020 | 7 | 7 | (b)(4) | clear | withhold |\n| SEG-021 | 8 | 19 | (b)(5) | clear | withhold |\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2025-55558\",\"span\":{\"start\":9,\"end\":24}},\"document_id\":{\"value\":\"DOC-000123459\",\"span\":{\"start\":38,\"end\":51}},\"agency_code\":{\"value\":\"NRC\",\"span\":{\"start\":65,\"end\":68}},\"review_date\":{\"value\":\"2026-02-01\",\"span\":{\"start\":82,\"end\":92}},\"segregability_status\":{\"value\":\"non_segregable\",\"span\":{\"start\":115,\"end\":129}},\"boundaries\":[{\"segment_id\":{\"value\":\"SEG-020\",\"span\":{\"start\":272,\"end\":279}},\"start_line\":{\"value\":\"7\",\"span\":{\"start\":282,\"end\":283}},\"end_line\":{\"value\":\"7\",\"span\":{\"start\":286,\"end\":287}},\"exemption_code\":{\"value\":\"(b)(4)\",\"span\":{\"start\":290,\"end\":296}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":299,\"end\":304}},\"disposition\":{\"value\":\"withhold\",\"span\":{\"start\":307,\"end\":315}}},{\"segment_id\":{\"value\":\"SEG-021\",\"span\":{\"start\":320,\"end\":327}},\"start_line\":{\"value\":\"8\",\"span\":{\"start\":330,\"end\":331}},\"end_line\":{\"value\":\"19\",\"span\":{\"start\":334,\"end\":336}},\"exemption_code\":{\"value\":\"(b)(5)\",\"span\":{\"start\":339,\"end\":345}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":348,\"end\":353}},\"disposition\":{\"value\":\"withhold\",\"span\":{\"start\":356,\"end\":364}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"f15fed26-4770-5d60-8fb6-058adfd01219\",\"record_type\":\"redaction_boundary_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2025-55558\",\"document_id\":\"DOC-000123459\",\"agency_code\":\"NRC\",\"review_date\":\"2026-02-01\",\"segregability_status\":\"non_segregable\",\"entries\":[{\"entry_id\":\"5f6d5635-c22c-52aa-876d-a1884680be54\",\"segment_id\":\"SEG-020\",\"start_line\":7,\"end_line\":7,\"exemption_code\":\"(b)(4)\",\"exemption_title\":\"Trade Secrets and Commercial or Financial Information\",\"boundary_clarity\":\"clear\",\"disposition\":\"withhold\"},{\"entry_id\":\"1eff7245-9241-5026-9b82-f2685fa4ba82\",\"segment_id\":\"SEG-021\",\"start_line\":8,\"end_line\":19,\"exemption_code\":\"(b)(5)\",\"exemption_title\":\"Inter-Agency or Intra-Agency Privileged Communications\",\"boundary_clarity\":\"clear\",\"disposition\":\"withhold\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 17,
+        "item_count": 2
+      },
+      "note": "single-line interval `[7,7]` is valid"
+    },
+    {
+      "case_id": "rbt_segregable_release_and_redact",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55559\nDocument ID: DOC-000123460\nAgency Code: EPA\nReview Date: 2026-02-02\nSegregability Status: segregable\n\nBoundaries:\n- SEG-030 | 100 | 120 | NONE | clear | release\n- SEG-031 | 121 | 140 | (b)(6) | clear | redact\n",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2025-55559\",\"span\":{\"start\":9,\"end\":24}},\"document_id\":{\"value\":\"DOC-000123460\",\"span\":{\"start\":38,\"end\":51}},\"agency_code\":{\"value\":\"EPA\",\"span\":{\"start\":65,\"end\":68}},\"review_date\":{\"value\":\"2026-02-02\",\"span\":{\"start\":82,\"end\":92}},\"segregability_status\":{\"value\":\"segregable\",\"span\":{\"start\":115,\"end\":125}},\"boundaries\":[{\"segment_id\":{\"value\":\"SEG-030\",\"span\":{\"start\":141,\"end\":148}},\"start_line\":{\"value\":\"100\",\"span\":{\"start\":151,\"end\":154}},\"end_line\":{\"value\":\"120\",\"span\":{\"start\":157,\"end\":160}},\"exemption_code\":{\"value\":\"NONE\",\"span\":{\"start\":163,\"end\":167}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":170,\"end\":175}},\"disposition\":{\"value\":\"release\",\"span\":{\"start\":178,\"end\":185}}},{\"segment_id\":{\"value\":\"SEG-031\",\"span\":{\"start\":188,\"end\":195}},\"start_line\":{\"value\":\"121\",\"span\":{\"start\":198,\"end\":201}},\"end_line\":{\"value\":\"140\",\"span\":{\"start\":204,\"end\":207}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":210,\"end\":216}},\"boundary_clarity\":{\"value\":\"clear\",\"span\":{\"start\":219,\"end\":224}},\"disposition\":{\"value\":\"redact\",\"span\":{\"start\":227,\"end\":233}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"ff797563-a918-584d-bdfc-693e79ab6c3b\",\"record_type\":\"redaction_boundary_triage\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2025-55559\",\"document_id\":\"DOC-000123460\",\"agency_code\":\"EPA\",\"review_date\":\"2026-02-02\",\"segregability_status\":\"segregable\",\"entries\":[{\"entry_id\":\"649310ba-7a01-5479-be14-84c3fd5f9e9d\",\"segment_id\":\"SEG-030\",\"start_line\":100,\"end_line\":120,\"exemption_code\":\"NONE\",\"exemption_title\":null,\"boundary_clarity\":\"clear\",\"disposition\":\"release\"},{\"entry_id\":\"63ce3f70-6345-5b5a-8cd4-87e23f09b38e\",\"segment_id\":\"SEG-031\",\"start_line\":121,\"end_line\":140,\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"boundary_clarity\":\"clear\",\"disposition\":\"redact\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 17,
+        "item_count": 2
+      }
+    }
+  ],
+  "negative_vectors": [
+    {
+      "case_id": "fer_b1_with_cui_category",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: full withhold\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(1) | PRVCY | none | withhold | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "exemption_cui_conflict"
+    },
+    {
+      "case_id": "fer_b1_segregate_release",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(1) | NONE | none | segregate release | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "exemption_cui_conflict"
+    },
+    {
+      "case_id": "fer_b1_redact",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(1) | NONE | none | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "exemption_cui_conflict"
+    },
+    {
+      "case_id": "fer_bare_b7",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(7) | LEI | none | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_exemption_code"
+    },
+    {
+      "case_id": "fer_lowercase_b7c",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(7)(c) | LEI | none | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_exemption_code"
+    },
+    {
+      "case_id": "fer_none_exemption",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | NONE | NONE | none | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_exemption_code"
+    },
+    {
+      "case_id": "fer_spaced_b6",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b) (6) | PRVCY | none | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_exemption_code"
+    },
+    {
+      "case_id": "fer_b6_shorthand",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | b6 | PRVCY | none | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_exemption_code"
+    },
+    {
+      "case_id": "fer_pii_floor_ssn_segregate_release",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | ssn | segregate release | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "pii_floor_violation"
+    },
+    {
+      "case_id": "fer_pii_floor_email_b4",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(4) | PROPIN | email | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "pii_floor_violation"
+    },
+    {
+      "case_id": "fer_mixed_withhold_refer_partial_release",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(5) | NONE | none | withhold | p.2 |\n| RED-002 | (b)(1) | NONE | none | refer | p.3 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "disposition_conflict"
+    },
+    {
+      "case_id": "fer_unknown_cui_category",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(5) | SECRETS | none | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "unknown_cui_category"
+    },
+    {
+      "case_id": "fer_page_range_not_ascending",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(5) | NONE | none | redact | p.9-4 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_page_ref"
+    },
+    {
+      "case_id": "fer_duplicate_item_id",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(5) | NONE | none | redact | p.2 |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.3 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "duplicate_item_id"
+    },
+    {
+      "case_id": "fer_alphabetic_case_id",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-SMITH\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_case_id"
+    },
+    {
+      "case_id": "fer_unknown_agency",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: FBI\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "unknown_agency_code"
+    },
+    {
+      "case_id": "fer_sept_abbreviation_date",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: Sept 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_date"
+    },
+    {
+      "case_id": "fer_cell_257_bytes_rejected",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial                                                                                                                                                                                                                                                   release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(5) | NONE | none | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "resource_limit_exceeded"
+    },
+    {
+      "case_id": "fer_duplicate_section",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\nRedactions:\n- RED-009 | (b)(5) | NONE | none | redact | p.9\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "multi_record_unsupported"
+    },
+    {
+      "case_id": "fer_blank_line_inside_table",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n\n| RED-002 | (b)(5) | NONE | none | redact | p.3 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "unsupported_layout"
+    },
+    {
+      "case_id": "fer_five_rows_over_cap",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n| RED-005 | (b)(5) | NONE | none | redact | p.30 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "resource_limit_exceeded"
+    },
+    {
+      "case_id": "fer_bare_carriage_return",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\rDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "unsupported_layout"
+    },
+    {
+      "case_id": "fer_non_ascii_byte",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ \nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "unsupported_layout"
+    },
+    {
+      "case_id": "fer_tab_byte",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\t\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "unsupported_layout"
+    },
+    {
+      "case_id": "cmt_banner_basic_before_specified",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2026-0042\nAgency Code: DOD\nDesignation Level: specified\nBanner Marking: CUI//AG/SP-TAX//NOFORN\nReview Date: 2026-03-03\nDecontrol Date: 2030-01-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | TAX | specified | NOFORN | redact for public |\n| SEC-02 | AG | basic | NONE | mark only |\n| SEC-03 | TAX | specified | NONE | withhold full |\n| SEC-04 | AG | basic | NOFORN | redact_for_public |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_cui_banner"
+    },
+    {
+      "case_id": "cmt_banner_controlled_prefix",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2026-0042\nAgency Code: DOD\nDesignation Level: specified\nBanner Marking: CONTROLLED//SP-TAX/AG//NOFORN\nReview Date: 2026-03-03\nDecontrol Date: 2030-01-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | TAX | specified | NOFORN | redact for public |\n| SEC-02 | AG | basic | NONE | mark only |\n| SEC-03 | TAX | specified | NONE | withhold full |\n| SEC-04 | AG | basic | NOFORN | redact_for_public |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_cui_banner"
+    },
+    {
+      "case_id": "cmt_banner_specified_only_as_basic_token",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-20001\nAgency Code: TREAS\nDesignation Level: basic\nBanner Marking: CUI//TAX\nReview Date: 2025-01-01\nDecontrol Date: 2030-01-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | TAX | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_cui_banner"
+    },
+    {
+      "case_id": "cmt_prvcy_sp_banner_basic_row",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-20002\nAgency Code: OPM\nDesignation Level: basic\nBanner Marking: CUI//SP-PRVCY\nReview Date: 2025-01-01\nDecontrol Date: 2030-01-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | PRVCY | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_banner_mismatch"
+    },
+    {
+      "case_id": "cmt_prvcy_basic_banner_specified_row",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-20003\nAgency Code: OPM\nDesignation Level: specified\nBanner Marking: CUI//PRVCY\nReview Date: 2025-01-01\nDecontrol Date: 2030-01-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | PRVCY | specified | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_banner_mismatch"
+    },
+    {
+      "case_id": "cmt_specified_only_tax_marked_basic",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30001\nAgency Code: GSA\nDesignation Level: specified\nBanner Marking: CUI//SP-TAX\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | TAX | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_specified_only_cti_marked_basic",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30001\nAgency Code: GSA\nDesignation Level: specified\nBanner Marking: CUI//SP-CTI\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CTI | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_specified_only_pcii_marked_basic",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30001\nAgency Code: GSA\nDesignation Level: specified\nBanner Marking: CUI//SP-PCII\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | PCII | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_specified_only_ssi_marked_basic",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30001\nAgency Code: GSA\nDesignation Level: specified\nBanner Marking: CUI//SP-SSI\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | SSI | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_specified_only_procure_marked_basic",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30001\nAgency Code: GSA\nDesignation Level: specified\nBanner Marking: CUI//SP-PROCURE\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | PROCURE | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_specified_only_budg_marked_basic",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30001\nAgency Code: GSA\nDesignation Level: specified\nBanner Marking: CUI//SP-BUDG\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | BUDG | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_specified_only_contract_marked_basic",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30001\nAgency Code: GSA\nDesignation Level: specified\nBanner Marking: CUI//SP-CONTRACT\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CONTRACT | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_basic_only_ag_marked_specified",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30002\nAgency Code: USDA\nDesignation Level: basic\nBanner Marking: CUI//AG\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | AG | specified | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_basic_only_lei_marked_specified",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30002\nAgency Code: USDA\nDesignation Level: basic\nBanner Marking: CUI//LEI\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | LEI | specified | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_basic_only_opsec_marked_specified",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30002\nAgency Code: USDA\nDesignation Level: basic\nBanner Marking: CUI//OPSEC\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | OPSEC | specified | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_cross_row_authority_disagreement",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-30003\nAgency Code: HHS\nDesignation Level: specified\nBanner Marking: CUI//SP-HLTH\nReview Date: 2025-04-01\nDecontrol Date: 2030-04-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | HLTH | specified | NONE | mark only |\n| SEC-02 | HLTH | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_authority_conflict"
+    },
+    {
+      "case_id": "cmt_banner_ldc_exclusion_dl_only_noforn",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-40001\nAgency Code: DHS\nDesignation Level: basic\nBanner Marking: CUI//CRIT//DL ONLY/NOFORN\nReview Date: 2025-05-01\nDecontrol Date: 2030-05-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CRIT | basic | DL ONLY | mark only |\n| SEC-02 | CRIT | basic | NOFORN | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_cui_banner"
+    },
+    {
+      "case_id": "cmt_row_ldc_exclusion_dl_only_noforn",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-40002\nAgency Code: DHS\nDesignation Level: basic\nBanner Marking: CUI//CRIT//NOFORN\nReview Date: 2025-05-01\nDecontrol Date: 2030-05-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CRIT | basic | DL ONLY | mark only |\n| SEC-02 | CRIT | basic | NOFORN | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_banner_mismatch"
+    },
+    {
+      "case_id": "cmt_banner_ldc_exclusion_fed_only_fedcon",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-40001\nAgency Code: DHS\nDesignation Level: basic\nBanner Marking: CUI//CRIT//FED ONLY/FEDCON\nReview Date: 2025-05-01\nDecontrol Date: 2030-05-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CRIT | basic | FED ONLY | mark only |\n| SEC-02 | CRIT | basic | FEDCON | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_cui_banner"
+    },
+    {
+      "case_id": "cmt_row_ldc_exclusion_fed_only_fedcon",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-40002\nAgency Code: DHS\nDesignation Level: basic\nBanner Marking: CUI//CRIT//FEDCON\nReview Date: 2025-05-01\nDecontrol Date: 2030-05-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CRIT | basic | FED ONLY | mark only |\n| SEC-02 | CRIT | basic | FEDCON | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_banner_mismatch"
+    },
+    {
+      "case_id": "cmt_banner_ldc_exclusion_fedcon_nocon",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-40001\nAgency Code: DHS\nDesignation Level: basic\nBanner Marking: CUI//CRIT//FEDCON/NOCON\nReview Date: 2025-05-01\nDecontrol Date: 2030-05-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CRIT | basic | FEDCON | mark only |\n| SEC-02 | CRIT | basic | NOCON | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_cui_banner"
+    },
+    {
+      "case_id": "cmt_row_ldc_exclusion_fedcon_nocon",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-40002\nAgency Code: DHS\nDesignation Level: basic\nBanner Marking: CUI//CRIT//NOCON\nReview Date: 2025-05-01\nDecontrol Date: 2030-05-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CRIT | basic | FEDCON | mark only |\n| SEC-02 | CRIT | basic | NOCON | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "cui_banner_mismatch"
+    },
+    {
+      "case_id": "cmt_unknown_ldc_rel_to",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-40003\nAgency Code: DHS\nDesignation Level: basic\nBanner Marking: CUI//CRIT\nReview Date: 2025-05-01\nDecontrol Date: 2030-05-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CRIT | basic | REL TO | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "unknown_ldc"
+    },
+    {
+      "case_id": "cmt_none_category_in_markings",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-40004\nAgency Code: DHS\nDesignation Level: basic\nBanner Marking: CUI//CRIT\nReview Date: 2025-05-01\nDecontrol Date: 2030-05-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | NONE | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "unknown_cui_category"
+    },
+    {
+      "case_id": "cmt_review_after_decontrol",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2025-40005\nAgency Code: DHS\nDesignation Level: basic\nBanner Marking: CUI//CRIT\nReview Date: 2031-05-01\nDecontrol Date: 2030-05-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | CRIT | basic | NONE | mark only |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "date_order_invalid"
+    },
+    {
+      "case_id": "rbt_inclusive_boundary_overlap_1_5_and_5_9",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: segregable\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 1 | 5 | NONE | clear | release |\n| SEG-002 | 5 | 9 | (b)(6) | clear | redact |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "overlapping_redaction_boundary"
+    },
+    {
+      "case_id": "rbt_ambiguous_not_escalated",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: requires human review\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 1 | 5 | (b)(5) | ambiguous | redact |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "ambiguous_boundary_unhandled"
+    },
+    {
+      "case_id": "rbt_release_with_exemption",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: segregable\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 1 | 5 | (b)(5) | clear | release |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "disposition_conflict"
+    },
+    {
+      "case_id": "rbt_withhold_with_none_exemption",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: non segregable\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 1 | 5 | NONE | clear | withhold |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "disposition_conflict"
+    },
+    {
+      "case_id": "rbt_clear_escalate_human",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: requires human review\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 1 | 5 | (b)(5) | clear | escalate human |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "disposition_conflict"
+    },
+    {
+      "case_id": "rbt_requires_review_without_ambiguous",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: requires human review\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 1 | 5 | (b)(5) | clear | redact |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "disposition_conflict"
+    },
+    {
+      "case_id": "rbt_start_after_end",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: segregable\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 9 | 5 | (b)(5) | clear | redact |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_line_range"
+    },
+    {
+      "case_id": "rbt_leading_zero_line",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: segregable\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 05 | 9 | (b)(5) | clear | redact |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "invalid_line_range"
+    },
+    {
+      "case_id": "classified_top_secret",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645 TOP SECRET\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "classified_marking_detected"
+    },
+    {
+      "case_id": "classified_ts_noforn",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645 TS//NOFORN\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "classified_marking_detected"
+    },
+    {
+      "case_id": "classified_s_nf",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645 S//NF\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "classified_marking_detected"
+    },
+    {
+      "case_id": "classified_secret_noforn",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645 SECRET//NOFORN\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "classified_marking_detected"
+    },
+    {
+      "case_id": "classified_restricted_data",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645 RESTRICTED DATA\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "classified_marking_detected"
+    },
+    {
+      "case_id": "classified_slash_tk",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2026-0042\nAgency Code: DOD\nDesignation Level: specified\nBanner Marking: CUI//SP-TAX/AG/TK//NOFORN\nReview Date: 2026-03-03\nDecontrol Date: 2030-01-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | TAX | specified | NOFORN | redact for public |\n| SEC-02 | AG | basic | NONE | mark only |\n| SEC-03 | TAX | specified | NONE | withhold full |\n| SEC-04 | AG | basic | NOFORN | redact_for_public |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "classified_marking_detected"
+    },
+    {
+      "case_id": "classified_double_slash_tk",
+      "doc_type": "cui_marking_triage",
+      "document_text": "Record ID: CUI-2026-0042\nAgency Code: DOD\nDesignation Level: specified\nBanner Marking: CUI//SP-TAX/AG//TK\nReview Date: 2026-03-03\nDecontrol Date: 2030-01-01\n\nMarkings:\n| Portion ID | CUI Category | Authority Type | Dissemination Control | Redaction Action |\n| --- | --- | --- | --- | --- |\n| SEC-01 | TAX | specified | NOFORN | redact for public |\n| SEC-02 | AG | basic | NONE | mark only |\n| SEC-03 | TAX | specified | NONE | withhold full |\n| SEC-04 | AG | basic | NOFORN | redact_for_public |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "classified_marking_detected"
+    },
+    {
+      "case_id": "raw_pii_ssn",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | ssn | redact | p.2 123-45-6789 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "raw_pii_detected"
+    },
+    {
+      "case_id": "raw_pii_email",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ jane.roe@example.gov\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "raw_pii_detected"
+    },
+    {
+      "case_id": "raw_pii_phone",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS 202-555-0143\nReview Date: 15 January 2026\nSegregability Status: requires human review\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 1 | 5 | NONE | clear | release |\n| SEG-002 | 6 | 12 | (b)(5) | ambiguous | escalate human |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "raw_pii_detected"
+    },
+    {
+      "case_id": "raw_pii_requester_name_label",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nRequester Name: Synthetic Person\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n",
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "raw_pii_detected"
+    }
+  ],
+  "policy_vectors": [
+    {
+      "case_id": "policy_doc_type_not_allowed",
+      "doc_type": "foia_exemption_review",
+      "document_text": "Case ID: FOIA-2026-0001234\nDocument ID: DOC-918273645\nAgency Code: DOJ\nReview Date: March 3, 2026\nOverall Disposition: partial release\n\nRedactions:\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\n| --- | --- | --- | --- | --- | --- |\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\n| RED-003 | (b)(1) | NONE | none | refer | p.6 |\n| RED-004 | (b)(7)(C) | LEI | personal name | withhold | p.17-23 |\n",
+      "allowed_doc_types": [
+        "cui_marking_triage",
+        "redaction_boundary_triage"
+      ],
+      "max_document_bytes": 4096,
+      "max_items_per_section": 4,
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "unsupported_document_type"
+    },
+    {
+      "case_id": "policy_items_per_section_narrowed",
+      "doc_type": "redaction_boundary_triage",
+      "document_text": "Case ID: FOIA-2025-55555\nDocument ID: DOC-000123456\nAgency Code: DHS\nReview Date: 15 January 2026\nSegregability Status: requires human review\n\nBoundaries:\n| Segment ID | Start Line | End Line | Exemption Code | Boundary Clarity | Disposition |\n| --- | --- | --- | --- | --- | --- |\n| SEG-001 | 1 | 5 | NONE | clear | release |\n| SEG-002 | 6 | 12 | (b)(5) | ambiguous | escalate human |\n| SEG-003 | 13 | 20 | (b)(6) | clear | redact |\n",
+      "allowed_doc_types": [
+        "foia_exemption_review",
+        "cui_marking_triage",
+        "redaction_boundary_triage"
+      ],
+      "max_document_bytes": 4096,
+      "max_items_per_section": 2,
+      "expected_status": "refuse",
+      "expected_stage": "stage_a",
+      "expected_reason_code": "resource_limit_exceeded"
+    }
+  ],
+  "stage0_vectors": [
+    {
+      "case_id": "validate_ok_b1_extract",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage_b1",
+      "expected_status": "extract",
+      "expected_extraction_json": "{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}",
+      "expected_triage_package_json": "{\"package_schema_version\":1,\"package_id\":\"69093b19-6d7c-5d9e-98b1-d427e7bc2a52\",\"record_type\":\"foia_exemption_review\",\"authority_framework\":\"5-usc-552-32-cfr-2002\",\"case_id\":\"FOIA-2026-0001234\",\"document_id\":\"DOC-918273645\",\"agency_code\":\"DOJ\",\"review_date\":\"2026-03-03\",\"overall_disposition\":\"partial_release\",\"entries\":[{\"entry_id\":\"abcd3fea-4039-5e33-978d-867d735ab542\",\"item_id\":\"RED-001\",\"exemption_code\":\"(b)(6)\",\"exemption_title\":\"Personnel, Medical, and Similar Files (Personal Privacy)\",\"cui_category\":\"PRVCY\",\"cui_category_name\":\"General Privacy\",\"pii_class\":\"email\",\"action\":\"redact\",\"page_ref\":\"p.2-4\"},{\"entry_id\":\"42956b27-67d3-59c5-ac60-51d8e785ffda\",\"item_id\":\"RED-002\",\"exemption_code\":\"(b)(1)\",\"exemption_title\":\"Classified National Defense or Foreign Policy Information\",\"cui_category\":\"NONE\",\"cui_category_name\":null,\"pii_class\":\"none\",\"action\":\"withhold\",\"page_ref\":\"p.5\"}]}",
+      "expected_verification": {
+        "schema_valid": true,
+        "classified_guard_passed": true,
+        "raw_pii_guard_passed": true,
+        "privacy_exemption_floor_passed": true,
+        "catalog_verified": true,
+        "banner_consistent": true,
+        "boundaries_non_overlapping": true,
+        "ambiguity_escalated": true,
+        "enums_grounded": true,
+        "spans_grounded": true,
+        "rows_bound": true,
+        "dates_ordered": true,
+        "package_valid": true,
+        "field_count": 17,
+        "item_count": 2
+      }
+    },
+    {
+      "case_id": "validate_dup_key_top_level",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage0",
+      "expected_code": "duplicate_json_key"
+    },
+    {
+      "case_id": "validate_dup_key_extraction",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage0",
+      "expected_code": "duplicate_json_key"
+    },
+    {
+      "case_id": "validate_dup_key_span",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage0",
+      "expected_code": "duplicate_json_key"
+    },
+    {
+      "case_id": "validate_json_number_value",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":20260001234,\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage0",
+      "expected_code": "schema_violation"
+    },
+    {
+      "case_id": "validate_float_span",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9.0,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage0",
+      "expected_code": "schema_violation"
+    },
+    {
+      "case_id": "validate_unknown_extraction_key",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"doc_type\":\"foia_exemption_review\",\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage0",
+      "expected_code": "schema_violation"
+    },
+    {
+      "case_id": "validate_nan_constant",
+      "route": "validate",
+      "request_json": "{\"schema_version\":NaN,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage0",
+      "expected_code": "parse_error"
+    },
+    {
+      "case_id": "validate_trailing_garbage",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}x",
+      "expected_stage": "stage0",
+      "expected_code": "parse_error"
+    },
+    {
+      "case_id": "validate_schema_version_2",
+      "route": "validate",
+      "request_json": "{\"schema_version\":2,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage0",
+      "expected_code": "schema_violation"
+    },
+    {
+      "case_id": "validate_span_shifted_b1",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":10,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage_b1",
+      "expected_status": "refuse",
+      "expected_reason_code": "span_mismatch"
+    },
+    {
+      "case_id": "validate_span_reuse_b1",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":50}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage_b1",
+      "expected_status": "refuse",
+      "expected_reason_code": "span_reuse"
+    },
+    {
+      "case_id": "validate_value_not_canonical_b1",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}",
+      "expected_stage": "stage_b1",
+      "expected_status": "refuse",
+      "expected_reason_code": "span_mismatch"
+    },
+    {
+      "case_id": "validate_omitted_row_b1",
+      "route": "validate",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}}]}}",
+      "expected_stage": "stage_b1",
+      "expected_status": "refuse",
+      "expected_reason_code": "row_binding_failed"
+    },
+    {
+      "case_id": "extract_stage_a_classified",
+      "route": "extract",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ TOP SECRET\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\"}",
+      "expected_stage": "stage_a",
+      "expected_status": "refuse",
+      "expected_reason_code": "classified_marking_detected"
+    },
+    {
+      "case_id": "extract_dup_key_document_text",
+      "route": "extract",
+      "request_json": "{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"a\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\"}",
+      "expected_stage": "stage0",
+      "expected_code": "duplicate_json_key"
+    }
+  ],
+  "mcp_frame_vectors": [
+    {
+      "case_id": "mcp_dup_key_wrapper",
+      "frame": "{\"jsonrpc\":\"2.0\",\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\"}",
+      "expected_stage": "stage0",
+      "expected_code": "duplicate_json_key"
+    },
+    {
+      "case_id": "mcp_dup_key_params",
+      "frame": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"keel_validate_foia\",\"name\":\"keel_validate_foia\",\"arguments\":{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}}}",
+      "expected_stage": "stage0",
+      "expected_code": "duplicate_json_key"
+    },
+    {
+      "case_id": "mcp_dup_key_arguments",
+      "frame": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"keel_validate_foia\",\"arguments\":{\"schema_version\":1,\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}}}",
+      "expected_stage": "stage0",
+      "expected_code": "duplicate_json_key"
+    },
+    {
+      "case_id": "mcp_dup_key_extraction",
+      "frame": "{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"keel_validate_foia\",\"arguments\":{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}}}",
+      "expected_stage": "stage0",
+      "expected_code": "duplicate_json_key"
+    },
+    {
+      "case_id": "mcp_dup_key_span",
+      "frame": "{\"jsonrpc\":\"2.0\",\"id\":5,\"method\":\"tools/call\",\"params\":{\"name\":\"keel_validate_foia\",\"arguments\":{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}}}",
+      "expected_stage": "stage0",
+      "expected_code": "duplicate_json_key"
+    }
+  ],
+  "mcp_handshake": [
+    {
+      "frame": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},\"clientInfo\":{\"name\":\"golden\",\"version\":\"1\"}}}",
+      "expect_reply": true
+    },
+    {
+      "frame": "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}",
+      "expect_reply": false
+    },
+    {
+      "frame": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}",
+      "expect_reply": true,
+      "expected_tools": [
+        "keel_extract_foia",
+        "keel_validate_foia"
+      ]
+    },
+    {
+      "frame": "{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"keel_validate_foia\",\"arguments\":{\"schema_version\":1,\"doc_type\":\"foia_exemption_review\",\"document_text\":\"Case ID: FOIA-2026-0001234\\nDocument ID: DOC-918273645\\nAgency Code: DOJ\\nReview Date: March 3, 2026\\nOverall Disposition: partial release\\n\\nRedactions:\\n| Item ID | Exemption Code | CUI Category | PII Class | Action | Page Ref |\\n| --- | --- | --- | --- | --- | --- |\\n| RED-001 | (b)(6) | PRVCY | email | redact | p.2-4 |\\n| RED-002 | (b)(1) | NONE | none | withhold | p.5 |\\n\",\"extraction\":{\"case_id\":{\"value\":\"FOIA-2026-0001234\",\"span\":{\"start\":9,\"end\":26}},\"document_id\":{\"value\":\"DOC-918273645\",\"span\":{\"start\":40,\"end\":53}},\"agency_code\":{\"value\":\"DOJ\",\"span\":{\"start\":67,\"end\":70}},\"review_date\":{\"value\":\"2026-03-03\",\"span\":{\"start\":84,\"end\":97}},\"overall_disposition\":{\"value\":\"partial_release\",\"span\":{\"start\":119,\"end\":134}},\"redactions\":[{\"item_id\":{\"value\":\"RED-001\",\"span\":{\"start\":264,\"end\":271}},\"exemption_code\":{\"value\":\"(b)(6)\",\"span\":{\"start\":274,\"end\":280}},\"cui_category\":{\"value\":\"PRVCY\",\"span\":{\"start\":283,\"end\":288}},\"pii_class\":{\"value\":\"email\",\"span\":{\"start\":291,\"end\":296}},\"action\":{\"value\":\"redact\",\"span\":{\"start\":299,\"end\":305}},\"page_ref\":{\"value\":\"p.2-4\",\"span\":{\"start\":308,\"end\":313}}},{\"item_id\":{\"value\":\"RED-002\",\"span\":{\"start\":318,\"end\":325}},\"exemption_code\":{\"value\":\"(b)(1)\",\"span\":{\"start\":328,\"end\":334}},\"cui_category\":{\"value\":\"NONE\",\"span\":{\"start\":337,\"end\":341}},\"pii_class\":{\"value\":\"none\",\"span\":{\"start\":344,\"end\":348}},\"action\":{\"value\":\"withhold\",\"span\":{\"start\":351,\"end\":359}},\"page_ref\":{\"value\":\"p.5\",\"span\":{\"start\":362,\"end\":365}}}]}}}}",
+      "expect_reply": true,
+      "expected_status": "extract",
+      "expected_reason_code": null
+    }
+  ]
+}

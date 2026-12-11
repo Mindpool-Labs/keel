@@ -1,7 +1,7 @@
 //! `keel mcp`: a stdio JSON-RPC 2.0 server for the Model Context Protocol.
 //!
 //! Each input line holds one JSON-RPC message. The server reads at most
-//! 128 KiB of each line. A longer line gets one `-32600` reply, and the session
+//! 64 KiB of each line. A longer line gets one `-32600` reply, and the session
 //! ends at once, so the server never reads the rest of the input. Only JSON-RPC
 //! replies go to stdout. Nothing is logged.
 
@@ -13,10 +13,15 @@ use keel_core::limits::MAX_REQUEST_BYTES;
 use keel_core::oscal::KeelOscalExtractRequestV1;
 use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1, PackKind};
 use keel_fhir::{parse_fhir_extract_request, parse_fhir_validate_request};
+use keel_foia::{
+    json_nesting_depth, parse_foia_extract_request, parse_foia_validate_request, Stage0Error,
+    MAX_JSON_DEPTH,
+};
 use keel_oscal::parse_oscal_validate_request;
 use keel_runtime::GeneratorBackend;
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Deserializer};
+use serde_json::value::RawValue;
 use serde_json::{json, Value};
 
 use crate::service::{Service, ServiceError};
@@ -47,6 +52,10 @@ const FHIR_EXTRACT_SCHEMA: &str =
     include_str!("../../../schemas/keel-fhir-extract-request-v1.schema.json");
 const FHIR_VALIDATE_SCHEMA: &str =
     include_str!("../../../schemas/keel-fhir-validate-request-v1.schema.json");
+const FOIA_EXTRACT_SCHEMA: &str =
+    include_str!("../../../schemas/keel-foia-extract-request-v1.schema.json");
+const FOIA_VALIDATE_SCHEMA: &str =
+    include_str!("../../../schemas/keel-foia-validate-request-v1.schema.json");
 
 /// A JSON-RPC error. The message is always a fixed code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,6 +71,56 @@ impl RpcError {
             message,
         }
     }
+
+    const fn stage0(error: Stage0Error) -> Self {
+        Self {
+            code: error.mcp_code(),
+            message: error.code(),
+        }
+    }
+}
+
+/// The content-free `id: null` reply for a `gov-foia-cui-v1` Stage 0 frame fault.
+fn stage0_reply(error: Stage0Error) -> Value {
+    error_reply(&Value::Null, error.mcp_code(), error.code())
+}
+
+/// Stage 0 frame checks that `gov-foia-cui-v1` adds before method selection: a
+/// JSON-RPC object root (no batch arrays, no positional decoding) and the
+/// `MAX_JSON_DEPTH` nesting bound. Duplicate decoded keys are refused earlier.
+fn foia_frame_fault(message: &[u8]) -> Option<Stage0Error> {
+    let first = message.iter().find(|byte| !byte.is_ascii_whitespace());
+    if first != Some(&b'{') {
+        return Some(Stage0Error::SchemaViolation);
+    }
+    if json_nesting_depth(message) > MAX_JSON_DEPTH {
+        return Some(Stage0Error::ParseError);
+    }
+    None
+}
+
+/// Borrowed raw view of a `tools/call` frame. Only `params.arguments` is kept, as
+/// the exact original bytes, so Stage 0 decodes them once with no `Value` step.
+#[derive(Deserialize)]
+struct RawCallFrame<'a> {
+    #[serde(borrow, default)]
+    params: Option<RawCallParams<'a>>,
+}
+
+#[derive(Deserialize)]
+struct RawCallParams<'a> {
+    #[serde(borrow, default)]
+    arguments: Option<&'a RawValue>,
+}
+
+/// The exact raw `params.arguments` bytes of a verified frame. An absent value is `{}`.
+fn raw_arguments(message: &[u8]) -> Result<&[u8], RpcError> {
+    let frame: RawCallFrame<'_> = serde_json::from_slice(message)
+        .map_err(|_| RpcError::stage0(Stage0Error::SchemaViolation))?;
+    Ok(frame
+        .params
+        .and_then(|params| params.arguments)
+        .map_or(b"{}".as_slice(), |raw| raw.get().as_bytes()))
 }
 
 /// Serves requests until stdin ends or a line is too long. Each reply is one line
@@ -76,6 +135,7 @@ where
     R: BufRead,
     W: Write,
 {
+    let foia = service.pack_kind() == PackKind::GovFoiaCui;
     let mut line = Vec::new();
     loop {
         let (reply, ends_session) = match read_bounded_line(&mut input, &mut line)? {
@@ -88,6 +148,10 @@ where
                 )),
                 true,
             ),
+            // `gov-foia-cui-v1` treats a blank line as an invalid frame, not as silence.
+            Line::Complete if foia && line.iter().all(u8::is_ascii_whitespace) => {
+                (Some(stage0_reply(Stage0Error::ParseError)), false)
+            }
             Line::Complete if line.iter().all(u8::is_ascii_whitespace) => (None, false),
             Line::Complete => (dispatch(service, &line), false),
         };
@@ -115,13 +179,53 @@ struct Envelope {
     params: Option<Value>,
 }
 
+/// The `gov-foia-cui-v1` envelope: [`Envelope`] with unknown top-level members refused.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StrictEnvelope {
+    #[serde(default, deserialize_with = "present")]
+    jsonrpc: Option<Value>,
+    #[serde(default, deserialize_with = "present")]
+    id: Option<Value>,
+    #[serde(default, deserialize_with = "present")]
+    method: Option<Value>,
+    #[serde(default, deserialize_with = "present")]
+    params: Option<Value>,
+}
+
+impl From<StrictEnvelope> for Envelope {
+    fn from(strict: StrictEnvelope) -> Self {
+        Self {
+            jsonrpc: strict.jsonrpc,
+            id: strict.id,
+            method: strict.method,
+            params: strict.params,
+        }
+    }
+}
+
+/// Decodes the envelope. `gov-foia-cui-v1` uses the strict form.
+fn decode_envelope(message: &[u8], foia: bool) -> Option<Envelope> {
+    if foia {
+        serde_json::from_slice::<StrictEnvelope>(message)
+            .ok()
+            .map(Envelope::from)
+    } else {
+        serde_json::from_slice::<Envelope>(message).ok()
+    }
+}
+
 /// Keeps a present key, including a JSON `null`, as `Some`. An absent key stays `None`.
 fn present<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Option<Value>, D::Error> {
     Value::deserialize(deserializer).map(Some)
 }
 
 /// Handles one message. Returns `None` for a notification.
+///
+/// The raw-frame guard (duplicate decoded keys at every depth, trailing bytes) runs
+/// on the original bytes before any method or tool selection.
 pub fn dispatch<B: GeneratorBackend>(service: &mut Service<B>, message: &[u8]) -> Option<Value> {
+    let foia = service.pack_kind() == PackKind::GovFoiaCui;
     match check_no_duplicate_keys(message) {
         Ok(()) => {}
         Err(JsonGuardError::DuplicateKey) => {
@@ -131,14 +235,22 @@ pub fn dispatch<B: GeneratorBackend>(service: &mut Service<B>, message: &[u8]) -
                 "duplicate_json_key",
             ));
         }
+        Err(JsonGuardError::MalformedJson) if foia => {
+            return Some(stage0_reply(Stage0Error::ParseError));
+        }
         Err(JsonGuardError::MalformedJson) => {
             return Some(error_reply(&Value::Null, PARSE_ERROR, "parse error"));
+        }
+    }
+    if foia {
+        if let Some(fault) = foia_frame_fault(message) {
+            return Some(stage0_reply(fault));
         }
     }
     if serde_json::from_slice::<IgnoredAny>(message).is_err() {
         return Some(error_reply(&Value::Null, PARSE_ERROR, "parse error"));
     }
-    let Ok(envelope) = serde_json::from_slice::<Envelope>(message) else {
+    let Some(envelope) = decode_envelope(message, foia) else {
         return Some(error_reply(
             &Value::Null,
             INVALID_REQUEST,
@@ -174,14 +286,16 @@ pub fn dispatch<B: GeneratorBackend>(service: &mut Service<B>, message: &[u8]) -
         "initialize" => Ok(initialize_result()),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(tools_list(service.pack_kind())),
-        "tools/call" => call_tool(service, params.as_ref().unwrap_or(&Value::Null)),
+        "tools/call" => call_tool(service, params.as_ref().unwrap_or(&Value::Null), message),
         _ => Err(RpcError {
             code: METHOD_NOT_FOUND,
             message: "method not found",
         }),
     };
+    // `gov-foia-cui-v1` never echoes a caller `id` on an error reply.
     Some(match result {
         Ok(result) => json!({ "jsonrpc": "2.0", "id": id, "result": result }),
+        Err(error) if foia => error_reply(&Value::Null, error.code, error.message),
         Err(error) => error_reply(&id, error.code, error.message),
     })
 }
@@ -265,7 +379,20 @@ fn tools_list(kind: PackKind) -> Value {
                 },
             ]
         }),
-        PackKind::GovFoiaCui => json!({ "tools": [] }),
+        PackKind::GovFoiaCui => json!({
+            "tools": [
+                {
+                    "name": "keel_extract_foia",
+                    "description": "Extract a deterministic FOIA exemption review, NARA CUI marking triage, or line-level redaction-boundary triage package (foia_exemption_review, cui_marking_triage, redaction_boundary_triage) from a single structured triage record under the deployment policy. Not legal advice and not an agency FOIA determination.",
+                    "inputSchema": schema_or_object(FOIA_EXTRACT_SCHEMA),
+                },
+                {
+                    "name": "keel_validate_foia",
+                    "description": "Deterministically validate a candidate FOIA/CUI triage extraction against the pinned FOIA exemption, NARA CUI Registry, and LDC catalog and synthesize its triage package without running any model.",
+                    "inputSchema": schema_or_object(FOIA_VALIDATE_SCHEMA),
+                },
+            ]
+        }),
     }
 }
 
@@ -277,6 +404,7 @@ fn schema_or_object(text: &str) -> Value {
 fn call_tool<B: GeneratorBackend>(
     service: &mut Service<B>,
     params: &Value,
+    message: &[u8],
 ) -> Result<Value, RpcError> {
     let params = params
         .as_object()
@@ -295,19 +423,13 @@ fn call_tool<B: GeneratorBackend>(
             let request: KeelSqlRequestV1 = serde_json::from_value(arguments)
                 .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
             let response = service.generate_sql(&request).map_err(service_rpc_error)?;
-            serde_json::to_string(&response).map_err(|_| RpcError {
-                code: INTERNAL_ERROR,
-                message: "backend_fault",
-            })?
+            serde_json::to_string(&response).map_err(|_| internal_error())?
         }
         (PackKind::SqlWarehouse, "keel_validate_sql") => {
             let request: KeelValidateRequestV1 = serde_json::from_value(arguments)
                 .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
             let response = service.validate_sql(&request).map_err(service_rpc_error)?;
-            serde_json::to_string(&response).map_err(|_| RpcError {
-                code: INTERNAL_ERROR,
-                message: "backend_fault",
-            })?
+            serde_json::to_string(&response).map_err(|_| internal_error())?
         }
         (PackKind::FinanceExtract, "keel_extract_finance") => {
             let request: KeelFinanceExtractRequestV1 = serde_json::from_value(arguments)
@@ -315,10 +437,7 @@ fn call_tool<B: GeneratorBackend>(
             let response = service
                 .extract_finance(&request)
                 .map_err(service_rpc_error)?;
-            serde_json::to_string(&response).map_err(|_| RpcError {
-                code: INTERNAL_ERROR,
-                message: "backend_fault",
-            })?
+            serde_json::to_string(&response).map_err(|_| internal_error())?
         }
         (PackKind::FinanceExtract, "keel_validate_finance") => {
             let request: KeelFinanceValidateRequestV1 = serde_json::from_value(arguments)
@@ -326,10 +445,7 @@ fn call_tool<B: GeneratorBackend>(
             let response = service
                 .validate_finance(&request)
                 .map_err(service_rpc_error)?;
-            serde_json::to_string(&response).map_err(|_| RpcError {
-                code: INTERNAL_ERROR,
-                message: "backend_fault",
-            })?
+            serde_json::to_string(&response).map_err(|_| internal_error())?
         }
         (PackKind::GovOscal, "keel_extract_oscal") => {
             if !arguments.is_object() {
@@ -338,10 +454,7 @@ fn call_tool<B: GeneratorBackend>(
             let request: KeelOscalExtractRequestV1 = serde_json::from_value(arguments)
                 .map_err(|_| RpcError::invalid_params("invalid arguments"))?;
             let response = service.extract_oscal(&request).map_err(service_rpc_error)?;
-            serde_json::to_string(&response).map_err(|_| RpcError {
-                code: INTERNAL_ERROR,
-                message: "backend_fault",
-            })?
+            serde_json::to_string(&response).map_err(|_| internal_error())?
         }
         (PackKind::GovOscal, "keel_validate_oscal") => {
             let arg_bytes = serde_json::to_vec(&arguments)
@@ -351,10 +464,7 @@ fn call_tool<B: GeneratorBackend>(
             let response = service
                 .validate_oscal(&request)
                 .map_err(service_rpc_error)?;
-            serde_json::to_string(&response).map_err(|_| RpcError {
-                code: INTERNAL_ERROR,
-                message: "backend_fault",
-            })?
+            serde_json::to_string(&response).map_err(|_| internal_error())?
         }
         (PackKind::HealthcareFhir, "keel_extract_fhir") => {
             let arg_bytes = serde_json::to_vec(&arguments)
@@ -364,10 +474,7 @@ fn call_tool<B: GeneratorBackend>(
                 message: err.code(),
             })?;
             let response = service.extract_fhir(&request).map_err(service_rpc_error)?;
-            serde_json::to_string(&response).map_err(|_| RpcError {
-                code: INTERNAL_ERROR,
-                message: "backend_fault",
-            })?
+            serde_json::to_string(&response).map_err(|_| internal_error())?
         }
         (PackKind::HealthcareFhir, "keel_validate_fhir") => {
             let arg_bytes = serde_json::to_vec(&arguments)
@@ -377,10 +484,19 @@ fn call_tool<B: GeneratorBackend>(
                 message: err.code(),
             })?;
             let response = service.validate_fhir(&request).map_err(service_rpc_error)?;
-            serde_json::to_string(&response).map_err(|_| RpcError {
-                code: INTERNAL_ERROR,
-                message: "backend_fault",
-            })?
+            serde_json::to_string(&response).map_err(|_| internal_error())?
+        }
+        (PackKind::GovFoiaCui, "keel_extract_foia") => {
+            let request =
+                parse_foia_extract_request(raw_arguments(message)?).map_err(RpcError::stage0)?;
+            let response = service.extract_foia(&request).map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| internal_error())?
+        }
+        (PackKind::GovFoiaCui, "keel_validate_foia") => {
+            let request =
+                parse_foia_validate_request(raw_arguments(message)?).map_err(RpcError::stage0)?;
+            let response = service.validate_foia(&request).map_err(service_rpc_error)?;
+            serde_json::to_string(&response).map_err(|_| internal_error())?
         }
         _ => return Err(RpcError::invalid_params("unknown tool")),
     };
@@ -390,13 +506,17 @@ fn call_tool<B: GeneratorBackend>(
     }))
 }
 
+const fn internal_error() -> RpcError {
+    RpcError {
+        code: INTERNAL_ERROR,
+        message: "backend_fault",
+    }
+}
+
 fn service_rpc_error(error: ServiceError) -> RpcError {
     match error {
         ServiceError::Invalid(code) => RpcError::invalid_params(code),
-        ServiceError::Backend => RpcError {
-            code: INTERNAL_ERROR,
-            message: "backend_fault",
-        },
+        ServiceError::Backend => internal_error(),
     }
 }
 

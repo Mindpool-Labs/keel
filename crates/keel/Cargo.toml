@@ -11,6 +11,7 @@ clap.workspace = true
 keel-core.workspace = true
 keel-fhir.workspace = true
 keel-finance.workspace = true
+keel-foia.workspace = true
 keel-grammar.workspace = true
 keel-oscal.workspace = true
 keel-runtime.workspace = true

@@ -11,6 +11,7 @@ use keel_core::finance::{
     KeelFinanceExtractRequestV1, KeelFinancePolicyV1, KeelFinanceResponseV1,
     KeelFinanceValidateRequestV1,
 };
+use keel_core::foia::{KeelFoiaPolicyV1, KeelFoiaResponseV1};
 use keel_core::json_guard::check_no_duplicate_keys;
 use keel_core::oscal::{
     KeelOscalExtractRequestV1, KeelOscalPolicyV1, KeelOscalResponseV1, KeelOscalValidateRequestV1,
@@ -23,10 +24,12 @@ use keel_core::wire::{
 use keel_fhir::{
     validate_fhir_request, FhirEffectivePolicy, Stage0ExtractRequest, Stage0ValidateRequest,
 };
+use keel_foia::{validate_foia_request, FoiaEffectivePolicy};
 use keel_runtime::{
-    effective_fhir_policy, effective_finance_policy, effective_oscal_policy, generate,
-    generate_fhir, generate_finance, generate_oscal, read_checked_file, verify_release,
-    AnyPackManifest, GenerateConfig, GeneratorBackend, RuntimeError, VerifiedRelease,
+    effective_fhir_policy, effective_finance_policy, effective_foia_policy, effective_oscal_policy,
+    generate, generate_fhir, generate_finance, generate_foia, generate_oscal, read_checked_file,
+    verify_release, AnyPackManifest, GenerateConfig, GeneratorBackend, RuntimeError,
+    VerifiedRelease,
 };
 use serde_json::{json, Value};
 
@@ -109,6 +112,12 @@ impl<B: GeneratorBackend> Service<B> {
                     effective_fhir_policy(fhir_pack, verified.acceptance().as_fhir(), &fhir_pol)
                         .map_err(|_| "policy_invalid")?;
                 KeelPolicy::Fhir(effective)
+            }
+            (KeelPolicy::Foia(foia_pol), AnyPackManifest::Foia(foia_pack)) => {
+                let effective =
+                    effective_foia_policy(foia_pack, verified.acceptance().as_foia(), &foia_pol)
+                        .map_err(|_| "policy_invalid")?;
+                KeelPolicy::Foia(effective)
             }
             _ => return Err("policy_pack_kind_mismatch"),
         };
@@ -313,6 +322,70 @@ impl<B: GeneratorBackend> Service<B> {
             request,
             &fhir_config.provenance,
         ))
+    }
+
+    /// Runs `generate_foia()` for one Stage-0-validated `gov-foia-cui-v1` extract request.
+    ///
+    /// Stage A runs inside `generate_foia()` strictly before the backend sees the request.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ServiceError::Invalid`] for pack/policy faults or [`ServiceError::Backend`]
+    /// on backend failures.
+    pub fn extract_foia(
+        &mut self,
+        request: &keel_foia::Stage0ExtractRequest,
+    ) -> Result<KeelFoiaResponseV1, ServiceError> {
+        let (Some(foia_pack), KeelPolicy::Foia(foia_policy), Some(foia_config)) = (
+            self.verified.foia_pack(),
+            &self.policy,
+            self.verified.to_foia_generate_config(),
+        ) else {
+            return Err(ServiceError::Invalid("pack_mismatch"));
+        };
+        generate_foia(
+            &mut self.backend,
+            foia_pack,
+            foia_policy,
+            request,
+            &foia_config,
+        )
+        .map_err(|error| map_runtime_error(&error))
+    }
+
+    /// Runs deterministic `keel-foia` Stage A + Stage B1 validation and triage package
+    /// synthesis without running any model or tokenizer.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ServiceError::Invalid`] when the service is not configured for `gov-foia-cui-v1`.
+    pub fn validate_foia(
+        &self,
+        request: &keel_foia::Stage0ValidateRequest,
+    ) -> Result<KeelFoiaResponseV1, ServiceError> {
+        let (Some(foia_pack), KeelPolicy::Foia(foia_policy), Some(provenance)) = (
+            self.verified.foia_pack(),
+            &self.policy,
+            self.verified.to_foia_provenance(),
+        ) else {
+            return Err(ServiceError::Invalid("pack_mismatch"));
+        };
+        let acceptance_doc_types = self
+            .verified
+            .acceptance()
+            .as_foia()
+            .map_or(foia_pack.accepted_doc_types(), |a| {
+                a.accepted_doc_types.as_slice()
+            });
+        let effective = FoiaEffectivePolicy::derive_effective(
+            foia_pack.accepted_doc_types(),
+            acceptance_doc_types,
+            foia_policy,
+            foia_pack.max_document_bytes(),
+            foia_pack.max_items_per_section(),
+        )
+        .map_err(|_| ServiceError::Invalid("policy_invalid"))?;
+        Ok(validate_foia_request(&effective, request, &provenance))
     }
 
     /// The content-free OIPS supply metadata for this release.
@@ -586,6 +659,18 @@ pub fn read_policy_for_release(
                     .map_err(|_| "policy_invalid")?;
             Ok(KeelPolicy::Fhir(effective))
         }
-        AnyPackManifest::Foia(_) => Err("foia_pipeline_not_wired"),
+        AnyPackManifest::Foia(foia_pack) => {
+            check_no_duplicate_keys(&bytes).map_err(|_| "policy_invalid_json")?;
+            let val: Value = serde_json::from_slice(&bytes).map_err(|_| "policy_invalid_json")?;
+            if !val.is_object() {
+                return Err("policy_invalid_json");
+            }
+            let policy: KeelFoiaPolicyV1 =
+                serde_json::from_value(val).map_err(|_| "policy_invalid_json")?;
+            let effective =
+                effective_foia_policy(foia_pack, verified.acceptance().as_foia(), &policy)
+                    .map_err(|_| "policy_invalid")?;
+            Ok(KeelPolicy::Foia(effective))
+        }
     }
 }

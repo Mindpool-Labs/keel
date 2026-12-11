@@ -18,11 +18,13 @@ use keel_core::fhir::KeelFhirResponseV1;
 use keel_core::finance::{
     KeelFinanceExtractRequestV1, KeelFinanceResponseV1, KeelFinanceValidateRequestV1,
 };
+use keel_core::foia::KeelFoiaResponseV1;
 use keel_core::json_guard::{check_no_duplicate_keys, JsonGuardError};
 use keel_core::limits::MAX_REQUEST_BYTES;
 use keel_core::oscal::{KeelOscalExtractRequestV1, KeelOscalResponseV1, OscalRefuseReasonCode};
 use keel_core::wire::{KeelSqlRequestV1, KeelValidateRequestV1, PackKind};
 use keel_fhir::{parse_fhir_extract_request, parse_fhir_validate_request};
+use keel_foia::{parse_foia_extract_request, parse_foia_validate_request};
 use keel_oscal::parse_oscal_validate_request;
 use keel_runtime::GeneratorBackend;
 use serde::Deserialize;
@@ -34,6 +36,8 @@ use crate::service::{Service, ServiceError};
 pub const MAX_HEAD_BYTES: usize = 8 * 1024;
 /// Time allowed to read one complete request, head and body, from accept.
 pub const REQUEST_DEADLINE: Duration = Duration::from_secs(30);
+/// Time allowed to read one complete `gov-foia-cui-v1` request, head and body, from accept.
+pub const FOIA_REQUEST_DEADLINE: Duration = Duration::from_secs(5);
 /// Time allowed to write one complete response.
 pub const RESPONSE_DEADLINE: Duration = Duration::from_secs(30);
 /// The mode of the socket file.
@@ -192,6 +196,29 @@ impl Response {
             body,
         }
     }
+
+    /// Serializes `KeelFoiaResponseV1` directly to compact UTF-8 JSON bytes.
+    fn keel_foia(status: u16, response: &KeelFoiaResponseV1) -> Self {
+        let Ok(body) = serde_json::to_string(response) else {
+            return Self::error_no_store(500, "backend_fault");
+        };
+        Self {
+            status,
+            keel_status: Some(foia_status_str(response)),
+            allow: None,
+            no_store: true,
+            body,
+        }
+    }
+}
+
+/// The fixed `x-keel-status` value of a `gov-foia-cui-v1` response.
+const fn foia_status_str(response: &KeelFoiaResponseV1) -> &'static str {
+    match response {
+        KeelFoiaResponseV1::Extract { .. } => "extract",
+        KeelFoiaResponseV1::Abstain { .. } => "abstain",
+        KeelFoiaResponseV1::Refuse { .. } => "refuse",
+    }
 }
 
 /// The expected method of a known path for `sql-warehouse-v1`. `None` for an unknown path.
@@ -208,7 +235,8 @@ pub fn route_method_for_kind(kind: PackKind, path: &str) -> Option<&'static str>
         (PackKind::SqlWarehouse, "/v1/keel/validate" | "/v1/keel/sql" | "/v1/chat/completions")
         | (PackKind::FinanceExtract, "/v1/keel/finance/extract" | "/v1/keel/finance/validate")
         | (PackKind::GovOscal, "/v1/keel/oscal/extract" | "/v1/keel/oscal/validate")
-        | (PackKind::HealthcareFhir, "/v1/keel/fhir/extract" | "/v1/keel/fhir/validate") => {
+        | (PackKind::HealthcareFhir, "/v1/keel/fhir/extract" | "/v1/keel/fhir/validate")
+        | (PackKind::GovFoiaCui, "/v1/keel/foia/extract" | "/v1/keel/foia/validate") => {
             Some("POST")
         }
         _ => None,
@@ -223,6 +251,20 @@ pub fn route<B: GeneratorBackend>(
     body: &[u8],
 ) -> Response {
     let kind = service.pack_kind();
+    let mut response = route_for_kind(service, kind, method, path, body);
+    if kind == PackKind::GovFoiaCui {
+        response.no_store = true;
+    }
+    response
+}
+
+fn route_for_kind<B: GeneratorBackend>(
+    service: &mut Service<B>,
+    kind: PackKind,
+    method: &str,
+    path: &str,
+    body: &[u8],
+) -> Response {
     match (kind, method, path) {
         (_, "GET", "/healthz") => Response::json(200, &json!({ "status": "ok" })),
         (_, "GET", "/v1/keel/metadata") => Response::json(200, &service.metadata()),
@@ -246,6 +288,12 @@ pub fn route<B: GeneratorBackend>(
         }
         (PackKind::HealthcareFhir, "POST", "/v1/keel/fhir/validate") => {
             fhir_validate_route(service, body)
+        }
+        (PackKind::GovFoiaCui, "POST", "/v1/keel/foia/extract") => {
+            foia_extract_route(service, body)
+        }
+        (PackKind::GovFoiaCui, "POST", "/v1/keel/foia/validate") => {
+            foia_validate_route(service, body)
         }
         _ => match route_method_for_kind(kind, path) {
             Some(allowed) => Response {
@@ -325,6 +373,36 @@ fn fhir_validate_route<B: GeneratorBackend>(service: &Service<B>, body: &[u8]) -
     };
     match service.validate_fhir(&request) {
         Ok(response) => Response::keel_fhir(200, &response),
+        Err(error) => Response {
+            no_store: true,
+            ..service_error(error)
+        },
+    }
+}
+
+/// Stage 0 owns the first decode of the raw body bytes. Any Stage 0 failure is a
+/// content-free `400`/`413` with zero tokenizer or runtime calls.
+fn foia_extract_route<B: GeneratorBackend>(service: &mut Service<B>, body: &[u8]) -> Response {
+    let request = match parse_foia_extract_request(body) {
+        Ok(request) => request,
+        Err(err) => return Response::error_no_store(err.http_status(), err.code()),
+    };
+    match service.extract_foia(&request) {
+        Ok(response) => Response::keel_foia(200, &response),
+        Err(error) => Response {
+            no_store: true,
+            ..service_error(error)
+        },
+    }
+}
+
+fn foia_validate_route<B: GeneratorBackend>(service: &Service<B>, body: &[u8]) -> Response {
+    let request = match parse_foia_validate_request(body) {
+        Ok(request) => request,
+        Err(err) => return Response::error_no_store(err.http_status(), err.code()),
+    };
+    match service.validate_foia(&request) {
+        Ok(response) => Response::keel_foia(200, &response),
         Err(error) => Response {
             no_store: true,
             ..service_error(error)
@@ -684,7 +762,12 @@ where
     S: TimedStream,
     B: GeneratorBackend,
 {
-    handle_connection_with_deadlines(stream, service, REQUEST_DEADLINE, RESPONSE_DEADLINE)
+    let request_limit = if service.pack_kind() == PackKind::GovFoiaCui {
+        FOIA_REQUEST_DEADLINE
+    } else {
+        REQUEST_DEADLINE
+    };
+    handle_connection_with_deadlines(stream, service, request_limit, RESPONSE_DEADLINE)
 }
 
 /// Handles one connection with explicit deadlines. The request read and the
@@ -711,10 +794,14 @@ where
         };
         read_request_for_kind(&mut reader, service.pack_kind())
     };
-    let response = match read {
+    let mut response = match read {
         Ok(request) => route(service, &request.method, &request.path, &request.body),
         Err(response) => response,
     };
+    // Every `gov-foia-cui-v1` response, including transport faults, is `no-store`.
+    if service.pack_kind() == PackKind::GovFoiaCui {
+        response.no_store = true;
+    }
     let mut writer = Within {
         stream,
         deadline: Instant::now() + response_limit,
